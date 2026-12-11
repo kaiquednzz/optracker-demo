@@ -75,9 +75,9 @@ mostra número.
 
 ## Telas da demo
 
-> As imagens abaixo são geradas a partir dos mesmos dados fictícios que
-> a demo roda. Para capturas PNG da interface real, rode
-> `scripts/capturar_readme.py` com a demo no ar.
+> Capturas reais da demo rodando, com os dados fictícios que ela gera
+> em código. Para recapturar, rode `scripts/capturar_readme.py` com a
+> demo no ar.
 
 ### Início
 ![Tela inicial com indicadores do momento](docs/screenshots/inicio.png)
