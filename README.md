@@ -80,25 +80,25 @@ mostra número.
 > `scripts/capturar_readme.py` com a demo no ar.
 
 ### Início
-![Tela inicial com indicadores do momento](docs/screenshots/inicio.svg)
+![Tela inicial com indicadores do momento](docs/screenshots/inicio.png)
 
 ### Resumo do dia
-![Resumo do dia de produção](docs/screenshots/resumo-do-dia.svg)
+![Resumo do dia de produção](docs/screenshots/resumo-do-dia.png)
 
 ### Agora na fábrica
-![Visão das máquinas por setor](docs/screenshots/agora-na-fabrica.svg)
+![Visão das máquinas por setor](docs/screenshots/agora-na-fabrica.png)
 
 ### OEE — onde focar primeiro
-![Tela de OEE com piores máquinas, turnos e gargalos](docs/screenshots/oee.svg)
+![Tela de OEE com piores máquinas, turnos e gargalos](docs/screenshots/oee.png)
 
 ### Perdas
-![Ranking de motivos de perda](docs/screenshots/perdas.svg)
+![Ranking de motivos de perda](docs/screenshots/perdas.png)
 
 ### OPs
-![Consulta de ordens de produção](docs/screenshots/ops.svg)
+![Consulta de ordens de produção](docs/screenshots/ops.png)
 
 ### Rastreabilidade
-![Rastreabilidade de materiais por OP](docs/screenshots/rastreabilidade.svg)
+![Rastreabilidade de materiais por OP](docs/screenshots/rastreabilidade.png)
 
 ## Arquitetura
 
