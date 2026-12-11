@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<h1>Início</h1>
+<form action="/ops" method="get" class="busca">
+  <input name="q" placeholder="Buscar por OP, cliente, produto ou máquina...">
+  <button>Buscar</button>
+</form>
+<section class="cards">
+  <div class="card"><strong>{{ abertas }}</strong><span>OPs abertas</span></div>
+  <div class="card"><strong>{{ encerradas }}</strong><span>OPs encerradas</span></div>
+  <div class="card"><strong>{{ oee_medio }}%</strong><span>OEE médio</span></div>
+  <div class="card alerta"><strong>{{ maior_perda.perda_pct }}%</strong><span>Maior perda · OP {{ maior_perda.numero }}</span></div>
+</section>
+<h2>OPs recentes</h2>
+{% include "_tabela_ops.html" %}
+{% endblock %}

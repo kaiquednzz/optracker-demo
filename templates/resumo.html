@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<h1>Resumo do dia — {{ data.strftime('%d/%m/%Y') }}</h1>
+<section class="cards">
+  <div class="card"><strong>{{ '{:,}'.format(produzido).replace(',', '.') }}</strong><span>Unidades produzidas</span></div>
+  <div class="card"><strong>{{ '{:,}'.format(perdas).replace(',', '.') }}</strong><span>Unidades perdidas</span></div>
+  <div class="card alerta"><strong>{{ perda_pct }}%</strong><span>Perda do dia</span></div>
+  <div class="card"><strong>{{ ops|length }}</strong><span>OPs no dia</span></div>
+</section>
+{% include "_tabela_ops.html" %}
+{% endblock %}

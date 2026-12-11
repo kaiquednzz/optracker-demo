@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}
+<h1>OEE — {{ data.strftime('%d/%m/%Y') }}</h1>
+<p class="sub">Tela estática, feita pra bater o olho e saber onde focar: piores máquinas, piores turnos e o gargalo de cada um.</p>
+<h2>🎯 Onde focar primeiro</h2>
+<table>
+<tr><th>Máquina</th><th>Turno</th><th>OEE</th><th>Meta</th><th>Gargalo</th></tr>
+{% for l in piores_maquinas %}
+<tr><td>{{ l.maquina.nome }}</td><td>{{ l.turno }}</td>
+<td class="ruim">{{ l.oee }}%</td><td>{{ l.meta }}%</td><td><span class="gargalo">{{ l.gargalo }}</span></td></tr>
+{% endfor %}
+</table>
+<h2>Todos os turnos</h2>
+<table>
+<tr><th>Máquina</th><th>Setor</th><th>Turno</th><th>Disponibilidade</th><th>Performance</th><th>Qualidade</th><th>OEE</th><th>Meta</th><th>Standard (un/h)</th></tr>
+{% for l in linhas %}
+<tr>
+  <td>{{ l.maquina.nome }}</td><td>{{ l.maquina.setor }}</td><td>{{ l.turno }}</td>
+  <td>{{ l.disponibilidade }}%</td><td>{{ l.performance }}%</td><td>{{ l.qualidade }}%</td>
+  <td class="{{ 'bom' if l.atingiu else 'ruim' }}">{{ l.oee }}%</td>
+  <td>{{ l.meta }}%</td><td>{{ '{:,}'.format(l.maquina.standard).replace(',', '.') }}</td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}
