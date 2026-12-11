@@ -1,0 +1,556 @@
+/* ===== Tela OEE (views_oee.js) =====
+ * O que importa ler de longe: o OEE de cada setor e a conta dele (Disponibilidade × Performance × Qualidade), com a
+ * cor do farol da planilha. O resto (a tabela) segue a planilha que o gerente já conhece, só mais legível. */
+
+:root {
+    --oee-bom: var(--cor-nao-excedida);
+    --oee-bom-fundo: var(--cor-nao-excedida-fundo);
+    /* Farol com DOIS estados de cor (convenção da empresa: verde favorável, vermelho desfavorável). O "atenção" da
+       planilha do Apontamentos (abaixo da meta, dentro do limite) não tem cor própria: fica neutro, com o texto dizendo. */
+    --oee-atencao: var(--texto);
+    --oee-atencao-fundo: var(--cor-neutra-fundo);
+    --oee-ruim: var(--cor-excedida);
+    --oee-ruim-fundo: var(--cor-excedida-fundo);
+    /* Partes do tempo de carga = estados da fábrica: produtivo = produção (verde), setup = setup (azul), improdutivo =
+       parada (vermelho); ociosidade e informativo não são estados: neutros. */
+    --oee-produtivo: var(--op-producao);
+    --oee-setup: var(--op-setup);
+    --oee-improdutivo: var(--op-parada);
+    --oee-ociosidade: #a3b0c2;
+    --oee-informativo: #d8dee8;
+}
+
+:root[data-tema="escuro"] {
+    --oee-ociosidade: #6b7a92;
+    --oee-informativo: #3a4a63;
+}
+
+.oee-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px
+}
+
+/* ---- Cartões dos setores ---- */
+
+.oee-setores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px
+}
+
+.oee-setor {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 16px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: var(--superficie);
+    position: relative;
+    padding-left: 20px;
+    --farol: var(--borda)
+}
+
+/* marcador reto por dentro (a borda esquerda grossa fica curva no canto arredondado) */
+.oee-setor::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--farol) }
+.oee-setor.oee-farol-bom { --farol: var(--oee-bom) }
+.oee-setor.oee-farol-atencao { --farol: var(--oee-atencao) }
+.oee-setor.oee-farol-ruim { --farol: var(--oee-ruim) }
+
+.oee-setor header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.oee-setor h4 {
+    margin: 0;
+    font-size: .92rem;
+    font-weight: 650;
+    letter-spacing: .01em
+}
+
+.oee-setor header .texto-suave {
+    font-size: .8rem;
+    white-space: nowrap
+}
+
+.oee-resultado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px
+}
+
+.oee-valor {
+    font-size: 2.3rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em
+}
+
+.oee-farol-bom .oee-valor { color: var(--oee-bom) }
+.oee-farol-atencao .oee-valor { color: var(--oee-atencao) }
+.oee-farol-ruim .oee-valor { color: var(--oee-ruim) }
+
+.oee-meta {
+    color: var(--texto-suave);
+    font-size: .86rem
+}
+
+.oee-delta {
+    margin-left: auto;
+    font-size: .8rem;
+    color: var(--texto-suave);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap
+}
+
+.oee-delta.boa { color: var(--oee-bom) }
+.oee-delta.ruim { color: var(--oee-ruim) }
+
+/* A conta: os três fatores multiplicados, cada um com a cor do farol dele. */
+.oee-conta {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    margin: 0
+}
+
+.oee-fator {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: var(--cor-neutra-fundo)
+}
+
+.oee-fator small {
+    color: var(--texto-suave);
+    font-size: .75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.oee-fator b {
+    font-size: 1.02rem;
+    font-variant-numeric: tabular-nums
+}
+
+.oee-fator.oee-farol-bom { background: var(--oee-bom-fundo) }
+.oee-fator.oee-farol-bom b { color: var(--oee-bom) }
+.oee-fator.oee-farol-atencao { background: var(--oee-atencao-fundo) }
+.oee-fator.oee-farol-atencao b { color: var(--oee-atencao) }
+.oee-fator.oee-farol-ruim { background: var(--oee-ruim-fundo) }
+.oee-fator.oee-farol-ruim b { color: var(--oee-ruim) }
+
+.oee-sinal {
+    align-self: center;
+    color: var(--texto-suave);
+    font-size: .95rem
+}
+
+/* A régua do tempo de carga. */
+.oee-regua {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--cor-neutra-fundo)
+}
+
+.oee-regua span + span { box-shadow: -1px 0 0 var(--superficie) }
+
+.oee-p-produtivo { background: var(--oee-produtivo) }
+.oee-p-setup { background: var(--oee-setup) }
+.oee-p-improdutivo { background: var(--oee-improdutivo) }
+.oee-p-ociosidade { background: var(--oee-ociosidade) }
+.oee-p-informativo { background: var(--oee-informativo) }
+
+.oee-legenda { margin-top: 12px }
+
+/* ---- A tabela da planilha ---- */
+
+/* A tabela é larga (as colunas da planilha): ela rola dentro do quadro, sem alargar a página. */
+.tela-oee .grade-visuais > .visual,
+.tela-oee .visual-corpo {
+    min-width: 0
+}
+
+/* A linha da conta, em cima da tabela: a ordem de leitura das colunas (proposta B2, aprovada em 2026-11-23). */
+.oee-fluxo {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    border: 1px solid var(--fio);
+    border-radius: var(--raio-cartao);
+    overflow: hidden
+}
+
+.oee-fluxo > span {
+    flex: 1 1 160px;
+    display: grid;
+    gap: 1px;
+    padding: 7px 12px;
+    border-left: 1px solid var(--fio);
+    font-family: var(--fonte-tecnica);
+    font-size: 12px;
+    color: var(--texto-suave)
+}
+
+.oee-fluxo > span:first-child { border-left: 0 }
+.oee-fluxo b { font-family: var(--fonte); font-size: 13px; font-weight: 600; color: var(--texto) }
+.oee-fluxo .oee-fluxo-oee { background: var(--marca-suave) }
+
+/* A tabela rola dentro da caixa (nos dois sentidos): o cabeçalho, o nome e o OEE ficam presos. */
+.oee-tabela-rolagem {
+    max-width: 100%;
+    max-height: 72vh;
+    overflow: auto;
+    border: 1px solid var(--fio);
+    border-radius: var(--raio-cartao)
+}
+
+.oee-tabela {
+    --oee-faixa: color-mix(in srgb, var(--fundo) 60%, var(--superficie));
+    --oee-alto-grupos: 46px;
+    --oee-largura-nome: 220px;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums
+}
+
+.oee-tabela th,
+.oee-tabela td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--fio);
+    white-space: nowrap;
+    background: var(--superficie)
+}
+
+.oee-tabela td { font-family: var(--fonte-tecnica) }
+
+/* Faixas por grupo de colunas e um fio mais forte no começo de cada grupo. */
+.oee-tabela .oee-g-tempo,
+.oee-tabela .oee-g-perf { background: var(--oee-faixa) }
+.oee-tabela .oee-ini { border-left: 2px solid var(--fio-forte) }
+
+/* Fio vertical bem discreto entre as colunas (o mais forte continua só no começo de cada grupo). */
+.oee-tabela td:not(.oee-ini):not(.oee-fixa2),
+.oee-tabela .oee-colunas th:not(.oee-ini) { border-left: 1px solid color-mix(in srgb, var(--fio) 55%, transparent) }
+
+.oee-tabela thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    font-weight: 500;
+    color: var(--texto-suave)
+}
+
+.oee-tabela .oee-grupos th {
+    height: var(--oee-alto-grupos);
+    padding-bottom: 2px;
+    text-align: left;
+    vertical-align: bottom;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--texto);
+    border-bottom: 0
+}
+
+.oee-tabela thead small,
+.oee-tabela th[scope="row"] small,
+.oee-tabela th[scope="rowgroup"] small {
+    display: block;
+    font-family: var(--fonte-tecnica);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--texto-suave)
+}
+
+.oee-tabela .oee-colunas th {
+    top: var(--oee-alto-grupos);
+    font-size: 12px;
+    white-space: normal;
+    min-width: 64px;
+    line-height: 1.2;
+    vertical-align: bottom;
+    border-bottom: 1px solid var(--fio-forte)
+}
+
+.oee-tabela td.numero,
+.oee-tabela th.numero { text-align: right }
+
+/* Nome e OEE presos à esquerda ao rolar para o lado. */
+.oee-tabela .oee-fixa1,
+.oee-tabela .oee-fixa2 { position: sticky; z-index: 1 }
+
+.oee-tabela .oee-fixa1 {
+    left: 0;
+    min-width: var(--oee-largura-nome);
+    max-width: var(--oee-largura-nome);
+    white-space: normal;
+    text-align: left
+}
+
+.oee-tabela .oee-fixa2 {
+    left: var(--oee-largura-nome);
+    min-width: 92px;
+    background: var(--marca-suave);
+    border-right: 2px solid var(--fio-forte)
+}
+
+.oee-tabela thead .oee-fixa1,
+.oee-tabela thead .oee-fixa2 { z-index: 3; vertical-align: bottom }
+
+/* Indicador: o real em destaque e a meta pequena embaixo. */
+.oee-tabela td.oee-ind { line-height: 1.15 }
+.oee-tabela .oee-real { font-weight: 600 }
+.oee-tabela .oee-meta-cel {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--texto-suave)
+}
+
+.oee-tabela td.oee-forte { font-weight: 600; color: var(--texto) }
+
+/* A cor nunca vai sozinha: a seta diz o lado da meta. */
+.oee-tabela td.oee-farol-bom .oee-real { color: var(--oee-bom) }
+.oee-tabela td.oee-farol-atencao .oee-real { color: var(--oee-atencao) }
+.oee-tabela td.oee-farol-ruim .oee-real { color: var(--oee-ruim) }
+.oee-tabela td.oee-farol-bom .oee-real::before { content: "▲ "; font-size: 9px; /* ícone */ vertical-align: 1px }
+.oee-tabela td.oee-farol-atencao .oee-real::before,
+.oee-tabela td.oee-farol-ruim .oee-real::before { content: "▼ "; font-size: 9px; /* ícone */ vertical-align: 1px }
+
+/* Linhas: o total do setor abre o bloco; as máquinas em negrito; as turmas recuadas e apagadas. */
+.oee-setor-titulo th,
+.oee-setor-titulo td {
+    background: var(--marca-suave);
+    font-weight: 600;
+    border-top: 2px solid var(--fio-forte)
+}
+
+.oee-setor-titulo th[scope="rowgroup"] { padding-top: 10px; color: var(--texto) }
+
+.oee-linha-total th[scope="row"] { font-weight: 600 }
+
+.oee-linha-turno th[scope="row"],
+.oee-linha-turno td { color: var(--texto-suave) }
+
+.oee-linha-turno th[scope="row"] {
+    padding-left: 30px;
+    font-weight: 400
+}
+
+/* A coluna sob o mouse (views_oee.js, marcarColunaOee): mesma cor da linha, um pouco mais fraca; o cruzamento fica mais escuro. */
+.oee-tabela .oee-coluna-marcada { background-image: linear-gradient(color-mix(in srgb, var(--marca) 6%, transparent), color-mix(in srgb, var(--marca) 6%, transparent)) }
+.oee-tabela tbody tr:hover > .oee-coluna-marcada { background-image: linear-gradient(color-mix(in srgb, var(--marca) 16%, transparent), color-mix(in srgb, var(--marca) 16%, transparent)) }
+.oee-tabela tbody tr:hover > * { background-image: linear-gradient(color-mix(in srgb, var(--marca) 8%, transparent), color-mix(in srgb, var(--marca) 8%, transparent)) }
+
+.oee-abrir {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer
+}
+
+.oee-abrir::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-left: 5px solid currentColor;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform var(--tempo-curto) var(--mola)
+}
+
+.oee-abrir[aria-expanded="true"]::before { transform: rotate(90deg) }
+
+.oee-abrir:hover { color: var(--marca-texto) }
+
+.oee-abrir:focus-visible {
+    outline: 2px solid var(--marca);
+    outline-offset: 2px;
+    border-radius: 3px
+}
+
+/* Cartão do setor: leva às máquinas dele na tabela. */
+.oee-setor[data-oee-ir] {
+    cursor: pointer;
+    transition: border-color var(--tempo-curto) var(--suave), box-shadow var(--tempo-curto) var(--suave)
+}
+
+.oee-setor[data-oee-ir]:hover { box-shadow: var(--sombra-leve) }
+
+.oee-setor[data-oee-ir]:focus-visible {
+    outline: 2px solid var(--marca);
+    outline-offset: 2px
+}
+
+.oee-setor-titulo { scroll-margin-top: calc(var(--fim-do-cabecalho, 64px) + 16px) }
+
+.oee-setor-titulo.destaque th { animation: oee-destaque 1.6s var(--suave) }
+
+@keyframes oee-destaque {
+    0%, 40% { background: var(--marca-destaque) }
+    100% { background: var(--fundo) }
+}
+
+/* ---- Evolução do OEE ---- */
+
+.oee-grafico-area { position: relative }
+
+/* As linhas ficam por cima das colunas, sem tomar o clique delas. */
+.oee-grafico .oee-linhas { pointer-events: none }
+
+.oee-dica {
+    position: absolute;
+    top: 0;
+    z-index: 5;
+    padding: 8px 10px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--superficie);
+    box-shadow: var(--sombra);
+    font-size: .78rem;
+    pointer-events: none;
+    white-space: nowrap
+}
+
+.oee-dica table {
+    margin-top: 4px;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums
+}
+
+.oee-dica th,
+.oee-dica td {
+    padding: 2px 6px;
+    text-align: right;
+    font-weight: 400
+}
+
+.oee-dica tbody th { text-align: left }
+
+.oee-dica thead th {
+    color: var(--texto-suave);
+    font-size: .75rem
+}
+
+.oee-dica .legenda-linha { vertical-align: 3px }
+
+/* Uma linha por setor: tons neutros + tipo de traço (o setor não é estado nem avaliação; o nome está na legenda). */
+.oee-serie-1 { --oee-serie: var(--motivo-1); --oee-traco: none; --oee-borda: solid }
+.oee-serie-2 { --oee-serie: var(--motivo-2); --oee-traco: 7 4; --oee-borda: dashed }
+.oee-serie-3 { --oee-serie: var(--motivo-3); --oee-traco: 2 3; --oee-borda: dotted }
+.oee-serie-4 { --oee-serie: var(--motivo-1); --oee-traco: 10 3 2 3; --oee-borda: dashed }
+.oee-serie-5 { --oee-serie: var(--motivo-2); --oee-traco: 2 3; --oee-borda: dotted }
+
+.oee-grafico .oee-linha {
+    fill: none;
+    stroke: var(--oee-serie);
+    stroke-width: 2;
+    stroke-dasharray: var(--oee-traco, none);
+    stroke-linejoin: round
+}
+
+.oee-grafico .oee-ponto {
+    fill: var(--superficie);
+    stroke: var(--oee-serie);
+    stroke-width: 1.5
+}
+
+.legenda-linha[class*="oee-serie-"] { border-top-color: var(--oee-serie); border-top-style: var(--oee-borda, solid) }
+
+/* ---- Como é feita a conta ---- */
+
+.oee-conta-texto dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 0 0 16px
+}
+
+.oee-conta-texto dt { font-weight: 650 }
+
+.oee-conta-texto dd {
+    margin: 0;
+    max-width: 72ch;
+    color: var(--texto-suave)
+}
+
+.oee-conta-texto h4 {
+    margin: 0 0 6px;
+    font-size: .9rem
+}
+
+.oee-conta-texto ul {
+    margin: 0;
+    padding-left: 18px;
+    max-width: 80ch;
+    color: var(--texto-suave)
+}
+
+.oee-conta-texto li + li { margin-top: 4px }
+
+@media (max-width: 760px) {
+    .oee-setores { grid-template-columns: 1fr }
+    .oee-valor { font-size: 2rem }
+    .oee-conta-texto dl { grid-template-columns: 1fr }
+    .oee-conta-texto dd { margin-bottom: 6px }
+}
+
+@media print {
+    .oee-tabela-rolagem { overflow: visible; max-height: none; border: 0 }
+    .oee-tabela thead th,
+    .oee-tabela .oee-fixa1,
+    .oee-tabela .oee-fixa2 { position: static }
+}
+
+/* Nome com a linha pequena embaixo (o total do setor): a seta na 1ª coluna, nome e "Total do setor" na 2ª. */
+.oee-tabela .oee-abrir {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    max-width: 100%;
+    column-gap: 6px;
+    align-items: center;
+    text-align: left
+}
+
+.oee-tabela .oee-abrir small { grid-column: 2 }
+
+/* O total do setor numa linha só, da altura das máquinas: "NOME  Total"; o que não cabe termina em "..."
+   e a frase inteira ("Total do setor · N máquinas") fica no balão. */
+.oee-tabela .oee-setor-titulo .oee-nome-setor {
+    display: block;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.oee-tabela .oee-setor-titulo .oee-nome-setor small { display: inline; margin-left: 6px }
+
+/* Só o OEE usa a largura toda da tela: a tabela tem muitas colunas e assim rola menos para o lado. */
+main:has(.tela-oee) { max-width: none }

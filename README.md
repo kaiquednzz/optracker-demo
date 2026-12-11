@@ -1,221 +1,180 @@
-<div align="center">
+# OPTracker — demonstração
 
-![Optracker — Fábrica Modelo](docs/banner.svg)
+> **Clone fiel do sistema real, com dados 100% fictícios.** Interface, telas,
+> rotas, regras e estrutura de arquivos são as mesmas do OPTracker usado no
+> dia a dia de uma operação industrial real. O que muda é só o que é
+> sensível: marca, máquinas, clientes, produtos, OPs e a fonte de dados
+> (planilhas sintéticas geradas em código, em vez do banco da empresa).
 
-# Optracker
-
-**Consulta e análise de ordens de produção, OEE, perdas e rastreabilidade — num sistema web só.**
-
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![Licença](https://img.shields.io/badge/licença-MIT-green.svg)](LICENSE)
-[![Demo](https://img.shields.io/badge/dados-100%25%20fictícios-f59e0b.svg)](#sobre-esta-demo)
-
-</div>
-
-> ⚠️ **Sobre esta demo:** o Optracker nasceu e roda num cenário real de
-> chão de fábrica. Esta é a sua versão pública de portfólio — a marca
-> "Fábrica Modelo", as máquinas, os clientes, as ordens de produção e
-> **todos os números são fictícios**, gerados em código com semente fixa.
-> Nenhum dado real de empresa, cliente ou produção é usado, e nenhuma
-> tela aqui acessa sistema algum.
-
----
+![Tela inicial](docs/screenshots/inicio.png)
 
 ## O contexto real
 
-Numa fábrica, a informação de produção costuma viver espalhada:
-apontamentos num sistema, perdas numa planilha, OEE em outra, e quem
-precisa decidir **onde focar** perde tempo juntando pedaços. As
-perguntas do dia a dia parecem simples, mas demoram demais pra
-responder:
+Numa fábrica gráfica, uma ordem de produção (OP) passa por impressão, corte,
+colagem e acabamento, em duas plantas, três turnos e dezenas de máquinas.
+Cada sistema enxerga um pedaço: o ERP sabe o que foi pedido e entregue, o
+sistema de chão de fábrica registra produção, perdas e paradas máquina a
+máquina, e os apontamentos dizem o que cada turno declarou. Ninguém tinha a
+foto inteira: conferir uma OP significava cruzar planilhas na mão, e
+indicador de OEE chegava por e-mail, dias depois.
 
-- *"Qual máquina está pior hoje, e por quê?"*
-- *"Qual turno está gargalando — é disponibilidade, performance ou qualidade?"*
-- *"Quanto a gente perdeu nessa OP, e por qual motivo?"*
-- *"Onde foi parar esse lote de material?"*
-- *"Como foi o dia de produção, no geral?"*
+O OPTracker nasceu para juntar essas fontes numa tela só e responder, em
+segundos, perguntas como: essa OP fechou? onde ela perdeu? qual máquina está
+puxando o OEE para baixo? o lote desse cartão foi para quais OPs? Ele roda
+na rede interna, é usado pela equipe de excelência operacional, lideranças e
+operadores, e virou a referência diária de acompanhamento da produção.
 
-O Optracker foi criado dentro de uma operação real, por quem vive
-essas perguntas todo dia — corrigindo apontamentos, acompanhando
-indicadores diários e trabalhando com excelência operacional. Não é um
-projeto de curso: é uma ferramenta construída para resolver a dor de
-quem opera, analisa e decide na fábrica, e que evoluiu com o uso real.
-
-## A solução
-
-Um sistema web que centraliza a consulta e a análise das **ordens de
-produção (OPs)**:
+## O que tem dentro
 
 | Tela | O que responde |
 |---|---|
-| **Início** | Indicadores do momento e busca rápida de OP |
-| **Resumo do dia** | Como foi o dia de produção: produzido, perdas e OPs |
-| **Agora na fábrica** | Status e OEE de cada máquina, agrupado por setor |
-| **OEE** | Onde focar primeiro: piores máquinas, piores turnos e o gargalo de cada um |
-| **Perdas** | Ranking de motivos de perda e OPs com maior perda |
-| **OPs** | Consulta com busca e filtro por status, com detalhe de cada OP |
-| **Rastreabilidade** | Material por OP, do recebimento à expedição |
+| Início | indicadores do momento e busca rápida de OP |
+| Busca de OPs | filtros por planta, máquina, cliente, situação; exportação Excel/CSV |
+| Página da OP | planejado × produzido × apontado × entregue, máquinas, perdas, arte, tintas, lotes, cartão atendido |
+| Máquinas / Planta | agora na fábrica, com layout 2D e vista 3D das duas plantas |
+| Resumo do dia e Pauta | produção, perdas e destaques do dia de produção (06h–06h) |
+| Turno | o que cada turno/turma fez, com paradas longas em destaque |
+| OEE | disponibilidade × performance × qualidade, metas e standard por máquina, onde focar primeiro |
+| Perdas (e por etapa) | motivos de perda, scrap, virando, por máquina/turno/etapa |
+| Performance | velocidade planejada × real, perde-e-ganha em horas |
+| Setup e Paradas | tempos de setup e paradas por tipo, máquina e turno |
+| Entregas | CPA, paletes sem NF, entregas por OP |
+| Cartão atendido | folhas atendidas por OP e fator de embalagens por folha |
+| Tintas | consumo de tintas e artes por OP |
+| Rastreabilidade | lote, material, NF, palete e OP nos dois sentidos |
+| Comparar | máquinas, OPs e períodos lado a lado |
+| Configurações e Regras | equivalência de nomes de máquina entre fontes, metas, regras de cálculo versionadas |
+| Usuários e acesso | login, cargos (admin, excelência, liderança, operador) e permissões por tela |
+| Ajuda | documentação embutida de cada tela e de como cada conta é feita |
 
-### Destaque: a tela de OEE
+## Capturas reais da demo rodando
 
-A tela de OEE foi desenhada para ser **estática e legível batendo o
-olho**, sem rolagem: ela já entrega ordenado o que merece atenção —
-piores máquinas, piores turnos e, para cada um, qual dos três fatores
-do OEE é o gargalo:
+Todas com os dados fictícios gerados por `scripts/gerar_planilhas_demo.py`.
 
-```
-OEE = Disponibilidade × Performance × Qualidade
-```
+### Busca de OPs
+![Busca de OPs](docs/screenshots/busca.png)
 
-Cada máquina tem **meta de OEE** e **standard** (velocidade máxima)
-configuráveis, porque comparar máquina com meta genérica não ajuda
-ninguém a decidir. Indicador bom é o que aponta ação, não o que só
-mostra número.
+### Página da OP
+![Página da OP](docs/screenshots/ordem-producao.png)
 
-## Telas da demo
-
-> Capturas reais da demo rodando, com os dados fictícios que ela gera
-> em código. Para recapturar, rode `scripts/capturar_readme.py` com a
-> demo no ar.
-
-### Início
-![Tela inicial com indicadores do momento](docs/screenshots/inicio.png)
+### Máquinas — agora na fábrica
+![Máquinas](docs/screenshots/maquinas.png)
 
 ### Resumo do dia
-![Resumo do dia de produção](docs/screenshots/resumo-do-dia.png)
+![Resumo do dia](docs/screenshots/resumo.png)
 
-### Agora na fábrica
-![Visão das máquinas por setor](docs/screenshots/agora-na-fabrica.png)
+### Turno
+![Turno](docs/screenshots/turno.png)
 
-### OEE — onde focar primeiro
-![Tela de OEE com piores máquinas, turnos e gargalos](docs/screenshots/oee.png)
+### OEE
+![OEE](docs/screenshots/oee.png)
 
 ### Perdas
-![Ranking de motivos de perda](docs/screenshots/perdas.png)
+![Perdas](docs/screenshots/perdas.png)
 
-### OPs
-![Consulta de ordens de produção](docs/screenshots/ops.png)
+### Performance
+![Performance](docs/screenshots/performance.png)
+
+### Setup
+![Setup](docs/screenshots/setup.png)
+
+### Paradas
+![Paradas](docs/screenshots/paradas.png)
+
+### Entregas
+![Entregas](docs/screenshots/entregas.png)
+
+### Cartão atendido
+![Cartão atendido](docs/screenshots/cartao-atendido.png)
+
+### Tintas
+![Tintas](docs/screenshots/tintas.png)
 
 ### Rastreabilidade
-![Rastreabilidade de materiais por OP](docs/screenshots/rastreabilidade.png)
+![Rastreabilidade](docs/screenshots/rastreabilidade.png)
 
-## Arquitetura
+### Configurações
+![Configurações](docs/screenshots/configuracoes.png)
 
-A demo espelha a organização do sistema real — backend separado em
-rotas e serviços, frontend em templates e estáticos — trocando apenas
-a fonte de dados: no lugar das bases operacionais, um gerador de dados
-fictícios com a mesma forma.
-
-```mermaid
-flowchart LR
-    subgraph Frontend
-        T[frontend/templates<br/>telas HTML]
-        S[frontend/static<br/>CSS]
-    end
-    subgraph Backend
-        R[backend/routes<br/>dashboard · analises · ops · rastreio]
-        SV[backend/services<br/>dados · oee · perdas · resumo<br/>maquinas · materiais]
-    end
-    D[(Dados fictícios<br/>semente fixa)]
-    T --> R
-    R --> SV
-    SV --> D
-```
-
-### Estrutura do projeto
-
-```
-optracker-demo/
-├── app.py                  # ponto de entrada
-├── backend/
-│   ├── __init__.py         # fábrica da aplicação Flask
-│   ├── config.py           # configuração
-│   ├── routes/             # rotas por área
-│   │   ├── dashboard.py    #   início, resumo do dia, agora na fábrica
-│   │   ├── analises.py     #   OEE e perdas
-│   │   ├── ops.py          #   consulta e detalhe de OP
-│   │   └── rastreio.py     #   rastreabilidade
-│   ├── services/           # regra de negócio
-│   │   ├── dados.py        #   fonte de dados (fictícios, na demo)
-│   │   ├── oee.py          #   cálculo e gargalos de OEE
-│   │   ├── perdas.py       #   ranking de perdas
-│   │   ├── resumo.py       #   resumo do dia
-│   │   ├── maquinas.py     #   visão por setor
-│   │   └── materiais.py    #   rastreabilidade
-│   └── utils/
-├── frontend/
-│   ├── templates/          # telas
-│   └── static/             # CSS
-├── data/demo/              # notas sobre os dados de demonstração
-├── docs/                   # banner e imagens do README
-├── scripts/
-│   └── capturar_readme.py  # captura as telas em PNG
-└── tests/
-    └── test_demo.py        # testes de fumaça das telas
-```
-
-## Stack
-
-- **Python + Flask** no backend, organizado em rotas e serviços
-- **HTML + CSS** próprios no frontend, sem framework, responsivo
-- **Dados fictícios gerados em código** com semente fixa — sem banco
-  de dados, sem configuração, roda em qualquer máquina
-- **Testes** com `unittest` cobrindo as telas principais
+### Ajuda
+![Ajuda](docs/screenshots/ajuda.png)
 
 ## Como rodar
 
 ```bash
-git clone https://github.com/kaiquednzz/optracker-demo.git
-cd optracker-demo
-pip install -r requirements.txt
-python app.py
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/gerar_planilhas_demo.py   # gera data/demo/*.xlsx (dados fictícios)
+.venv/bin/python app.py                            # http://127.0.0.1:5000
 ```
 
-Depois abra <http://127.0.0.1:5000> no navegador. Para rodar os testes:
+Login de demonstração (um por cargo, senha `demo` para todos):
+`admin`, `excelencia`, `lideranca`, `operador`.
 
-```bash
-python -m unittest discover -s tests
+Para recapturar as telas deste README: `.venv/bin/python scripts/capturar_readme.py`
+(requer `playwright`).
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    subgraph Fontes["Fontes (demo: planilhas sintéticas)"]
+        A[ERP / Tráfego]
+        B[Sistema de produção]
+        C[Apontamentos]
+    end
+    Fontes --> D[backend/services<br/>índice, regras, análises]
+    D --> E[backend/routes<br/>API JSON]
+    E --> F[frontend<br/>SPA em JS puro, sem build]
 ```
 
-## Decisões técnicas
+- **Backend:** Python + Flask, sem ORM. As fontes são lidas para DataFrames
+  (pandas), cruzadas num índice em memória e servidas por uma API JSON com
+  cache de respostas e permissões por cargo aplicadas antes de cada rota.
+- **Frontend:** SPA em JavaScript puro (sem framework e sem etapa de build),
+  CSS próprio com tema claro/escuro, PWA instalável e planta da fábrica em
+  2D/3D (Three.js vendorizado).
+- **Regras de cálculo** (margem de excedida, metas de OEE, equivalência de
+  nomes de máquina entre fontes…) são versionadas e editáveis pela tela de
+  Configurações, com histórico.
 
-- **Mesma forma de dados, fonte trocável.** Os serviços consomem
-  estruturas simples (OP, máquina, linha de OEE, evento de material);
-  na demo elas nascem de um gerador com semente fixa, no sistema real
-  vêm das bases da operação. Trocar a fonte não muda as telas.
-- **Tela de OEE estática, sem rolagem.** Quem decide precisa da
-  resposta em segundos, não de um relatório para explorar. A ordenação
-  por pior desempenho e o gargalo explícito fazem esse trabalho.
-- **Meta e standard por máquina.** OEE sem referência da própria
-  máquina vira número solto; com meta e velocidade máxima, vira
-  comparação justa e ação possível.
-- **Sem framework de frontend.** HTML e CSS próprios mantêm o sistema
-  leve, rápido de carregar na rede da fábrica e simples de manter por
-  uma pessoa só.
-- **Demo pública separada do sistema real.** Repositório próprio, sem
-  histórico, marca fictícia e dados inventados — portfólio sem expor
-  operação, cliente ou número real algum.
+```
+app.py                  ponto de entrada (Flask)
+backend/
+  config.py             configuração (demo sempre ligada neste clone)
+  routes/               API JSON por área (ops, análises, rastreio, sessão…)
+  services/             índice, OEE, perdas, performance, rastreio, regras…
+  utils/
+frontend/
+  templates/index.html  casca da SPA
+  static/css/           folhas por tela
+  static/js/            app, views por tela, planta 2D/3D, gráficos
+scripts/
+  gerar_planilhas_demo.py   gera os dados fictícios com a mesma estrutura das fontes reais
+  capturar_readme.py        capturas reais das telas para este README
+data/demo/              planilhas sintéticas geradas (não versionadas)
+docs/screenshots/       capturas da demo
+```
 
-## O que a demo simplifica
+## O que foi sanitizado em relação ao sistema real
 
-| No sistema real | Nesta demo |
-|---|---|
-| Dados vivos das bases operacionais da fábrica | Dados fictícios gerados em código |
-| Login, papéis e permissões por usuário | Acesso livre, sem login |
-| Exportações e integrações com a operação | Telas de consulta e análise |
-| Metas e standards cadastrados por máquina | Valores fictícios pré-definidos |
-| Uso diário por equipe de produção e análise | Navegação livre para conhecer o fluxo |
+Honestidade de portfólio: o código é o mesmo, os dados não.
+
+- **Marca e plantas:** empresa fictícia (“Fábrica Modelo”), plantas
+  “Matriz” e “Filial”, layout da planta refeito como grade genérica.
+- **Máquinas:** todos os nomes/códigos reais trocados por fictícios
+  consistentes (Impressora 01, Colagem 02, Corte e Vinco 03…), mantendo a
+  equivalência entre os nomes das duas fontes.
+- **Clientes, produtos, OPs, lotes e pessoas:** inventados pelo gerador.
+- **Fonte de dados:** no real, SQL Server da empresa; aqui, planilhas
+  sintéticas com a mesma estrutura, geradas por
+  `scripts/gerar_planilhas_demo.py`. A camada de consultas SQL não veio.
+- **Sistemas internos:** citados genericamente (ERP, sistema de produção,
+  apontamentos), sem nomes, endereços ou credenciais reais.
+- **Login:** usuários de demonstração (`demo`), nenhum usuário real.
 
 ## Autor
 
-**Kaique Diniz** — desenvolvedor web em formação, com atuação em
-excelência operacional, automação e sistemas internos de produção.
+Kaique — [github.com/kaiquednzz](https://github.com/kaiquednzz)
 
-- GitHub: [@kaiquednzz](https://github.com/kaiquednzz)
-
-## Licença
-
-[MIT](LICENSE) — use, estude e adapte à vontade. Os dados são
-fictícios; qualquer semelhança com uma fábrica real é porque o problema
-é real em toda fábrica.
+Licença MIT (ver `LICENSE`).

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>OPTracker</title>
+    <script>
+        // Tema guardado (ou o do sistema, no primeiro acesso): antes das folhas, para a tela
+        // não piscar no tema claro. O app.js reaplica e guarda o tema (store.js, "optracker.tema").
+        try { var t = localStorage.getItem("optracker.tema"); if (t !== "claro" && t !== "escuro") t = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro"; document.documentElement.dataset.tema = t; } catch (e) { /* tema claro */ }
+    </script>
+    <!-- Fontes críticas (texto e números de OP): o navegador só as descobriria no prelo.css, a 11ª folha -->
+    <link rel="icon" href="{{ url_for('static', filename='assets/favicon.svg') }}">
+    <!-- Aplicativo instalável (PWA): manifesto, cor da barra e ícones (inclusive iPhone/iPad) -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#014e96">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="OPTracker">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <!-- url_for('static', ...) monta o caminho certo para frontend/static/ -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/painel.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/operacao.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/materiais.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/oee.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/rastreio.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/regras.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chefias.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prelo.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pauta.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/vidro.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/movimento.css') }}">
+</head>
+
+<body data-tela="inicio" data-sessao="verificando">
+    <!-- Abertura (2026-11-24): uma vez por sessão; some sozinha em ~2,4 s, com clique/tecla, com "menos movimento" (CSS) -->
+    <div id="abertura" class="abertura" aria-hidden="true">
+        <div class="abertura-centro">
+            <svg class="abertura-registro" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" pathLength="1"/><circle cx="50" cy="50" r="16" pathLength="1"/><path d="M50 4v92M4 50h92" pathLength="1"/></svg>
+            <img class="abertura-logo" src="{{ url_for('static', filename='assets/logo.svg') }}" alt="">
+            <span class="abertura-fio"></span>
+            <span class="abertura-nome"><span style="--i:0">O</span><span style="--i:1">P</span><span style="--i:2">T</span><span style="--i:3">r</span><span style="--i:4">a</span><span style="--i:5">c</span><span style="--i:6">k</span><span style="--i:7">e</span><span style="--i:8">r</span></span>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var el = document.getElementById("abertura");
+            try {
+                if (sessionStorage.getItem("optracker.abertura") || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.remove(); return; }
+                sessionStorage.setItem("optracker.abertura", "1");
+            } catch (e) { el.remove(); return; }
+            var saiu = false;
+            function sair() {
+                if (saiu) return;
+                saiu = true;
+                el.classList.add("saindo");
+                setTimeout(function () { el.remove(); }, 560);
+            }
+            setTimeout(sair, 2300);
+            el.addEventListener("click", sair);
+            document.addEventListener("keydown", sair, { once: true });
+        })();
+    </script>
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- Telas de entrada (entrar, pedir acesso, primeiro acesso, troca de senha): preenchida pelo app.js -->
+    <main id="tela-login" class="tela-login" hidden></main>
+
+    <!-- Cabeçalho fixo: menu (telas pequenas), logo, pesquisa (sempre disponível, exceto no início, que tem a sua),
+         planta (vale para todas as telas) e tema -->
+    <header class="cabecalho">
+        <div class="cabecalho-conteudo">
+            <button class="botao-icone botao-menu" data-acao="menu" aria-label="Abrir menu" aria-controls="lateral" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <button class="marca" data-acao="inicio" aria-label="OPTracker: ir para o início">
+                <img class="logo-imagem" src="{{ url_for('static', filename='assets/logo.svg') }}" alt="Fábrica Modelo">
+                <span class="nome-sistema">OPTracker</span>
+            </button>
+
+            <div id="busca-cabecalho" class="busca-cabecalho"></div>
+
+            <div id="planta-cabecalho" class="planta-cabecalho" title="Planta: vale para todas as telas. Nas análises entram só as máquinas dela; na lista de OPs, as OPs que passaram por ela."></div>
+
+            <button class="botao-entrar" id="botao-entrar" data-acao="ir-entrar">Entrar</button>
+            <button class="chip-usuario so-dentro" id="chip-usuario" data-acao="conta" title="Minha conta">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                <span>Minha conta</span>
+            </button>
+
+            <button class="botao-icone botao-tema" data-acao="tema" aria-label="Alternar tema claro/escuro" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Faixa "aguardando aprovação" (app.js) -->
+    <div id="faixa-sessao" class="faixa-sessao" role="status" hidden></div>
+
+    <div class="estrutura">
+        <!-- Barra lateral: navegação, atalhos por situação e OPs fixadas (desenhada pelo app.js) -->
+        <aside id="lateral" class="lateral" aria-label="Navegação"></aside>
+        <div class="fundo-menu" data-acao="fechar-menu" aria-hidden="true"></div>
+
+        <!-- Área onde o JavaScript desenha a tela atual -->
+        <main id="conteudo" tabindex="-1"></main>
+    </div>
+
+    <footer class="rodape"><div id="rodape" class="rodape-conteudo"></div></footer>
+    <div id="aviso" class="aviso-toast" role="status" aria-live="polite"></div>
+    <!-- Filtros fixos: a cápsula no canto com os filtros da tela, quando a barra de filtros sai da vista (app.js) -->
+    <div id="filtros-fixos" class="filtros-fixos" role="region" aria-label="Filtros aplicados"></div>
+    <!-- Balão das explicações "?": fica fora dos cartões para nunca ser cortado por eles -->
+    <div id="balao-ajuda" class="balao-ajuda" role="tooltip" hidden></div>
+    <!-- Diálogo "Instalar aplicativo" (preenchido pelo app.js) -->
+    <dialog id="dialogo-instalar" class="dialogo" aria-label="Instalar o OPTracker"></dialog>
+    <dialog id="dialogo-conta" class="dialogo" aria-label="Minha conta"></dialog>
+    <dialog id="folha-regras" class="dialogo folha-regras" aria-label="Regras desta tela"></dialog>
+    <dialog id="dialogo-regras" class="dialogo dialogo-regras" aria-label="Confirmar alteração de regras"></dialog>
+    <dialog id="dialogo-arte" class="dialogo dialogo-arte" aria-label="Arte da OP"></dialog>
+    <dialog id="dialogo-apontamentos" class="dialogo dialogo-apontamentos" aria-label="Apontamentos da máquina no dia"></dialog>
+    <!-- Lente do vidro (css/vidro.css, js/lente.js): puxa o fundo para dentro nas bordas, como uma lente.
+         O mapa (feImage) é desenhado pelo lente.js. -->
+    <svg class="filtros-svg" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="lente" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feImage id="lente-mapa" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mapa"/>
+            <feDisplacementMap in="SourceGraphic" in2="mapa" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+
+    <!-- A ordem importa: cada arquivo usa funções do anterior -->
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/store.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/graficos.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/tabelas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/movimento.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/lente.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_painel.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_perdas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_perdas_etapas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_setup.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_paradas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_performance.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_oee.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_entregas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_atendimento.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_tintas.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/planta_matriz.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/planta_filial.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/planta_navegacao.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/planta_3d.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_turno.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_resumo.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_chefias.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_dia.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_pauta.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_comparar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_config.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_materiais.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_rastreio.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_login.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_usuarios.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_regras.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/views_ajuda.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <div style="position:fixed;right:10px;bottom:8px;z-index:9999;background:#014e96;color:#fff;font:12px Arial,sans-serif;padding:4px 10px;border-radius:999px;opacity:.92">demonstração · dados fictícios</div>
+</body>
+
+</html>

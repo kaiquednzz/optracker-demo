@@ -1,0 +1,810 @@
+/* ===== MOVIMENTO: as animações do sistema =====
+ * Inspiradas no iOS: curtas, com curva de "mola" (sai rápido e assenta devagar) e só em transform/opacity,
+ * que a placa de vídeo faz sozinha (nada de animar largura/altura, que refaz a página a cada quadro).
+ * As curvas e durações são tokens (--mola, --tempo-*, no começo do styles.css). Carregado por último: vale sobre
+ * as transições antigas de cada componente. Quem pediu "menos movimento" no sistema não vê nenhuma (fim do arquivo).
+ * A parte que precisa de JavaScript (pílula que desliza, números que se transformam, folha de filtros, tema)
+ * fica em js/movimento.js.
+ */
+
+/* ---------- 1. Chegada de uma tela: os blocos sobem em cascata ----------
+ * Só na chegada: o app.js põe .chegando na tela nova e tira logo depois, então o que for redesenhado depois
+ * (filtros, listas) não "pula" de novo. backwards = o atraso já começa invisível, sem piscar. */
+.tela.chegando > * {
+    animation: mov-subir var(--tempo-longo) var(--mola) backwards
+}
+
+.tela.chegando > :nth-child(2) { animation-delay: 40ms }
+.tela.chegando > :nth-child(3) { animation-delay: 80ms }
+.tela.chegando > :nth-child(4) { animation-delay: 120ms }
+.tela.chegando > :nth-child(n+5) { animation-delay: 160ms }
+
+@keyframes mov-subir {
+    from {
+        opacity: 0;
+        transform: translateY(14px)
+    }
+}
+
+/* A primeira vez que os visuais de uma análise chegam, eles entram em cascata; quando só mudam os filtros,
+   o conteúdo novo apenas volta à opacidade normal (sem "pular" a cada clique). */
+#painel-visuais.primeira-vez > *,
+#painel-visuais.primeira-vez .grade-visuais > * {
+    animation: mov-subir var(--tempo-longo) var(--mola) backwards
+}
+
+#painel-visuais.primeira-vez > :nth-child(2) { animation-delay: 50ms }
+#painel-visuais.primeira-vez > :nth-child(n+3) { animation-delay: 100ms }
+#painel-visuais.primeira-vez .grade-visuais > :nth-child(2) { animation-delay: 140ms }
+#painel-visuais.primeira-vez .grade-visuais > :nth-child(n+3) { animation-delay: 180ms }
+
+/* Recalculando: o conteúdo esmaece só se a resposta demorar (respostas guardadas chegam antes e nada pisca). */
+#painel-visuais,
+#lista-resultados {
+    transition: opacity var(--tempo-curto) var(--suave)
+}
+
+#painel-visuais.recarregando,
+#lista-resultados.recarregando {
+    opacity: .5;
+    transition-delay: .12s
+}
+
+/* Enquanto a tela nova não chega, a antiga fica um pouco apagada e não aceita cliques (app.js: main.saindo). */
+main.saindo > .tela {
+    opacity: .6;
+    pointer-events: none;
+    transition: opacity var(--tempo-curto) var(--suave) .06s
+}
+
+/* ---------- 2. Toque: tudo que é clicável afunda um pouquinho ao apertar e volta com mola ---------- */
+.botao,
+.botao-icone,
+.botao-link,
+.chip,
+.chip-registro,
+.kpi-clicavel,
+a.kpi,
+.cartao-lista-maquina,
+.menu-visual summary,
+.th-funil,
+.segmento,
+.marca {
+    /* Ao soltar, o transform volta com a mola que quica (passa do tamanho e assenta): o botão "amassado"
+       parece de borracha. Cor e sombra mudam suaves, sem quicar. */
+    transition: background-color var(--tempo-curto) var(--suave), border-color var(--tempo-curto) var(--suave),
+        color var(--tempo-curto) var(--suave), box-shadow var(--tempo-curto) var(--suave),
+        opacity var(--tempo-curto) var(--suave), transform .46s var(--mola-quica)
+}
+
+/* Apertar: encolhe de leve, como os botões do iOS (3–4%; um tiquinho mais na altura, o "macio" do vidro); soltar =
+   volta com a mola .snappy. Nada de amassar muito: o usuário achou exagerado (2026-10-28). */
+:is(.botao, .botao-icone, .chip, .chip-registro, .menu-visual summary, .th-funil, .segmento):active:not(:disabled) {
+    transform: scale(.97, .96);
+    transition: transform var(--tempo-toque) var(--suave)
+}
+
+:is(.kpi-clicavel, a.kpi, .cartao-lista-maquina):active {
+    transform: scale(.985, .98);
+    transition: transform var(--tempo-toque) var(--suave)
+}
+
+.botao-link:active,
+.marca:active {
+    opacity: .6;
+    transition-duration: var(--tempo-toque)
+}
+
+/* Cartões que levam a algum lugar sobem um pouco com sombra (só com mouse; no toque fica o "afundar"). */
+@media (hover: hover) {
+    :is(a.kpi, .kpi-clicavel, .cartao-lista-maquina):hover {
+        transform: translateY(-2px);
+        box-shadow: var(--sombra-elevada)
+    }
+
+    :is(a.kpi, .kpi-clicavel, .cartao-lista-maquina):active {
+        transform: translateY(-1px) scale(.98)
+    }
+}
+
+/* Itens de lista (menu lateral, sugestões, linhas): só o fundo acende, como numa lista do iOS. */
+.lateral-item,
+.busca-item,
+.linha-clicavel,
+.menu-visual-itens button {
+    transition: background-color var(--tempo-curto) var(--suave), color var(--tempo-curto) var(--suave)
+}
+
+/* ---------- 3. Menus e balões: brotam de onde foram chamados ---------- */
+.menu-visual[open] .menu-visual-itens {
+    transform-origin: top right;
+    animation: mov-brotar .42s var(--mola) backwards
+}
+
+.busca-resultados.aberto,
+.menu-coluna:not([hidden]) {
+    transform-origin: top center;
+    animation: mov-brotar .42s var(--mola) backwards
+}
+
+.balao-ajuda:not([hidden]) {
+    animation: mov-surgir .32s var(--mola) backwards
+}
+
+/* Como os menus do iOS 26: crescem a partir do botão, saindo de um leve desfoque, e assentam sem quicar. */
+@keyframes mov-brotar {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(.9);
+        filter: blur(3px)
+    }
+}
+
+@keyframes mov-surgir {
+    from {
+        opacity: 0;
+        transform: scale(.92);
+        filter: blur(2px)
+    }
+}
+
+/* ---------- 4. Aviso rápido ("Copiado!"): pílula que sobe com mola ---------- */
+.aviso-toast {
+    padding: 10px 18px;
+    border-radius: 99px;
+    transform: translate(-50%, 18px) scale(.9);
+    transition: opacity var(--tempo-curto) var(--suave), transform var(--tempo-medio) var(--mola-viva)
+}
+
+.aviso-toast.visivel {
+    transform: translate(-50%, 0) scale(1)
+}
+
+/* ---------- 5. Janelas: "Ampliar" um gráfico e os diálogos (arte, instalar) ---------- */
+.visual.ampliado {
+    animation: mov-ampliar var(--tempo-medio) var(--mola)
+}
+
+body.visual-ampliado::after {
+    background: var(--veu);
+    animation: mov-aparecer var(--tempo-curto) var(--suave)
+}
+
+.dialogo[open] {
+    animation: mov-ampliar var(--tempo-medio) var(--mola)
+}
+
+.dialogo[open]::backdrop {
+    background: var(--veu);
+    animation: mov-aparecer var(--tempo-curto) var(--suave)
+}
+
+@keyframes mov-ampliar {
+    from {
+        opacity: 0;
+        transform: scale(.94)
+    }
+}
+
+@keyframes mov-aparecer {
+    from {
+        opacity: 0
+    }
+}
+
+/* ---------- 6. Menu lateral no celular: gaveta que desliza, com o fundo escurecendo junto ---------- */
+@media (max-width: 1000px) {
+    .lateral {
+        transition: transform var(--tempo-medio) var(--mola), visibility 0s linear var(--tempo-medio)
+    }
+
+    body.menu-aberto .lateral {
+        transition: transform var(--tempo-medio) var(--mola)
+    }
+
+    .fundo-menu {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        background: var(--veu);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--tempo-medio) var(--suave), visibility 0s linear var(--tempo-medio)
+    }
+
+    body.menu-aberto .fundo-menu {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity var(--tempo-medio) var(--suave)
+    }
+}
+
+/* ---------- 7. Vidro (cabeçalho, menu lateral, menus, balões...): todo em css/vidro.css ---------- */
+
+/* ---------- 8. Esqueleto (carregando): brilho mais lento e suave ---------- */
+.esqueleto {
+    background: linear-gradient(100deg, var(--superficie-2) 30%, var(--destaque-hover) 50%, var(--superficie-2) 70%);
+    background-size: 220% 100%;
+    animation: brilho 1.5s var(--suave) infinite
+}
+
+/* ---------- 9. Troca de tema: o tema novo se abre num círculo a partir do botão (js/movimento.js) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal
+}
+
+/* ---------- 10. Pílula dos seletores (Ambas | Planta Matriz | Planta Filial, OP | OP × Máquina...) ----------
+ * O fundo do botão ativo é um ::before: ao trocar, o js/movimento.js o faz deslizar do botão antigo para o novo.
+ * Camadas: o grupo isola (isolation) e a pílula fica no fundo dele (z-index -1), embaixo do texto de TODOS os
+ * botões; isolada no próprio botão, ela passaria por cima do texto do vizinho no meio do caminho. */
+.segmentos {
+    position: relative;
+    isolation: isolate
+}
+
+/* A cor do texto troca com um pequeno atraso: o texto que perde a pílula só clareia depois que ela sai de baixo
+   dele, e o que ganha só fica branco quando ela chega (sem isso, o texto some por uns quadros). */
+.segmento {
+    position: relative;
+    transition: color var(--tempo-curto) var(--suave) 70ms, background-color var(--tempo-curto) var(--suave)
+}
+
+.segmentos .segmento.ativo {
+    background: none
+}
+
+/* Pílula branca "levantada" com sombra (como os seletores do iOS 26), e o texto ativo na cor da marca. */
+.segmentos .segmento.ativo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--pilula-ativa);
+    box-shadow: var(--pilula-sombra);
+    transform-origin: left center
+}
+
+/* No cabeçalho azul, a pílula é de vidro (branco translúcido) e o texto fica sempre branco, como nos controles do
+   iOS sobre barras coloridas: o texto nunca some quando a pílula passa por baixo dele. */
+.cabecalho .segmentos .segmento.ativo::before {
+    background: var(--cabecalho-pilula);
+    box-shadow: var(--sombra-leve)
+}
+
+/* Item ativo do menu lateral: o fundo vira ::after para deslizar junto com a faixa verde (::before) até o item novo.
+   Fica no fundo do menu (que já isola as camadas), embaixo do texto de todos os itens. */
+.lateral {
+    isolation: isolate
+}
+
+.lateral-item.ativo,
+.lateral-item.ativo:hover {
+    background: none
+}
+
+/* Fundo do item ativo: pílula branca levantada sobre o vidro do menu (como a aba ativa do iOS 26). */
+.lateral-item.ativo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--pilula-ativa);
+    box-shadow: var(--pilula-sombra)
+}
+
+/* ---------- 11. Folha de filtros do celular: sobe com mola, desce rápido ---------- */
+@media (max-width: 760px) {
+    .painel-filtros.abrindo .painel-filtros-mais {
+        animation: mov-folha-sobe var(--tempo-longo) var(--mola) backwards
+    }
+
+    .painel-filtros.abrindo::before {
+        animation: mov-aparecer var(--tempo-medio) var(--suave) backwards
+    }
+
+    .painel-filtros.fechando .painel-filtros-mais {
+        animation: mov-folha-desce .3s cubic-bezier(.4, 0, 1, 1) forwards
+    }
+
+    .painel-filtros.fechando::before {
+        animation: mov-sumir .3s var(--suave) forwards
+    }
+}
+
+@keyframes mov-folha-sobe {
+    from {
+        transform: translateY(100%)
+    }
+}
+
+@keyframes mov-folha-desce {
+    to {
+        transform: translateY(105%)
+    }
+}
+
+@keyframes mov-sumir {
+    to {
+        opacity: 0
+    }
+}
+
+/* ---------- 12. Filtros fixos: a cápsula desce do cabeçalho com mola e sobe rápido ao sair ----------
+ * A visibilidade espera a saída terminar (senão ela sumiria de uma vez). */
+.filtros-fixos {
+    transform: translateY(-10px) scale(.96);
+    transform-origin: top right;
+    transition: opacity var(--tempo-curto) var(--suave), transform var(--tempo-curto) var(--suave),
+        visibility 0s linear var(--tempo-curto)
+}
+
+.filtros-fixos.visivel {
+    transform: none;
+    transition: opacity var(--tempo-medio) var(--suave), transform var(--tempo-longo) var(--mola-viva)
+}
+
+body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos {
+    transform: translateY(-10px) scale(.96)
+}
+
+/* ---------- 13. Formas que se transformam (View Transitions, js/movimento.js comTransicao) ----------
+ * O número da OP clicado vira o título da página da OP; no Resumo, o fundo do setor escolhido escorre de um item
+ * para o outro e o caminho troca deslizando. O grupo muda de lugar e de tamanho com a mola; o conteúdo velho some e o
+ * novo aparece cruzados no meio do caminho. */
+::view-transition-group(op-titulo),
+::view-transition-group(resumo-setor-ativo),
+::view-transition-group(resumo-caminho) {
+    animation-duration: .44s;
+    animation-timing-function: var(--mola)
+}
+
+::view-transition-old(op-titulo),
+::view-transition-new(op-titulo) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left center
+}
+
+::view-transition-old(resumo-caminho) {
+    animation: mov-sair-caminho .2s var(--suave) both
+}
+
+::view-transition-new(resumo-caminho) {
+    animation: mov-entrar-caminho .44s var(--mola) both
+}
+
+@keyframes mov-sair-caminho {
+    to { opacity: 0; transform: translateY(-6px) }
+}
+
+/* Ícones da fábrica: um leve "pop" quando a tela chega (só transform/opacity). */
+.tela.chegando .icone-pequeno svg {
+    animation: mov-icone .5s var(--mola-viva) .12s backwards
+}
+
+@keyframes mov-icone {
+    from { opacity: 0; transform: scale(.6) }
+}
+
+@keyframes mov-entrar-caminho {
+    from { opacity: 0; transform: translateY(12px) }
+}
+
+/* ---------- 14. Seleção estilo BI: as marcas não selecionadas esmaecem com a mola (app.js marcarSelecaoDosVisuais) ---------- */
+/* :where = especificidade zero: botão, chip e KPI clicável ficam com a transição deles (que já inclui a opacidade). */
+:where(.com-selecao) :where([data-painel-filtro], [data-painel-periodo], [data-painel-celula], [data-painel-par]) {
+    transition: opacity var(--tempo-medio) var(--mola)
+}
+
+/* ---------- 15. Gráficos e jornada se constroem (Prelo, 2026-11-21) ----------
+ * Só na primeira chegada dos visuais (#painel-visuais.primeira-vez, como a cascata): as colunas crescem do chão, as
+ * linhas se desenham da esquerda, a linha da jornada corre de etapa em etapa e cada etapa acende em seguida. A barra
+ * horizontal já cresce pela largura (graficos.js). Depois, filtro novo só troca os números (sem reconstruir). */
+#painel-visuais.primeira-vez .coluna-svg {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mov-crescer var(--mov-amplo) var(--curva-entrada) backwards
+}
+
+#painel-visuais.primeira-vez .coluna-svg:nth-of-type(2n) { animation-delay: var(--mov-cascata) }
+#painel-visuais.primeira-vez .coluna-svg:nth-of-type(3n) { animation-delay: calc(var(--mov-cascata) * 2) }
+
+@keyframes mov-crescer {
+    from { transform: scaleY(0) }
+}
+
+#painel-visuais.primeira-vez :is(.linha-pct, .linha-acumulado) {
+    stroke-dasharray: 4000;
+    animation: mov-desenhar 900ms var(--curva-entrada) 120ms backwards
+}
+
+@keyframes mov-desenhar {
+    from { stroke-dashoffset: 4000 }
+    to { stroke-dashoffset: 0 }
+}
+
+.tela.chegando .jornada-etapas::before,
+#painel-visuais.primeira-vez .jornada-etapas::before {
+    animation: mov-correr 700ms var(--curva-entrada) 80ms backwards
+}
+
+@keyframes mov-correr {
+    from { transform: scaleX(0) }
+}
+
+.tela.chegando .jornada-etapa,
+#painel-visuais.primeira-vez .jornada-etapa {
+    animation: mov-subir var(--mov-amplo) var(--curva-entrada) backwards
+}
+
+:is(.tela.chegando, #painel-visuais.primeira-vez) .jornada-etapa:nth-child(2) { animation-delay: calc(var(--mov-cascata) * 2) }
+:is(.tela.chegando, #painel-visuais.primeira-vez) .jornada-etapa:nth-child(3) { animation-delay: calc(var(--mov-cascata) * 4) }
+:is(.tela.chegando, #painel-visuais.primeira-vez) .jornada-etapa:nth-child(4) { animation-delay: calc(var(--mov-cascata) * 6) }
+:is(.tela.chegando, #painel-visuais.primeira-vez) .jornada-etapa:nth-child(5) { animation-delay: calc(var(--mov-cascata) * 8) }
+:is(.tela.chegando, #painel-visuais.primeira-vez) .jornada-etapa:nth-child(n+6) { animation-delay: calc(var(--mov-cascata) * 10) }
+
+/* O marco da etapa acende quando passa o mouse: a etapa ganha a cor da marca (identidade, não dado). */
+.jornada-etapa .jornada-n {
+    transition: background var(--mov-rapido) var(--curva-entrada), color var(--mov-rapido) var(--curva-entrada), border-color var(--mov-rapido) var(--curva-entrada), transform var(--mov-rapido) var(--curva-enfase)
+}
+
+.jornada-etapa:hover .jornada-n,
+.jornada-etapa:focus-within .jornada-n {
+    background: var(--marca);
+    border-color: var(--marca);
+    color: #fff;
+    transform: scale(1.08)
+}
+
+/* Carregando: a marca de registro "acerta" (gira devagar e assenta), como o registro na impressora. */
+.marca-registro.girando {
+    animation: mov-registro 1.4s var(--curva-entrada) infinite
+}
+
+@keyframes mov-registro {
+    0% { transform: rotate(0) scale(1) }
+    60% { transform: rotate(180deg) scale(.86) }
+    100% { transform: rotate(180deg) scale(1) }
+}
+
+/* ---------- 16. Galeria das artes (Tintas) ----------
+ * Os cartões entram em cascata curta a cada leva (a procura e o "mostrar mais" também), a imagem aparece quando chega
+ * (sem pular do branco), e a prova se levanta um pouco ao passar o mouse, com as marcas de corte na cor da marca. */
+.arte-cartao {
+    animation: mov-subir var(--mov-padrao) var(--curva-entrada) backwards;
+    animation-delay: min(calc(var(--ordem, 0) * 28ms), 420ms);
+    transition: transform var(--mov-rapido) var(--curva-enfase), border-color var(--mov-rapido) var(--curva-entrada)
+}
+
+.arte-cartao:hover {
+    transform: translateY(-2px)
+}
+
+@property --corte {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent
+}
+
+.arte-prova {
+    transition: --corte var(--mov-rapido) var(--curva-entrada)
+}
+
+.arte-prova::before {
+    transition: inset var(--mov-padrao) var(--curva-enfase)
+}
+
+.arte-prova:hover::before,
+.arte-prova:focus-visible::before {
+    inset: 6px
+}
+
+.arte-papel img {
+    opacity: 0;
+    transform: scale(.985);
+    transition: opacity var(--mov-padrao) var(--curva-entrada), transform var(--mov-amplo) var(--curva-entrada)
+}
+
+.arte-prova.carregada .arte-papel img {
+    opacity: 1;
+    transform: none
+}
+
+.arte-prova.carregada:hover .arte-papel img {
+    transform: scale(1.025)
+}
+
+.arte-ficha .ficha-dados > * {
+    animation: mov-subir var(--mov-padrao) var(--curva-entrada) backwards
+}
+
+.arte-ficha .ficha-dados > :nth-child(n+3) { animation-delay: calc(var(--mov-cascata) * 2) }
+.arte-ficha .ficha-dados > :nth-child(n+5) { animation-delay: calc(var(--mov-cascata) * 4) }
+
+/* ---------- 17. Leitura do Início e instrumentos da jornada ----------
+ * Na chegada, o ponteiro de cada etapa corre do zero até o valor (como o ponteiro de um instrumento que liga) e o
+ * anel do período anterior acende depois; a seta da pista anda um pouco ao passar o mouse. */
+:is(.tela.chegando, #painel-visuais.primeira-vez) .jornada-ponteiro {
+    animation: mov-ponteiro 820ms var(--curva-enfase) 160ms backwards
+}
+
+@keyframes mov-ponteiro {
+    from { transform: translateX(-100%) }
+}
+
+:is(.tela.chegando, #painel-visuais.primeira-vez) .jornada-antes {
+    animation: mov-aparecer var(--mov-padrao) var(--curva-entrada) 700ms backwards
+}
+
+.pista-seta {
+    transition: transform var(--mov-rapido) var(--curva-enfase), color var(--mov-rapido) var(--curva-entrada)
+}
+
+.pista:hover .pista-seta,
+.pista:focus-visible .pista-seta {
+    transform: translateX(3px)
+}
+
+#painel-visuais.primeira-vez .leitura-frase {
+    animation: mov-subir var(--mov-amplo) var(--curva-entrada) 60ms backwards
+}
+
+#painel-visuais.primeira-vez .pista {
+    animation: mov-subir var(--mov-padrao) var(--curva-entrada) backwards
+}
+
+#painel-visuais.primeira-vez .pista:nth-of-type(2) { animation-delay: calc(var(--mov-cascata) * 2) }
+#painel-visuais.primeira-vez .pista:nth-of-type(3) { animation-delay: calc(var(--mov-cascata) * 4) }
+
+/* ---------- 18. Resumo do dia (redesenho Prelo) ----------
+ * As barras das listas crescem do zero (transform: o valor fica em --w); o ponteiro de cada linha do Fora do normal
+ * corre até o valor do dia e a faixa normal aparece antes dele; a régua do tempo lançado se abre da esquerda. */
+@keyframes mov-barra-w {
+    from { transform: scaleX(0) }
+}
+
+.resumo-barra i {
+    animation: mov-barra-w var(--mov-amplo) var(--curva-entrada) backwards
+}
+
+.resumo-barras li:nth-child(2) .resumo-barra i { animation-delay: var(--mov-cascata) }
+.resumo-barras li:nth-child(3) .resumo-barra i { animation-delay: calc(var(--mov-cascata) * 2) }
+.resumo-barras li:nth-child(n+4) .resumo-barra i { animation-delay: calc(var(--mov-cascata) * 3) }
+
+.normal-ponteiro {
+    animation: mov-ponteiro 820ms var(--curva-enfase) 200ms backwards
+}
+
+.normal-faixa,
+.normal-tique {
+    animation: mov-aparecer var(--mov-padrao) var(--curva-entrada) backwards
+}
+
+.tempo-barra {
+    transform-origin: left;
+    animation: mov-crescer-x var(--mov-amplo) var(--curva-entrada) backwards
+}
+
+@keyframes mov-crescer-x {
+    from { transform: scaleX(0) }
+}
+
+.tempo-legenda > div {
+    animation: mov-subir var(--mov-padrao) var(--curva-entrada) backwards
+}
+
+.tempo-legenda > div:nth-child(2) { animation-delay: var(--mov-cascata) }
+.tempo-legenda > div:nth-child(3) { animation-delay: calc(var(--mov-cascata) * 2) }
+
+.dia-soma-barra {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: mov-crescer var(--mov-amplo) var(--curva-entrada) backwards
+}
+
+/* ---------- 19. Agora na fábrica (painel de instrumentos) ----------
+ * Só na chegada da tela (.tela.chegando; a releitura a cada 2 min não anima de novo): o trecho do dia percorrido corre
+ * das 06h até o instante dos dados, como um instrumento que liga; o marcador e a consulta acendem depois; a barra do
+ * estado das máquinas se abre da esquerda; a lista de atenção sobe em cascata curta. Os botões flutuantes da planta
+ * respondem ao toque como os outros. */
+.tela.chegando .regua-percorrido {
+    animation: mov-ponteiro 900ms var(--curva-enfase) 120ms backwards
+}
+
+.tela.chegando :is(.regua-agora, .regua-consulta, .regua-validade) {
+    animation: mov-aparecer var(--mov-padrao) var(--curva-entrada) 760ms backwards
+}
+
+.tela.chegando .turno-medidor {
+    transform-origin: left;
+    animation: mov-crescer-x var(--mov-amplo) var(--curva-entrada) 200ms backwards
+}
+
+.tela.chegando .turno-atencao li {
+    animation: mov-subir var(--mov-padrao) var(--curva-entrada) backwards
+}
+
+.tela.chegando .turno-atencao li:nth-child(2) { animation-delay: var(--mov-cascata) }
+.tela.chegando .turno-atencao li:nth-child(3) { animation-delay: calc(var(--mov-cascata) * 2) }
+.tela.chegando .turno-atencao li:nth-child(n+4) { animation-delay: calc(var(--mov-cascata) * 3) }
+
+.turno-status-cartao {
+    transition: border-color var(--mov-rapido) var(--curva-entrada), transform var(--mov-toque) var(--curva-enfase)
+}
+
+.turno-status-cartao:active {
+    transform: scale(.98)
+}
+
+.turno-status-cartao::before {
+    transition: opacity var(--mov-rapido) var(--curva-entrada)
+}
+
+/* ---------- 21. Abertura (pedido do usuário, 2026-11-24: "ao abrir o sistema, uma animação com a logo da Fábrica Modelo e o
+ * nome OPTracker... sensação de premium, profissional, confiável") ----------
+ * Uma vez por sessão (index.html). A marca de registro do Prelo se desenha e gira devagar ao fundo, a logo é "impressa"
+ * da esquerda para a direita, o fio verde do logo corre e as letras do nome sobem em cascata; depois tudo se dissolve
+ * com um leve aproximar. ~2,4 s no total; um clique ou tecla pula. Só transform, opacity, clip-path e o traço do SVG. */
+.abertura {
+    position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 18%, color-mix(in srgb, var(--marca), white 14%), var(--marca) 45%,
+        color-mix(in srgb, var(--marca), black 45%));
+    color: #fff; cursor: pointer;
+}
+.abertura-centro { position: relative; display: grid; justify-items: center; gap: 18px; }
+.abertura-registro {
+    position: absolute; left: 50%; top: 50%; width: min(70vmin, 520px); height: min(70vmin, 520px); margin: calc(min(70vmin, 520px) / -2) 0 0 calc(min(70vmin, 520px) / -2);
+    fill: none; stroke: #fff; stroke-width: .35; opacity: 0;
+    animation: abertura-registro-girar 2400ms var(--curva-entrada) both, abertura-surgir 900ms var(--suave) both;
+}
+.abertura-registro * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: abertura-tracar 1100ms var(--curva-entrada) both; }
+.abertura-registro circle:nth-child(2) { animation-delay: 120ms; }
+.abertura-registro path { animation-delay: 240ms; }
+.abertura-logo {
+    width: min(58vw, 300px); height: auto;
+    animation: abertura-imprimir 900ms var(--curva-entrada) 250ms both;
+}
+.abertura-fio {
+    display: block; width: min(46vw, 220px); height: 3px; border-radius: 3px; background: var(--acento); transform-origin: 50% 50%;
+    animation: abertura-fio 650ms var(--curva-enfase) 820ms both;
+}
+.abertura-nome { display: flex; font-family: var(--fonte); font-weight: 600; font-size: clamp(1.6rem, 4.5vw, 2.6rem); letter-spacing: .14em; }
+.abertura-nome span { display: inline-block; animation: abertura-letra 620ms var(--curva-entrada) both; animation-delay: calc(980ms + var(--i) * 45ms); }
+.abertura-nome span:nth-child(-n+2) { font-weight: 700; }
+.abertura.saindo { animation: abertura-sair 520ms var(--curva-saida) both; pointer-events: none; }
+.abertura.saindo .abertura-centro { animation: abertura-afastar 520ms var(--curva-saida) both; }
+@keyframes abertura-tracar { to { stroke-dashoffset: 0; } }
+@keyframes abertura-surgir { to { opacity: .2; } }
+@keyframes abertura-registro-girar { from { transform: rotate(-35deg) scale(.92); } to { transform: rotate(0) scale(1); } }
+@keyframes abertura-imprimir {
+    from { opacity: 0; transform: translateY(10px); clip-path: inset(0 100% 0 0); }
+    to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+@keyframes abertura-fio { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes abertura-letra { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes abertura-sair { to { opacity: 0; } }
+@keyframes abertura-afastar { to { transform: scale(1.06); } }
+
+/* ---------- Menos movimento: o sistema respeita a escolha do Windows/celular ---------- */
+/* ---------- 20. Menu lateral no computador: o trilho abre por cima e recolhe (2026-11-21) ----------
+ * Abrir espera um instante (o mouse que só passa a caminho da página não abre nada) e vai com a mola suave;
+ * recolher é mais curto. Os nomes aparecem depois que a barra já começou a abrir e somem antes de ela fechar.
+ * Exceção à regra "só transform/opacity": a largura do trilho anima, mas ele é fixo (fora do fluxo): a página não
+ * se mexe, só o próprio menu. */
+@media (min-width: 1001px) {
+    .lateral {
+        transition: width var(--mov-rapido) var(--curva-saida) 60ms, box-shadow var(--mov-rapido) var(--suave) 60ms
+    }
+
+    @media (hover: hover) {
+        .lateral:hover {
+            transition: width var(--mov-padrao) var(--curva-entrada) 120ms, box-shadow var(--mov-padrao) var(--suave) 120ms
+        }
+    }
+
+    .lateral:has(:focus-visible) {
+        transition: width var(--mov-padrao) var(--curva-entrada), box-shadow var(--mov-padrao) var(--suave)
+    }
+
+    .lateral :is(.lateral-rotulo, .lateral-titulo, .lateral-contagem, .lateral-op-numero, .lateral-op-texto, .lateral-vazio) {
+        transition: opacity 120ms var(--suave)
+    }
+
+    .lateral:is(:hover, :has(:focus-visible)) :is(.lateral-rotulo, .lateral-titulo, .lateral-contagem, .lateral-op-numero, .lateral-op-texto, .lateral-vazio) {
+        transition: opacity var(--mov-rapido) var(--suave) 180ms
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #abertura { display: none }
+
+    :where(.com-selecao) :where([data-painel-filtro], [data-painel-periodo], [data-painel-celula], [data-painel-par]) {
+        transition: none
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important
+    }
+
+    .tela.chegando > *,
+    #painel-visuais.primeira-vez > *,
+    #painel-visuais.primeira-vez .grade-visuais > *,
+    .menu-visual[open] .menu-visual-itens,
+    .busca-resultados.aberto,
+    .menu-coluna:not([hidden]),
+    .balao-ajuda:not([hidden]),
+    .visual.ampliado,
+    .dialogo[open],
+    .dialogo[open]::backdrop,
+    body.visual-ampliado::after,
+    .painel-filtros.abrindo .painel-filtros-mais,
+    .painel-filtros.abrindo::before,
+    .tela.chegando .icone-pequeno svg,
+    #painel-visuais.primeira-vez .coluna-svg,
+    #painel-visuais.primeira-vez :is(.linha-pct, .linha-acumulado),
+    :is(.tela.chegando, #painel-visuais.primeira-vez) :is(.jornada-etapa, .jornada-etapas::before),
+    .marca-registro.girando,
+    .arte-cartao,
+    .arte-ficha .ficha-dados > *,
+    .resumo-barra i,
+    .tela.chegando :is(.regua-percorrido, .regua-agora, .regua-consulta, .regua-validade, .turno-medidor, .turno-atencao li),
+    .normal-ponteiro,
+    .normal-faixa,
+    .normal-tique,
+    .tempo-barra,
+    .tempo-legenda > div,
+    .dia-soma-barra,
+    :is(.tela.chegando, #painel-visuais.primeira-vez) :is(.jornada-ponteiro, .jornada-antes),
+    #painel-visuais.primeira-vez :is(.leitura-frase, .pista) {
+        animation: none
+    }
+
+    .pista:hover .pista-seta,
+    .pista:focus-visible .pista-seta,
+    .turno-status-cartao:active {
+        transform: none
+    }
+
+    .arte-cartao,
+    .arte-cartao:hover,
+    .arte-prova.carregada:hover .arte-papel img,
+    .arte-papel img {
+        transform: none;
+        transition: opacity var(--mov-rapido) linear
+    }
+
+    .jornada-etapa:hover .jornada-n,
+    .jornada-etapa:focus-within .jornada-n {
+        transform: none
+    }
+
+    :is(.botao, .botao-icone, .chip, .chip-registro, .menu-visual summary, .th-funil, .segmento, .kpi-clicavel, a.kpi, .cartao-lista-maquina):active,
+    :is(a.kpi, .kpi-clicavel, .cartao-lista-maquina):hover {
+        transform: none
+    }
+
+    .filtros-fixos,
+    body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos {
+        transform: none;
+        transition: opacity var(--tempo-curto) linear, visibility 0s linear var(--tempo-curto)
+    }
+
+    .filtros-fixos.visivel {
+        transform: none;
+        transition: opacity var(--tempo-curto) linear
+    }
+
+    .lateral,
+    .lateral:hover,
+    .lateral:has(:focus-visible),
+    .lateral :is(.lateral-rotulo, .lateral-titulo, .lateral-contagem, .lateral-op-numero, .lateral-op-texto, .lateral-vazio) {
+        transition: none
+    }
+}

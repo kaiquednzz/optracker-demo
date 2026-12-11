@@ -1,0 +1,928 @@
+/*
+ * regras.css - abas de regras de Configurações e Registro de alterações (views_regras.js). Só tokens de styles.css
+ * (tema claro/escuro); o vidro do diálogo fica em vidro.css. Tudo vive num cartão só (sem cartão dentro de cartão) e
+ * toda regra segue a mesma grade: rótulo e selos | editor | padrão e ações. Em área estreita (container query) a
+ * grade empilha e as tabelas viram blocos com o nome do campo em cima de cada valor: nada precisa rolar de lado.
+ */
+
+.tela-config.tela-config-regras {
+    max-width: 1180px
+}
+
+/* ---------- Abas (.segmentos > .segmento, a pílula que desliza é a de sempre) ----------
+ * Não cabem? O trilho rola de lado, as bordas esmaecem onde há mais e a aba ativa é trazida para a vista. */
+.abas-config {
+    display: flex;
+    max-width: 100%;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    scrollbar-width: none
+}
+
+.abas-config::-webkit-scrollbar {
+    display: none
+}
+
+.abas-config a.segmento {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    text-decoration: none
+}
+
+.abas-config a.segmento:not(.ativo) {
+    color: var(--texto-suave)
+}
+
+.abas-config.rola-direita {
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, black calc(100% - 36px), transparent)
+}
+
+.abas-config.rola-esquerda {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 36px);
+    mask-image: linear-gradient(to right, transparent, black 36px)
+}
+
+.abas-config.rola-esquerda.rola-direita {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 36px, black calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 36px, black calc(100% - 36px), transparent)
+}
+
+/* ---------- A aba de um grupo ---------- */
+.regras-grupo,
+.regras-registro {
+    container: regras / inline-size;
+    min-width: 0
+}
+
+.regras-lista {
+    display: grid;
+    min-width: 0
+}
+
+/* Uma regra = uma linha da grade. O destaque de "não salvo" é a barra à esquerda (nada muda de lugar). */
+.regra {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 8px 24px;
+    align-items: start;
+    min-width: 0;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--borda)
+}
+
+.regra:first-child {
+    padding-top: 4px
+}
+
+.regra.regra-mudou::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 14px;
+    bottom: 14px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--cor-aviso)
+}
+
+.regra.regra-mudou:first-child::before {
+    top: 2px
+}
+
+/* Editor grande (lista, mapa, tabela): rótulo e padrão em cima, editor embaixo na largura toda. */
+.regra.regra-larga .regra-info {
+    grid-column: 1 / 3
+}
+
+.regra.regra-larga .regra-lateral {
+    grid-column: 3;
+    grid-row: 1
+}
+
+.regra.regra-larga .regra-editor {
+    grid-column: 1 / -1;
+    grid-row: 2
+}
+
+.regra-info,
+.regra-editor,
+.regra-lateral {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    align-content: start
+}
+
+.regra-cabeca {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px
+}
+
+.regra-rotulo {
+    font-size: 15px;
+    overflow-wrap: anywhere
+}
+
+.regra-selos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.regra-efeito,
+.regra-nao-salva {
+    font-size: 12px
+}
+
+.regra-efeito-live {
+    background: var(--cor-nao-excedida-fundo);
+    color: var(--cor-nao-excedida)
+}
+
+.regra-efeito-recalcula {
+    background: var(--marca-suave);
+    color: var(--marca-texto)
+}
+
+.regra-efeito-carga {
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso)
+}
+
+.regra-nao-salva {
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso)
+}
+
+.regra-nao-salva[hidden],
+.regras-recalculando[hidden],
+.regras-previa[hidden] {
+    display: none
+}
+
+.regra-pe {
+    font-size: 13px;
+    overflow-wrap: anywhere
+}
+
+.regra-autoria {
+    cursor: help;
+    border-bottom: 1px dotted var(--texto-suave)
+}
+
+.regra-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px
+}
+
+.regra-acoes .botao-link {
+    font-size: 13px
+}
+
+.regras-aviso {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: var(--raio-controle);
+    background: var(--cor-aviso-fundo);
+    color: var(--texto);
+    font-size: 14px
+}
+
+/* ---------- Campos ---------- */
+.regra-entrada,
+.regra-filtro,
+.regras-motivo input,
+.regras-registro select,
+.regras-registro input[type="search"],
+.regra-lista-itens input,
+.regra-lista-itens select,
+.regras-dialogo input {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: var(--fundo);
+    color: var(--texto);
+    font: inherit
+}
+
+.regra-entrada {
+    min-width: 0;
+    width: 100%;
+    max-width: 260px
+}
+
+.regra-editor .campo-com-sufixo {
+    gap: 8px
+}
+
+.regra-editor .campo-com-sufixo input.regra-entrada {
+    flex: 0 1 170px;
+    width: 170px
+}
+
+.regra-entrada:focus,
+.regra-filtro:focus,
+.regra-celula-entrada:focus,
+.regras-motivo input:focus,
+.regra-lista-itens input:focus,
+.regras-registro input:focus {
+    outline: none;
+    border-color: var(--marca-texto);
+    box-shadow: 0 0 0 3px var(--marca-suave)
+}
+
+.regra-entrada.regra-fora {
+    border-color: var(--cor-excedida);
+    background: var(--cor-excedida-fundo)
+}
+
+.regra-entrada:disabled {
+    opacity: .5
+}
+
+/* Lista: chips com × e o campo de acrescentar na mesma linha */
+.regra-lista-itens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px
+}
+
+.regra-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0
+}
+
+.regra-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    overflow-wrap: anywhere
+}
+
+.regra-chip-tirar {
+    border: 0;
+    padding: 0 2px;
+    background: transparent;
+    color: var(--texto-suave);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer
+}
+
+.regra-chip-tirar:hover {
+    color: var(--cor-excedida)
+}
+
+.regra-adicionar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px
+}
+
+.regra-adicionar input {
+    min-width: 0;
+    width: 170px
+}
+
+/* ---------- Mapa e tabela de valores (edição): mesma tabela, colunas fixas, números alinhados ---------- */
+.regra-ferramentas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 8px
+}
+
+.regra-ferramentas .regra-filtro {
+    width: min(100%, 260px)
+}
+
+/* Altura = número inteiro de linhas (cabeçalho de 28 px + 9 x 49 px): a última linha visível nunca fica cortada ao meio.
+ * Sombra nas bordas só enquanto há mais para rolar (background-attachment: local esconde a sombra no fim). */
+.regra-tabela-rolagem {
+    max-height: 469px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--texto-suave) transparent;
+    background:
+        linear-gradient(var(--superficie) 30%, transparent) top / 100% 24px no-repeat local,
+        linear-gradient(transparent, var(--superficie) 70%) bottom / 100% 24px no-repeat local,
+        linear-gradient(color-mix(in srgb, var(--texto) 16%, transparent), transparent) top / 100% 10px no-repeat scroll,
+        linear-gradient(transparent, color-mix(in srgb, var(--texto) 16%, transparent)) bottom / 100% 10px no-repeat scroll
+}
+
+.regra-tabela-rolagem:focus-visible {
+    outline: 2px solid var(--marca);
+    outline-offset: 2px
+}
+
+.tabela-edicao {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed
+}
+
+.tabela-edicao th,
+.tabela-edicao td {
+    padding: 6px 6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+    font-size: 13px
+}
+
+.tabela-edicao thead th {
+    overflow-wrap: normal;
+    hyphens: none;
+    word-break: keep-all;
+    white-space: nowrap;
+    font-size: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--superficie);
+    vertical-align: bottom;
+    line-height: 1.25
+}
+
+.tabela-edicao tbody tr {
+    height: 49px
+}
+
+.tabela-edicao .numero {
+    text-align: right
+}
+
+.tabela-valores col.col-nome {
+    width: 150px
+}
+
+.tabela-valores tbody th[scope="row"] {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto);
+    border-bottom: 1px solid var(--borda)
+}
+
+.tabela-mapa col.col-nome {
+    width: 40%
+}
+
+.tabela-mapa col.col-valor {
+    width: 30%
+}
+
+.tabela-mapa col.col-acoes {
+    width: 30%
+}
+
+.tabela-mapa .regra-nome {
+    font-size: 13px
+}
+
+.tabela-mapa .regra-entrada {
+    max-width: 100%
+}
+
+.tabela-mapa .pilula {
+    margin-left: 4px
+}
+
+.regra-linha-desligada td {
+    opacity: .6
+}
+
+.regra-linha-desligada .regra-nome b {
+    text-decoration: line-through
+}
+
+.regra-linha-acoes {
+    text-align: right
+}
+
+.regra-linha-acoes .botao {
+    margin: 2px 0 2px 6px
+}
+
+/* Célula de número: o campo ocupa a coluna; o "voltar ao padrão" é um selinho no canto, só quando mudou. */
+.regra-celula {
+    position: relative
+}
+
+.regra-celula-corpo {
+    display: block;
+    position: relative
+}
+
+.regra-celula-entrada {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 6px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--fundo);
+    color: var(--texto);
+    font: inherit;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: right
+}
+
+.regra-celula-mudou .regra-celula-entrada {
+    border-color: var(--cor-aviso);
+    background: var(--cor-aviso-fundo)
+}
+
+.regra-celula-reset {
+    display: none;
+    position: absolute;
+    top: -7px;
+    right: -5px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--marca);
+    color: var(--cabecalho-texto);
+    font: inherit;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    cursor: pointer
+}
+
+.regra-celula-mudou .regra-celula-reset {
+    display: block
+}
+
+.regra-celula-vazia {
+    color: var(--texto-suave);
+    text-align: center
+}
+
+.so-leitor-de-tela {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap
+}
+
+/* ---------- Prévia da Performance: uma faixa embaixo das regras, junto do Salvar (mesma margem das regras) ---------- */
+.regras-previa {
+    margin: 0;
+    padding: 14px 0 12px;
+    border-bottom: 1px solid var(--borda)
+}
+
+.regras-previa-frase {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere
+}
+
+.regras-previa-erro {
+    color: var(--cor-excedida);
+    font-weight: 600;
+    overflow-wrap: anywhere
+}
+
+.tabela-previa {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed
+}
+
+.tabela-previa th {
+    vertical-align: bottom
+}
+
+.tabela-previa thead th.numero {
+    text-align: right
+}
+
+.tabela-previa tbody th,
+.tabela-previa tbody td {
+    border-bottom: 1px solid var(--borda)
+}
+
+.tabela-previa tbody tr:last-child th,
+.tabela-previa tbody tr:last-child td {
+    border-bottom: 0
+}
+
+.tabela-previa th,
+.tabela-previa td {
+    padding: 6px 8px;
+    white-space: normal;
+    font-size: 13px
+}
+
+.tabela-previa tbody th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--texto)
+}
+
+.tabela-previa col.col-nome {
+    width: 50%
+}
+
+/* ---------- Rodapé do formulário: motivo, botões e erro ---------- */
+.regras-rodape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 16px;
+    padding-top: 16px
+}
+
+.regras-motivo {
+    flex: 1 1 320px;
+    min-width: 0
+}
+
+.regras-motivo input {
+    width: 100%
+}
+
+.regras-rodape .login-erro {
+    flex: 1 1 100%;
+    margin: 0
+}
+
+.regras-rodape .login-erro[hidden],
+.regras-dialogo .login-erro[hidden] {
+    display: none
+}
+
+.regras-rodape .config-acoes {
+    flex: 0 1 auto;
+    align-items: center;
+    margin: 0
+}
+
+.regras-recalculando {
+    background: var(--marca-suave);
+    color: var(--marca-texto);
+    font-size: 13px
+}
+
+/* ---------- Diálogo de confirmação ---------- */
+.dialogo.dialogo-regras {
+    width: min(620px, calc(100vw - 32px))
+}
+
+.regras-mudancas {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    max-height: 46vh;
+    overflow: auto;
+    list-style: none
+}
+
+.regras-mudancas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    overflow-wrap: anywhere
+}
+
+.regras-mudancas li b {
+    flex-basis: 100%
+}
+
+.regras-antes {
+    color: var(--texto-suave);
+    text-decoration: line-through
+}
+
+.regras-depois {
+    font-weight: 700
+}
+
+.regras-dialogo input {
+    width: 100%
+}
+
+/* ---------- Registro de alterações ---------- */
+.regras-registro .regra-ferramentas {
+    margin-bottom: 12px
+}
+
+.regras-registro .regra-ferramentas input[type="search"] {
+    flex: 1 1 240px;
+    min-width: 0
+}
+
+.tabela-registro {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed
+}
+
+.tabela-registro th,
+.tabela-registro td {
+    padding: 8px 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+    font-size: 13px
+}
+
+.tabela-registro col.col-quando {
+    width: 11%
+}
+
+.tabela-registro col.col-quem {
+    width: 12%
+}
+
+.tabela-registro col.col-grupo {
+    width: 9%
+}
+
+.tabela-registro col.col-regra {
+    width: 17%
+}
+
+.tabela-registro col.col-valor {
+    width: 14%
+}
+
+.tabela-registro col.col-motivo {
+    width: 23%
+}
+
+.tabela-registro .vazio {
+    text-align: center
+}
+
+/* ---------- Área estreita: a grade empilha e as tabelas viram blocos ---------- */
+@container regras (max-width: 700px) {
+
+    .regra,
+    .regra.regra-larga {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px
+    }
+
+    .regra.regra-larga .regra-info,
+    .regra.regra-larga .regra-lateral {
+        grid-column: auto;
+        grid-row: auto
+    }
+
+    .regra.regra-larga .regra-editor {
+        grid-column: auto;
+        grid-row: auto
+    }
+
+    .regra-lateral {
+        grid-auto-flow: row
+    }
+
+    .regra-adicionar input {
+        width: 120px
+    }
+
+    .regra-tabela-rolagem {
+        max-height: 70vh
+    }
+
+    .tabela-edicao thead,
+    .tabela-registro thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0)
+    }
+
+    .tabela-edicao,
+    .tabela-edicao tbody,
+    .tabela-registro,
+    .tabela-registro tbody,
+    .tabela-edicao colgroup,
+    .tabela-registro colgroup {
+        display: block
+    }
+
+    .tabela-edicao colgroup,
+    .tabela-registro colgroup {
+        display: none
+    }
+
+    .tabela-edicao tbody tr,
+    .tabela-registro tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+        height: auto;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--borda)
+    }
+
+    .tabela-edicao tbody th,
+    .tabela-edicao tbody td,
+    .tabela-registro tbody td {
+        display: block;
+        padding: 0;
+        border: 0
+    }
+
+    .tabela-edicao tbody th[scope="row"],
+    .tabela-mapa .regra-nome,
+    .tabela-registro tbody td[data-rotulo="Regra"],
+    .tabela-registro tbody td[data-rotulo="Motivo"] {
+        grid-column: 1 / -1
+    }
+
+    .tabela-edicao td[data-rotulo]:not([data-rotulo=""])::before,
+    .tabela-registro td[data-rotulo]::before {
+        content: attr(data-rotulo);
+        display: block;
+        margin-bottom: 2px;
+        color: var(--texto-suave);
+        font-size: 12px
+    }
+
+    .tabela-edicao td.regra-celula-vazia {
+        display: none
+    }
+
+    .tabela-mapa .regra-nome::before {
+        display: none
+    }
+
+    .tabela-mapa .regra-linha-acoes {
+        grid-column: 1 / -1;
+        text-align: left
+    }
+
+    .tabela-mapa .regra-linha-acoes .botao {
+        margin: 0 6px 0 0
+    }
+
+    .tabela-registro .vazio {
+        grid-column: 1 / -1
+    }
+}
+
+/* ---------- Engrenagem no título e folha de regras (o vidro vem do .dialogo, em vidro.css) ---------- */
+.titulo-com-engrenagem {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px
+}
+
+.engrenagem-regras {
+    font-size: 20px;
+    line-height: 1
+}
+
+.hero.hero-compacto {
+    position: relative
+}
+
+/* Início: o botão fica ao lado da pesquisa (54 px de altura), centrado, sem cobrir o campo. */
+.hero:has(> .engrenagem-solta) {
+    padding-right: 50px
+}
+
+.engrenagem-solta {
+    position: absolute;
+    top: 5px;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    z-index: 1
+}
+
+.dialogo.folha-regras {
+    position: fixed;
+    inset: 10px 10px 10px auto;
+    margin: 0;
+    width: min(780px, calc(100vw - 20px));   /* larga o bastante para as tabelas ficarem em colunas (container regras > 700 px) */
+    max-width: none;
+    height: calc(100dvh - 20px);
+    max-height: none;
+    border-radius: 22px;
+    overflow: hidden;
+    overflow-x: hidden
+}
+
+/* O título fica parado; só a lista de regras rola (o vidro não dobra de opacidade com uma barra por cima). */
+.dialogo.folha-regras[open] {
+    display: flex;
+    flex-direction: column
+}
+
+.folha-regras-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px 10px
+}
+
+.folha-regras-aviso,
+.folha-regras #regras-area {
+    margin-left: 20px;
+    margin-right: 20px
+}
+
+.folha-regras #regras-area {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overflow-x: hidden;   /* guarda: nada passa da largura da folha */
+    padding-bottom: 20px
+}
+
+.folha-regras #regras-area > *,
+.folha-regras .regra,
+.folha-regras .regra-editor {
+    min-width: 0;
+    max-width: 100%
+}
+
+.folha-regras-topo h2 {
+    margin: 0;
+    font-size: 18px
+}
+
+.folha-regras-aviso {
+    margin-bottom: 10px;
+    color: var(--marca-texto);
+    font-weight: 600
+}
+
+.dialogo.folha-regras[open] {
+    animation: regras-folha-entrar var(--tempo-medio) var(--mola)
+}
+
+@keyframes regras-folha-entrar {
+    from {
+        opacity: 0;
+        transform: translateX(32px)
+    }
+}
+
+@media (max-width: 760px) {
+    .dialogo.folha-regras {
+        inset: auto 0 0 0;
+        width: 100vw;
+        height: auto;
+        max-height: 90dvh;
+        border-radius: 22px 22px 0 0
+    }
+
+    .folha-regras-topo { padding: 14px 14px 8px }
+
+    .folha-regras-aviso,
+    .folha-regras #regras-area {
+        margin-left: 14px;
+        margin-right: 14px
+    }
+
+    .dialogo.folha-regras[open] {
+        animation-name: regras-folha-subir
+    }
+}
+
+@keyframes regras-folha-subir {
+    from {
+        opacity: 0;
+        transform: translateY(40px)
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialogo.folha-regras[open] { animation: none }
+}
+
+/* Com a folha aberta a página de trás não rola (nem aparece a barra dela por cima da folha). */
+html:has(dialog.folha-regras[open]) {
+    overflow: hidden
+}

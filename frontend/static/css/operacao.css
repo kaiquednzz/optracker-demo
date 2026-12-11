@@ -1,0 +1,640 @@
+/*
+ * operacao.css - telas novas de operação: Turno (agora na fábrica, com modo TV) e Resumo do dia.
+ * Usa só as variáveis de styles.css (tema claro e escuro).
+ */
+
+/* ===== Turno ===== */
+.tela-turno { max-width: none; }
+.turno-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.turno-titulo { flex: 1; min-width: 0; }
+.turno-acoes { flex: none; padding-top: 6px; }
+@media (max-width: 600px) { .turno-topo { flex-wrap: wrap; } }
+.turno-topo h1 { margin: 0 0 4px; }
+.turno-acoes { display: flex; gap: 8px; }
+.chip-fonte { background: var(--cor-neutra-fundo); color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip-sem-consulta { background: var(--cor-aviso-fundo); color: var(--cor-aviso); box-shadow: inset 0 0 0 1px var(--cor-aviso-borda); }
+
+/* AGORA (redesenho Prelo, 2026-11-21): um painel de instrumentos. Em cima, a régua do dia de produção (06h → 06h); embaixo,
+   o estado das máquinas (barra dividida + três linhas que filtram) e a produção do dia por etapa, cada uma na sua unidade. */
+.turno-titulo h1 { margin: 0 0 4px; }
+.turno-estado { margin: 0; font-size: var(--t-apoio); color: var(--texto-suave); }
+.turno-painel { padding: 16px 20px 18px; margin-bottom: 14px; }
+
+.turno-regua { display: grid; gap: 6px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--fio); }
+.regua-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+.regua-rotulo { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+.regua-agora-texto { font: 600 13px var(--fonte-tecnica); }
+.regua-trilho { position: relative; height: 18px; border-bottom: 1px solid var(--fio-forte); overflow-x: clip; overflow-y: visible;
+    background: repeating-linear-gradient(to right, var(--fio-forte) 0 1px, transparent 1px var(--passo)) left bottom / 100% 5px no-repeat; }
+.regua-trilho::after { content: ""; position: absolute; right: 0; bottom: 0; width: 1px; height: 5px; background: var(--fio-forte); }
+/* O dia já percorrido: a faixa inteira deslocada (transform), com a ponta no instante dos dados. */
+.regua-percorrido { position: absolute; left: 0; bottom: 0; width: 100%; height: 6px; transform: translateX(calc(var(--x) - 100%));
+    background: color-mix(in srgb, var(--texto) 14%, transparent); }
+.regua-agora { position: absolute; left: var(--x); bottom: -1px; width: 2px; height: 19px; translate: -1px 0; background: var(--texto); }
+.regua-agora::before { content: ""; position: absolute; left: -3px; top: -5px; border: 4px solid transparent; border-top: 5px solid var(--texto); }
+.regua-turno { position: absolute; left: var(--x); bottom: 0; height: 18px; border-left: 1.5px dashed var(--texto-suave); }
+.regua-consulta { position: absolute; left: var(--x); bottom: 2px; width: 9px; height: 9px; translate: -4.5px 0; border-radius: 50%;
+    border: 2px solid var(--marca-texto); background: var(--superficie); }
+.regua-validade { position: absolute; left: var(--de); right: calc(100% - var(--ate)); bottom: 0; height: 12px; min-width: 2px;
+    background: color-mix(in srgb, var(--marca-texto) 14%, transparent); border-left: 1px solid var(--marca-texto); }
+.regua-horas { position: relative; height: 14px; }
+.regua-hora { position: absolute; left: var(--x); translate: -50% 0; font: 500 12px var(--fonte-tecnica); color: var(--texto-suave); }
+.regua-hora:first-child { translate: 0 0; }
+.regua-hora:last-child { translate: -100% 0; }
+
+.turno-painel-baixo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px 36px; }
+.turno-painel-titulo { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--texto-suave); }
+.turno-painel-titulo b { font: 600 13px var(--fonte-tecnica); letter-spacing: 0; color: var(--texto); }
+.turno-medidor { display: flex; gap: 2px; height: 10px; border-radius: 2px; overflow: hidden; background: var(--superficie-2); margin-bottom: 10px; }
+.turno-medidor-parte { flex-basis: 0; }
+.turno-medidor-parte.turno-produzindo { background: var(--status-produzindo); }
+.turno-medidor-parte.turno-setup { background: var(--status-setup); }
+.turno-medidor-parte.turno-parada { background: var(--status-parada); }
+.turno-medidor-parte.turno-sem_registro { background: var(--status-sem-registro); }
+.turno-status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.turno-status-cartao { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: 0; padding: 8px 10px 8px 12px; position: relative;
+    border: 1px solid var(--fio); border-radius: var(--raio-controle); background: var(--superficie); color: var(--texto); cursor: pointer; text-align: left; font: inherit; }
+.turno-status-cartao::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px; border-radius: var(--raio-controle) 0 0 var(--raio-controle); background: var(--turno-cor); opacity: 0; }
+.turno-status-cartao:hover { border-color: var(--fio-forte); }
+.turno-status-cartao.ativo { border-color: var(--turno-cor); }
+.turno-status-cartao.ativo::before { opacity: 1; }
+.turno-status-cartao b { font: 600 26px/1.15 var(--fonte-tecnica); }
+.turno-status-rotulo { display: inline-flex; align-items: center; font-size: 13px; font-weight: 600; }
+.turno-status-rotulo .icone { display: none; }
+.turno-status-linha { font: 500 12px var(--fonte-tecnica); color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turno-status-cartao.turno-produzindo { --turno-cor: var(--status-produzindo); }
+.turno-status-cartao.turno-setup { --turno-cor: var(--status-setup); }
+.turno-status-cartao.turno-parada { --turno-cor: var(--status-parada); }
+.turno-status-cartao:focus-visible { outline: 2px solid var(--marca-texto); outline-offset: 2px; }
+.turno-etapas { list-style: none; margin: 0; padding: 0; }
+.turno-etapas li { display: grid; grid-template-columns: minmax(0, 1fr) auto 92px; align-items: baseline; gap: 12px; padding: 7px 0; border-top: 1px solid var(--fio); }
+.turno-etapas li:first-child { border-top: 0; padding-top: 2px; }
+.turno-etapa-nome { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; font-size: 14px; }
+.turno-etapa-qtd { font-size: 12px; color: var(--texto-suave); }
+.turno-etapa-qtd b { font: 600 16px var(--fonte-tecnica); color: var(--texto); }
+.turno-etapa-perda { font: 500 14px var(--fonte-tecnica); text-align: right; }
+.turno-etapa-perda small { font: 400 12px var(--fonte); color: var(--texto-suave); }
+@media (max-width: 900px) { .turno-painel-baixo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+    .turno-painel { padding: 14px; }
+    .regua-hora:nth-child(even) { display: none; }
+    .turno-status-cartao b { font-size: 22px; }
+}
+
+/* Ferramentas numa linha: pesquisa · setor · Cartões | Planta à direita. */
+.turno-vistas { margin-left: auto; align-self: flex-end; }
+/* ONDE + POR QUÊ: a vista e, ao lado (≥ 1200 px), o painel "Precisa de atenção". */
+.turno-principal { display: grid; gap: 12px; align-items: start; }
+@media (min-width: 1200px) { .turno-principal { grid-template-columns: minmax(0, 1fr) 300px; } }
+.turno-vista { min-width: 0; }
+.turno-atencao { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.turno-atencao h2 { font-size: 1rem; margin: 4px 0 0; }
+.turno-atencao ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.turno-atencao-item { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; width: 100%; padding: 7px 10px 7px 12px; border: 0; border-radius: 10px;
+    background: var(--superficie-2); color: var(--texto); font: inherit; text-align: left; cursor: pointer; position: relative; }
+.turno-atencao-item::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 4px; border-radius: 0 3px 3px 0; background: var(--status-parada); }
+.turno-atencao-item.turno-sem-motivo::before { background: repeating-linear-gradient(180deg, var(--status-sem-motivo) 0 5px, transparent 5px 8px); }
+.turno-atencao-item > b { grid-column: 1; font: 600 14px var(--fonte-tecnica); overflow-wrap: anywhere; }
+.turno-atencao-item > span:nth-child(2) { grid-column: 1; font-size: 12.5px; color: var(--texto-suave); overflow-wrap: anywhere; }
+.turno-atencao-tempo { grid-column: 2; grid-row: 1; align-self: baseline; text-align: right; font: 600 13px var(--fonte-tecnica); white-space: nowrap; }
+.turno-atencao-quando { grid-column: 2; grid-row: 2; text-align: right; font: 500 12px var(--fonte-tecnica); color: var(--texto-suave); white-space: nowrap; }
+/* A duração numa régua comum (até a parada mais longa), com o traço da parada longa (regra). */
+.turno-atencao-regua { grid-column: 1 / -1; position: relative; height: 4px; margin-top: 6px; border-radius: 2px; background: var(--fio);
+    background-image: linear-gradient(to right, var(--status-parada) var(--parte), transparent var(--parte)); }
+.turno-sem-motivo .turno-atencao-regua { background-image: repeating-linear-gradient(135deg, var(--status-sem-motivo) 0 4px, transparent 4px 7px); background-size: var(--parte) 100%; background-repeat: no-repeat; }
+.turno-atencao-regua::after { content: ""; position: absolute; left: var(--limite, 100%); top: -3px; width: 1.5px; height: 10px; background: var(--texto); }
+.turno-sem-motivo-marca { font-size: 12px; font-weight: 600; color: var(--texto); }
+.turno-atencao-item:hover { background: var(--marca-suave); }
+.turno-atencao-mais { margin: 0; font-size: .8rem; }
+.turno-barras { display: flex; flex-direction: column; gap: 8px; }
+.turno-barra { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; color: var(--texto); text-decoration: none; font-size: .82rem; }
+.turno-barra-nome { overflow-wrap: anywhere; }
+.turno-barra-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+.turno-barra i { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--status-parada) var(--parte), var(--cor-neutra-fundo) var(--parte)); }
+.turno-barra:hover .turno-barra-nome { text-decoration: underline; }
+.turno-destaque.turno-cartao { outline: 3px solid var(--marca); outline-offset: 2px; }
+.planta-maquina.turno-destaque .planta-topo { stroke: var(--marca); stroke-width: 16; }
+.turno-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.turno-cartao { padding: 14px 16px 14px 20px; position: relative; --turno-cor: var(--borda); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* marcador reto por dentro: borda-left com o raio de 20px fica curva ("torta") */
+.turno-cartao::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 5px; border-radius: 0 4px 4px 0; background: var(--turno-cor); }
+.turno-cartao.turno-sem-motivo::before { background: repeating-linear-gradient(180deg, var(--turno-cor) 0 8px, transparent 8px 12px); }
+.turno-cartao h2 { font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
+.turno-cartao-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.turno-selo { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; background: var(--cor-neutra-fundo); color: var(--texto-suave); }
+.turno-agora { font-size: .98rem; line-height: 1.35; }
+.turno-linha { font-size: .86rem; overflow-wrap: anywhere; }
+.turno-numeros { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 2px; }
+.turno-numeros span { display: block; font-size: .75rem; color: var(--texto-suave); }
+.turno-numeros b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.texto-perda { color: var(--cor-perda); font-weight: 600; }
+.turno-faixa { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--cor-neutra-fundo); margin-top: 4px; }
+.turno-faixa-parte { min-width: 2px; }
+.turno-legenda { font-size: .76rem; }
+
+.turno-cartao.turno-produzindo { --turno-cor: var(--status-produzindo); }
+.turno-cartao.turno-setup { --turno-cor: var(--status-setup); }
+.turno-cartao.turno-parada { --turno-cor: var(--status-parada); }
+.turno-cartao.turno-sem_registro, .turno-cartao.turno-fora_turno { --turno-cor: var(--status-sem-registro); }
+.turno-cartao.turno-longa { --turno-cor: var(--cor-excedida); background: var(--cor-excedida-fundo); }
+.turno-selo.turno-produzindo { background: var(--status-produzindo); color: #fff; }
+.turno-selo.turno-setup { background: var(--status-setup); color: var(--status-texto-escuro); }
+.turno-selo.turno-parada { background: var(--status-parada); color: #fff; }
+.turno-selo.turno-sem-motivo { background: repeating-linear-gradient(45deg, var(--status-sem-motivo) 0 6px, color-mix(in srgb, var(--status-sem-motivo), black 30%) 6px 10px); color: #fff; }
+.turno-selo.turno-sem_registro, .turno-selo.turno-fora_turno { background: var(--status-sem-registro); color: #fff; }
+.turno-selo.turno-sem_dados { background: var(--status-sem-dados); color: var(--texto); }
+.turno-ponto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--status-sem-dados); }
+.turno-ponto.turno-produzindo { background: var(--status-produzindo); }
+.turno-ponto.turno-setup { background: var(--status-setup); }
+.turno-ponto.turno-parada { background: var(--status-parada); }
+.turno-longa .turno-selo.turno-parada { background: var(--cor-excedida); color: #fff; }
+.turno-faixa-parte.turno-produzindo { background: var(--status-produzindo); }
+.turno-faixa-parte.turno-setup { background: var(--status-setup); }
+.turno-faixa-parte.turno-parada { background: var(--status-parada); }
+.turno-fita .dia-producao, .turno-fita .dia-total { fill: var(--status-produzindo); }
+.turno-fita .dia-setup { fill: var(--status-setup); }
+.turno-fita .dia-parada { fill: var(--status-parada); }
+.turno-fita .dia-cor.dia-producao { background: var(--status-produzindo); }
+.turno-fita .dia-cor.dia-setup { background: var(--status-setup); }
+.turno-fita .dia-cor.dia-parada { background: var(--status-parada); }
+
+/* Modo TV: sem menu e cabeçalho, letras maiores, cartões mais largos. */
+body.modo-tv .cabecalho, body.modo-tv .lateral, body.modo-tv .rodape { display: none !important; }
+body.modo-tv .estrutura { display: block !important; padding: 0 !important; margin: 0 !important; }
+body.modo-tv #conteudo { margin: 0 !important; padding: 12px 18px !important; max-width: none !important; }
+body.modo-tv .tela-turno { font-size: 1.15rem; }
+
+/* Modo TV: o piso de leitura sobe para 15px. Antes, rótulos, selos, th/td e textos do gráfico
+   ficavam em 12px (12,5px nos th), ilegíveis a 3-5 m, apesar de o botão prometer
+   "letras grandes (para TV)". Só vale dentro da tela de turno, que é a única com modo TV. */
+body.modo-tv .tela-turno { --t-minimo: 15px; --t-apoio: 15px; }
+body.modo-tv .tela-turno .regua-rotulo,
+body.modo-tv .tela-turno .turno-painel-titulo,
+body.modo-tv .tela-turno .turno-etapa-qtd,
+body.modo-tv .tela-turno .turno-legenda,
+body.modo-tv .tela-turno .turno-sem-motivo-marca,
+body.modo-tv .tela-turno .turno-atencao-mais,
+body.modo-tv .tela-turno .turno-status-linha,
+body.modo-tv .tela-turno .turno-selo,
+body.modo-tv .tela-turno .turno-numeros span,
+body.modo-tv .tela-turno .resumo-coluna h3,
+body.modo-tv .tela-turno .tempo-legenda dt,
+body.modo-tv .tela-turno .apont-cab,
+body.modo-tv .tela-turno .apont-turno,
+body.modo-tv .tela-turno .apont-obs,
+body.modo-tv .tela-turno .dia-svg text,
+body.modo-tv .tela-turno th,
+body.modo-tv .tela-turno td { font-size: 15px; }
+body.modo-tv .turno-grade { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+body.modo-tv .turno-cartao h2 { font-size: 1.45rem; }
+body.modo-tv .turno-numeros b { font-size: 1.4rem; }
+
+
+@media (max-width: 600px) {
+    .turno-grade { grid-template-columns: 1fr; }
+    .turno-status-cartao { padding: 8px; min-width: 0; }
+    .turno-vistas { margin-left: 0; }
+    .planta-controles .planta-legenda { margin-left: 0; justify-content: flex-start; }
+    .turno-acoes [data-acao="modo-tv"] { display: none; }
+}
+
+/* ===== Resumo do dia (2026-10-28: só o resumo do dia, com links): setor → números → por setor → blocos ===== */
+.tela-resumo { max-width: 1240px; }
+.resumo-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 14px; }
+.resumo-topo h1 { margin: 0; }
+
+/* Dia: uma pílula ‹ terça 30/09/2026 › */
+.resumo-dia-pilula { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--superficie);
+    box-shadow: 0 0 0 .5px rgba(1, 40, 80, .08), 0 2px 8px -3px rgba(1, 40, 80, .22); }
+.resumo-dia-pilula .botao-icone { width: 36px; height: 36px; border-radius: 50%; font-size: 1.3rem; line-height: 1; color: var(--marca-texto); background: var(--superficie-2); }
+.resumo-dia-semana { padding-left: 10px; font-weight: 700; text-transform: capitalize; }
+.resumo-dia { height: 36px; padding: 0 8px; border: 0; background: transparent; color: var(--texto); font: inherit; font-weight: 600; }
+
+/* Setor: o seletor de pílula do sistema; rola de lado se não couber. */
+.resumo-setores { margin: 0 0 16px; overflow-x: auto; scrollbar-width: none; }
+.resumo-setores .segmentos { height: 40px; }
+.resumo-setores .segmento { font-size: 14px; padding: 0 16px; }
+
+/* Setor sem produção no dia: continua escolhível, apagado (o dia dele é vazio). */
+.resumo-setores .segmento.sem-producao:not(.ativo) { color: var(--texto-suave); opacity: .7; }
+
+/* Redesenho Prelo (2026-11-21): leitura → processo → fora do normal → perdas → tempo → o que deixou de fazer.
+   Cada bloco = uma folha com fio; o título e o "ver tudo" na mesma linha; colunas que viram uma no celular. */
+.tela-resumo .leitura-dia { margin-bottom: 16px; }
+.resumo-bloco { padding: 18px 22px 20px; margin-bottom: 16px; }
+.resumo-bloco-topo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
+.resumo-bloco-topo h2 { margin: 0; font-size: var(--t-secao); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.resumo-bloco-sub { font-size: var(--t-apoio); color: var(--texto-suave); }
+.resumo-bloco-link { margin-left: auto; font-size: var(--t-apoio); font-weight: 600; white-space: nowrap; }
+.resumo-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px 32px; }
+.resumo-colunas-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--fio); }
+.resumo-coluna { min-width: 0; display: flex; flex-direction: column; }
+.resumo-coluna h3 { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); display: flex; align-items: center; gap: 4px; }
+.resumo-coluna-link { margin: 12px 0 0; }
+.resumo-processo .por-etapa { padding: 0; background: none; box-shadow: none; border: 0; border-radius: 0; }
+.resumo-processo .jornada h4 { margin: 0 0 14px; font-size: var(--t-secao); font-weight: 600; }
+/* Barras das listas: fio de 4 px, valor em letra técnica; a barra cresce por transform (--w = 0..1). */
+.resumo-barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.resumo-barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 14px; }
+.resumo-barra-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resumo-barra-valor { color: var(--texto-suave); font: 500 13px var(--fonte-tecnica); }
+.resumo-barra { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--superficie-2); overflow: hidden; }
+.resumo-barra i { display: block; width: 100%; height: 100%; border-radius: 2px; transform: scaleX(var(--w, 1)); transform-origin: left; }
+.resumo-barra.cor-perda i { background: var(--cor-perda); }
+.resumo-barra.cor-tempo i { background: var(--motivo-2); }
+.resumo-barra.cor-parada i { background: var(--op-parada); }   /* tempo parado = o estado Parada */
+.resumo-barra.cor-setup i { background: var(--op-setup); }     /* tempo de setup = o estado Setup */
+.resumo-barra.cor-estimativa { height: 8px; background: none; }
+.resumo-barra.cor-estimativa i { background: transparent; border: 1.5px dashed var(--texto-suave); box-sizing: border-box; }   /* estimativa: contorno, nunca preenchido */
+
+/* Tempo lançado: uma régua dividida nos estados (cores dos estados) e a legenda com horas e %. */
+.tempo-lancado { display: grid; gap: 10px; margin-bottom: 18px; }
+.tempo-barra { display: flex; height: 14px; border-radius: 3px; overflow: hidden; gap: 2px; background: var(--superficie-2); }
+.tempo-barra .dia-cor { width: auto; height: 100%; border-radius: 0; flex-basis: 0; }
+.tempo-legenda { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+.tempo-legenda > div { display: grid; gap: 2px; }
+.tempo-legenda dt { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto-suave); }
+.tempo-legenda dd { margin: 0; font-family: var(--fonte-tecnica); }
+.tempo-legenda dd b { font-size: 20px; font-weight: 600; }
+.tempo-legenda dd span { margin-left: 4px; font-size: 13px; color: var(--texto-suave); }
+.dia-fita-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; margin: 4px 0 6px; }
+.dia-fita-topo h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.dia-svg .dia-soma-rotulo { font-weight: 600; }
+.dia-soma-fundo { fill: var(--superficie-2); }
+.dia-soma-linha { stroke: var(--fio-forte); stroke-width: 1; }
+
+@media (max-width: 760px) {
+    .resumo-bloco { padding: 14px 14px 16px; }
+    .resumo-bloco-link { margin-left: 0; }
+    .tempo-legenda { gap: 8px 20px; }
+}
+@media print {
+    .resumo-dia-pilula .botao-icone, .resumo-setores { display: none; }
+}
+
+.turno-busca { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; margin: 0 0 12px; }
+.turno-busca .campo > span { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+.turno-busca .turno-pesquisa { flex: 0 1 300px; }
+.turno-campo-setores { flex: 1 1 320px; min-width: 0; }
+.turno-setores { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.turno-setores::-webkit-scrollbar { display: none; }
+.turno-setores > * { flex: none; }
+.turno-setor.ativo { background: var(--marca); border-color: var(--marca); color: #fff; }
+body.modo-tv .turno-busca { display: none; }
+
+/* 4. Como foi o dia: relógio, ponte, fita e ganho (views_dia.js) */
+.dia-visuais { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.dia-titulo { font-size: 1.2rem; margin: 6px 0 0; }
+.dia-grade-2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
+.dia-cartao { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.dia-cartao h3 { margin: 0; font-size: 1rem; }
+.dia-rolagem { overflow-x: auto; }
+.dia-svg { display: block; width: 100%; height: auto; }
+.dia-fita { min-width: 720px; }
+.dia-svg text { fill: var(--texto); font-size: 13px; }
+.dia-svg .dia-eixo { fill: var(--texto-suave); font-size: 12px; }
+.dia-svg .dia-setor { fill: var(--texto-suave); font-size: 12px; font-weight: 700; }
+.dia-svg .dia-valor { font-variant-numeric: tabular-nums; font-weight: 600; }
+.dia-grade { stroke: var(--borda); stroke-width: 1; }
+.dia-base { stroke: var(--texto-suave); stroke-width: 1; }
+.dia-turno { stroke: var(--texto-suave); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.dia-producao, .dia-total { fill: var(--etapa-producao); }
+.dia-setup { fill: var(--etapa-setup); }
+.dia-parada { fill: var(--etapa-parada); }
+.dia-perda, .dia-marca-perda { fill: var(--etapa-perda); }
+.dia-fora_turno, .dia-cor.dia-fora_turno { fill: var(--superficie-2); background: var(--superficie-2); }
+.turno-fita { margin-top: 14px; }
+.turno-fita summary { cursor: pointer; }
+body.modo-tv .turno-fita { display: none; }
+.dia-svg [data-dia-dica] { cursor: default; transition: opacity .15s ease; }
+.dia-svg rect[data-dia-dica]:hover, .dia-marca-perda:hover { opacity: .75; }
+.dia-maquina-link { cursor: pointer; }
+.dia-maquina-link:hover .dia-rotulo, .dia-maquina-link:focus-visible .dia-rotulo { fill: var(--marca); text-decoration: underline; }
+
+/* ---------- Apontamentos (htmlApontamentos, views_dia.js): a lista de status do Produção, com a cara do OPTracker ---------- */
+.apontamentos { --apont-cor: var(--status-parada); --apont-texto: var(--sobre-cor); }
+.apont-totais { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.apont-total { padding: 3px 10px; border-radius: 999px; background: var(--apont-cor); color: var(--apont-texto); font-size: 13px; font-weight: 600; }
+.apont-total b { font-variant-numeric: tabular-nums; }
+.apont-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.apont-cab, .apont-linha {
+    display: grid; grid-template-columns: minmax(0, 1.6fr) 3.4em 3.4em 4.6em minmax(0, 1fr); align-items: center; gap: 0 12px;
+}
+.apont-cab { padding: 0 12px 2px; color: var(--texto-suave); font-size: 12px; font-weight: 600; }
+.apont-cab span:nth-child(n+2):nth-child(-n+4) { text-align: right; }
+.apont-cab span:last-child { text-align: right; }
+.apont-turno { margin: 10px 0 2px; padding: 0 12px; color: var(--texto-suave); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.apont-lista > .apont-cab + .apont-turno { margin-top: 2px; }
+.apont-linha {
+    padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    background: var(--apont-cor); color: var(--apont-texto);
+}
+.apont-producao { --apont-cor: var(--status-produzindo); }
+.apont-setup { --apont-cor: var(--status-setup); --apont-texto: var(--sobre-setup); }
+.apont-parada { --apont-cor: var(--status-parada); }
+.apont-fora_turno { --apont-cor: var(--status-sem-registro); }
+.apont-sem-motivo {
+    background: repeating-linear-gradient(135deg, var(--status-sem-motivo) 0 10px, color-mix(in srgb, var(--status-sem-motivo), black 14%) 10px 20px);
+}
+.apont-nome { min-width: 0; overflow-wrap: anywhere; letter-spacing: .01em; }
+.apont-hora, .apont-dur { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.apont-hora { font-weight: 500; }
+.apont-obs { min-width: 0; text-align: right; font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.apont-obs b { font-weight: 700; }
+@media (max-width: 560px) {
+    .apont-cab { display: none; }
+    .apont-linha { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+    .apont-obs { grid-column: 1 / -1; text-align: left; }
+}
+.dialogo.dialogo-apontamentos { width: min(780px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; }
+.apont-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.apont-topo form { margin: 0; }
+.dia-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--texto-suave); }
+.dia-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.dia-cor { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.dia-cor.dia-producao, .dia-cor.dia-total { background: var(--etapa-producao); }
+.dia-cor.dia-setup { background: var(--etapa-setup); }
+.dia-cor.dia-parada { background: var(--etapa-parada); }
+.dia-cor.dia-perda, .dia-cor.dia-marca-perda { background: var(--etapa-perda); }
+.dia-cor.dia-marca-perda { clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 0; }
+.dia-nota { margin: 0; font-size: .85rem; color: var(--texto-suave); }
+.dia-subtitulo { margin: 14px 0 4px; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
+.dia-pontes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 8px 20px; }
+.dia-linha-inteira { grid-column: 1 / -1; }
+.dia-cartao h3 + .resumo-barras { margin-bottom: 8px; }
+.dia-dica { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; max-width: 320px; padding: 8px 11px;
+    border-radius: 10px; background: var(--superficie); color: var(--texto); box-shadow: var(--sombra-elevada);
+    font-size: .85rem; line-height: 1.4; }
+.dia-dica[hidden] { display: none; }
+@media (max-width: 1100px) { .dia-grade-2 { grid-template-columns: minmax(0, 1fr); } }
+@media print { .dia-dica { display: none; } }
+
+/* ===== Planta da fábrica (3D isométrico, views_turno.js): blocos com a cor do status de agora ===== */
+.turno-vistas { margin-bottom: 12px; }
+.turno-planta { padding: 14px 16px; }
+/* O palco: o desenho com a largura toda; legenda e navegação flutuam por cima, nos cantos de baixo (como num mapa). */
+.planta-palco { position: relative; padding-bottom: 54px; }
+.planta-flutuante { position: absolute; bottom: 10px; z-index: 2; border-radius: var(--raio-controle); }
+.planta-palco .planta-legenda { left: 10px; max-width: calc(100% - 300px); margin: 0; padding: 7px 10px; font-size: 12px; gap: 4px 12px; }
+.planta-hud { right: 10px; display: flex; align-items: center; gap: 6px; padding: 5px; }
+.planta-hud .botao { min-width: 32px; padding: 0 8px; }
+.planta-hud .botao-icone-planta { display: inline-grid; place-items: center; padding: 0; width: 32px; }
+.planta-opcoes { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+@media (max-width: 760px) {
+    .planta-palco { padding-bottom: 0; }
+    .planta-flutuante { position: static; margin-top: 8px; }
+    .planta-palco .planta-legenda { max-width: none; }
+    .planta-hud { justify-content: center; flex-wrap: wrap; }
+}
+.planta-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--texto-suave); margin-bottom: 6px; }
+.planta-legenda-item { display: inline-flex; align-items: center; gap: 6px; }
+.planta-amostra { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--cor-bloco); }
+/* Navegação (planta_navegacao.js): 1 dedo na vertical rola a página; com zoom, a planta fica com o toque todo. */
+.planta-desenho { touch-action: pan-y; position: relative; border-radius: 12px; outline-offset: 2px; overflow: hidden; user-select: none; -webkit-user-select: none; }   /* o transform do gesto não vaza; arrastar não seleciona texto */
+/* Desempenho: o touch-action fica sempre pan-y (trocá-lo repinta a planta inteira; com zoom, o JS segura a rolagem) e
+   o SVG tem cursor próprio, para a troca de cursor do palco não recalcular os ~3 mil elementos que o herdariam. */
+.planta-desenho.planta-com-zoom { cursor: grab; }
+.planta-svg, .planta-svg-bonecos { cursor: default; }
+.planta-desenho.planta-arrastando { cursor: grabbing; }
+.planta-desenho:focus-visible { outline: 3px solid var(--marca); }
+.planta-nav { display: inline-flex; align-items: center; gap: 4px; }
+.planta-zoom { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; color: var(--texto-suave); font-size: 13px; }
+.turno-planta:fullscreen { overflow: auto; background: var(--fundo); padding: 16px 20px; }
+.turno-planta:fullscreen .planta-svg { max-height: calc(100vh - 120px); }
+.turno-planta.planta-cheia { position: fixed; inset: 0; z-index: 60; overflow: auto; border-radius: 0; background: var(--fundo); }
+.turno-planta.planta-cheia .planta-svg { max-height: calc(100dvh - 140px); }
+body.com-planta-cheia { overflow: hidden; }
+@media (max-width: 760px) { .planta-nav .botao { min-width: 44px; min-height: 44px; } }
+.planta-svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 200px); will-change: transform; }   /* camada pronta: arrastar e aproximar só movem a imagem (planta_navegacao.js) */
+/* Agora na fábrica na largura toda da tela, como o OEE (pedido do usuário, 2026-11-25: a planta maior). */
+main:has(.tela-turno) { max-width: none; }
+/* A camada dos bonecos: exatamente por cima do desenho (o #turno-planta só tem os dois), numa camada própria (will-change). */
+.planta-svg-bonecos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+/* Planta em 3D (js/planta_3d.js): o canvas ocupa o palco; altura parecida com a do SVG, maior em tela cheia. */
+.planta-3d { height: clamp(380px, calc(100vh - 240px), 1200px); touch-action: none; overflow: hidden; background: var(--superficie-2); }
+.planta-3d-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.planta-3d-canvas:active { cursor: grabbing; }
+/* Andar pela fábrica (primeira pessoa): a mira no meio e a dica das teclas embaixo. */
+.planta-andando .planta-3d-canvas { cursor: crosshair; }
+.planta-3d-mira { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--texto), transparent 40%); pointer-events: none; }
+.planta-3d-dica { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); margin: 0; padding: 6px 12px; border-radius: var(--raio-controle); background: color-mix(in srgb, var(--superficie), transparent 12%); color: var(--texto); font-size: 13px; white-space: nowrap; pointer-events: none; }
+.planta-3d-dica kbd { font-family: var(--fonte-tecnica); font-size: 12px; padding: 0 5px; border: 1px solid var(--fio); border-radius: 4px; margin: 0 1px; }
+@media (max-width: 760px) { .planta-3d-dica { white-space: normal; width: max-content; max-width: calc(100% - 24px); } }
+.turno-planta:fullscreen .planta-3d { height: calc(100vh - 120px); }
+.turno-planta.planta-cheia .planta-3d { height: calc(100dvh - 140px); }
+body.modo-tv .planta-3d { height: calc(100vh - 110px); }
+.planta-3d-carregando { position: absolute; inset: 0; display: grid; place-content: center; grid-auto-flow: column; gap: 10px; align-items: center; margin: 0; color: var(--texto-suave); font-size: 14px; }
+.planta-3d-carregando .marca-registro { width: 18px; height: 18px; }
+@media (max-width: 760px) { .planta-3d { height: 380px; } }
+.planta-3d-mira { position: fixed; width: 1px; height: 1px; pointer-events: none; }
+.planta-3d-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.planta-nota { font-size: .8rem; margin: 6px 0 0; }
+
+.planta-chao { fill: url(#planta-luz); stroke: var(--planta-piso-junta); stroke-width: 12; stroke-linejoin: round; }
+/* Acabamento (2026-11-24): luz no piso (mais claro no fundo, como uma luz de cima), sombra de contato em duas camadas e a
+ * faixa demarcada em volta de cada máquina. Tudo neutro (não é dado) e sem filtro (leve). */
+.planta-luz-alto { stop-color: color-mix(in srgb, var(--planta-piso), white 22%); }
+.planta-luz-baixo { stop-color: color-mix(in srgb, var(--planta-piso), black 6%); }
+.planta-sombra { fill: color-mix(in srgb, var(--texto) 9%, transparent); stroke: none; pointer-events: none; }
+.planta-sombra-2 { fill: color-mix(in srgb, var(--texto) 11%, transparent); }
+.planta-demarcacao { fill: none; stroke: color-mix(in srgb, var(--planta-piso), var(--superficie) 55%); stroke-width: 10; stroke-dasharray: 60 34; stroke-linejoin: round; pointer-events: none; }
+/* No escuro, a máquina produzindo ganha um contorno aceso no topo (sem filtro: só o traço mais claro e largo). */
+:root[data-tema="escuro"] .planta-produzindo .planta-topo.planta-peca-c { stroke: color-mix(in srgb, var(--status-produzindo), white 40%); stroke-width: 7; }
+/* Rever o dia: a linha do tempo da planta. */
+.planta-rever [hidden] { display: none; }
+.planta-rever { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin: 4px 0 10px; }
+.planta-rever-rotulo { font-size: .8rem; color: var(--texto-suave); }
+.planta-instante { flex: 1 1 260px; accent-color: var(--marca); min-width: 0; }
+.planta-instante-hora { font-family: var(--fonte-tecnica); font-variant-numeric: tabular-nums; min-width: 6ch; }
+.planta-tocar { min-width: 40px; }
+.planta-area { fill: none; stroke: var(--texto-suave); stroke-width: 6; stroke-dasharray: 36 28; opacity: .45; }
+.planta-fileira { font-size: 110px; font-weight: 700; fill: var(--texto-suave); text-anchor: middle; dominant-baseline: central; pointer-events: none; letter-spacing: 4px;
+    paint-order: stroke; stroke: var(--planta-piso); stroke-width: 22px; stroke-linejoin: round; }   /* por cima das máquinas: o halo do piso separa */
+.planta-fileira-estado { font-size: 78px; font-weight: 500; letter-spacing: 0; }
+.planta-area-nome { font-size: 80px; fill: var(--texto-suave); opacity: .8; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+/* Leve: nada de filtro nem sombra; o clique só nos blocos das máquinas (e no tracejado, que tem o nome no balão). */
+.planta-svg { pointer-events: none; }
+.planta-maquina, .planta-area { pointer-events: auto; }
+.planta-maquina { cursor: pointer; outline: none; --cor-bloco: var(--status-sem-registro); --tom: var(--cor-bloco); }
+.planta-produzindo { --cor-bloco: var(--status-produzindo); }
+.planta-setup { --cor-bloco: var(--status-setup); }
+.planta-parada { --cor-bloco: var(--status-parada); }
+.planta-sem-motivo { --cor-bloco: var(--status-sem-motivo); }
+.planta-sem_registro { --cor-bloco: var(--status-sem-registro); }
+.planta-sem_dados { --cor-bloco: var(--status-sem-dados); }
+/* Planta Filial: posição do layout sem o nome da máquina: neutra, mais clara que "sem dados" (não é um estado da fábrica). */
+.planta-sem-nome { --cor-bloco: color-mix(in srgb, var(--status-sem-dados), var(--superficie) 45%); cursor: default; }
+/* Peças do modelo: c = corpo (cor do status), e = detalhe (o mesmo tom mais escuro), p = papel/bobina (neutro). */
+.planta-peca { --tom: var(--cor-bloco); }
+.planta-peca-e { --tom: color-mix(in srgb, var(--cor-bloco), black 30%); }
+.planta-peca-g { --tom: var(--boneco-calca); }
+.planta-peca-t1 { --tom: var(--tinta-1); } .planta-peca-t2 { --tom: var(--tinta-2); }
+.planta-peca-t3 { --tom: var(--tinta-3); } .planta-peca-t4 { --tom: var(--tinta-4); }
+.planta-topo { fill: var(--tom); stroke: color-mix(in srgb, var(--tom), white 25%); stroke-width: 4; stroke-linejoin: round; }
+.planta-lado-frente { fill: color-mix(in srgb, var(--tom), black 22%); }
+.planta-lado-direito { fill: color-mix(in srgb, var(--tom), black 38%); }
+.planta-peca-p .planta-topo, .planta-topo.planta-peca-p { fill: var(--superficie); stroke: var(--borda); }
+.planta-peca-p .planta-lado-frente, .planta-lado-frente.planta-peca-p { fill: var(--superficie-2); }
+.planta-peca-p .planta-lado-direito, .planta-lado-direito.planta-peca-p { fill: var(--borda); }
+/* Detalhes de cada tipo (views_turno.js detalhesPlanta): sempre tons da cor do status, nunca cores de fabricante. */
+.planta-corrimao, .planta-correia { fill: none; stroke: color-mix(in srgb, var(--cor-bloco), black 45%); stroke-width: 6; stroke-linecap: round; }
+.planta-tela { fill: color-mix(in srgb, var(--cor-bloco), black 60%); stroke: var(--superficie); stroke-width: 3; }
+.planta-lamina { fill: var(--superficie-2); stroke: color-mix(in srgb, var(--cor-bloco), black 50%); stroke-width: 4; }
+.planta-area { pointer-events: all; }
+.planta-rotulo { font-size: 92px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none;
+    paint-order: stroke; stroke: color-mix(in srgb, var(--cor-bloco), black 50%); stroke-width: 18px; stroke-linejoin: round; }
+.planta-sem_dados .planta-rotulo, .planta-claro .planta-rotulo, .planta-setup .planta-rotulo { fill: var(--status-texto-escuro); stroke: var(--superficie); }
+/* No escuro, a máquina sem dados é um bloco escuro: o nome volta a ser claro (texto escuro sobre bloco escuro sumia). */
+:root[data-tema="escuro"] .planta-sem_dados .planta-rotulo { fill: var(--texto); stroke: var(--fundo); }
+/* Parada sem motivo: vermelho com hachura (nunca só a cor). */
+.planta-sem-motivo .planta-topo.planta-peca-c { fill: url(#planta-hachura); }
+.planta-hachura-fundo { fill: var(--status-sem-motivo); }
+.planta-hachura-risco { fill: color-mix(in srgb, var(--status-sem-motivo), black 35%); }
+.planta-amostra.planta-sem-motivo { background: repeating-linear-gradient(45deg, var(--status-sem-motivo) 0 3px, color-mix(in srgb, var(--status-sem-motivo), black 35%) 3px 6px); }
+.planta-maquina:hover .planta-topo, .planta-maquina:focus-visible .planta-topo { fill: color-mix(in srgb, var(--tom), white 18%); }
+.planta-maquina:hover .planta-topo.planta-peca-p { fill: var(--superficie); }
+.planta-maquina:focus-visible .planta-topo { stroke: var(--marca); stroke-width: 16; }
+.planta-maquina.planta-parada { animation: planta-pulso 2.8s ease-in-out 3; }   /* 3 vezes quando para: infinito repintava a planta inteira */
+.planta-maquina.planta-fora { opacity: .18; animation: none; }
+@keyframes planta-pulso { 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .planta-maquina.planta-parada { animation: none; } }
+/* Girar: a vista nova aparece num esmaecer curto (só opacidade). */
+.planta-svg.planta-entrando { animation: planta-entra .22s ease-out; }
+@keyframes planta-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .planta-svg.planta-entrando { animation: none; } }
+.planta-giro { display: inline-flex; gap: 4px; }
+.planta-controles [data-acao="planta-bonecos"][aria-pressed="true"] { background: var(--marca-suave); color: var(--marca-texto); }
+/* Bonecos (ilustração): só transform; parados fora da tela, na aba escondida, no modo leve e com menos movimento. */
+.planta-bonecos { pointer-events: none; }
+.planta-sem-bonecos .planta-bonecos { display: none; }
+.planta-boneco-sombra { fill: color-mix(in srgb, var(--texto), transparent 82%); }
+.planta-boneco-camisa, .planta-boneco-manga { fill: var(--boneco-roupa); }
+.planta-boneco-manga-tras { fill: color-mix(in srgb, var(--boneco-roupa), black 30%); }
+.planta-boneco-pele-tras { fill: color-mix(in srgb, var(--boneco-pele), black 18%); }   /* camiseta: o braço de trás, na sombra */
+.planta-boneco-calca { fill: var(--calca, color-mix(in srgb, var(--boneco-roupa), black 15%)); }   /* uniforme azul inteiro, calça também */
+.planta-boneco-calca-tras { fill: color-mix(in srgb, var(--calca, color-mix(in srgb, var(--boneco-roupa), black 15%)), black 30%); }
+.planta-boneco-botina { fill: var(--boneco-botina); }
+.planta-boneco-pele { fill: var(--boneco-pele); }
+/* Gola do uniforme pelo setor (pedido do usuário, 2026-11-24): ilustração, exceção da convenção de cores (como a pele). */
+.planta-boneco-gola { fill: var(--gola, color-mix(in srgb, var(--boneco-roupa), black 30%)); }
+.planta-gola-colagem { --gola: var(--gola-colagem); }
+.planta-gola-corte { --gola: var(--gola-corte); }
+.planta-gola-impressora { --gola: var(--gola-impressora); }
+.planta-boneco-moreno { --boneco-pele: var(--boneco-pele-2); --boneco-roupa: var(--boneco-jaleco); --calca: color-mix(in srgb, var(--boneco-uniforme), black 15%); }   /* jaleco por cima do uniforme */
+.planta-boneco-abertura { fill: none; stroke: color-mix(in srgb, var(--boneco-roupa), black 25%); stroke-width: 1.5; }   /* a abertura do jaleco */
+.planta-boneco-oculos { fill: var(--boneco-calca); }
+.planta-boneco-oculos-claro { fill: rgb(229 236 240 / 30%); stroke: #3c4650; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.planta-boneco-papel { fill: #f7f3e9; stroke: #687584; stroke-width: .8; }
+.planta-boneco-papel path + path { fill: none; stroke: #8492a1; stroke-width: .7; }
+.planta-boneco-corpo { animation-name: var(--manca, none); animation-delay: var(--fase, 0s); }
+.planta-boneco-manco { --manca: planta-mancar; --boneco-roupa: var(--boneco-cinza); }   /* uniforme todo cinza, gola verde */
+.planta-boneco-lider-corte { --boneco-roupa: var(--boneco-cinza); --boneco-pele: #b9825f; --calca: color-mix(in srgb, var(--boneco-cinza), black 15%); }
+.planta-boneco-lider-colagem { --boneco-roupa: var(--boneco-cinza); --calca: color-mix(in srgb, var(--boneco-cinza), black 15%); }
+.planta-boneco-barba { fill: var(--boneco-touca); stroke: color-mix(in srgb, var(--texto), transparent 70%); stroke-width: .8; }
+@keyframes planta-mancar { 0%, 50%, 100% { transform: none; } 30% { transform: translateY(5px) rotate(-3deg); } }
+.planta-boneco-touca { fill: var(--boneco-touca); stroke: color-mix(in srgb, var(--texto), transparent 70%); stroke-width: 1; }   /* touca branca, ninguém de capacete ou boné */
+.planta-boneco-barbeira { fill: var(--boneco-touca); stroke: color-mix(in srgb, var(--texto), transparent 70%); stroke-width: .8; opacity: var(--barbeira, 0); }
+.planta-com-barbeira { --barbeira: 1; }
+/* Quem olha para a esquerda é o mesmo desenho espelhado (--f1/--f2 = 1 ou -1, do JS). */
+.planta-boneco { transform-box: fill-box; transform-origin: 50% 100%; transform: translate(var(--bx, 0), var(--by, 0)) scale(calc(var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
+.planta-boneco-de-jaleco { --boneco-roupa: var(--boneco-jaleco); --calca: color-mix(in srgb, var(--boneco-uniforme), black 15%); }   /* jaleco azul claro */
+/* Pernas e braços: giram no quadril/ombro. O passo é uma variável FIXA da classe: a variável animada no <use> não chega
+ * ao clone (medido no Chromium), então quem anda pisa o tempo todo, inclusive ao virar, e nunca desliza de perna parada. */
+.planta-boneco-parte { transform-box: fill-box; transform-origin: 50% 4%; animation-duration: var(--ritmo-parte, calc(1.4s * var(--ritmo, 1))); animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-play-state: var(--toca, running); }
+.planta-boneco-perna { animation-name: var(--perna, none); }
+.planta-boneco-braco-b { animation-name: var(--braco, none); }
+.planta-boneco-braco-a { animation-name: var(--braco, var(--gesto, none)); }
+.planta-boneco-perna-a, .planta-boneco-braco-a { animation-delay: var(--fase, 0s); }
+.planta-boneco-perna-b, .planta-boneco-braco-b { animation-delay: calc(var(--fase, 0s) - .7s * var(--ritmo, 1)); }
+@keyframes planta-perna { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+@keyframes planta-braco { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+@keyframes planta-gesto { 0%, 40%, 100% { transform: rotate(0deg); } 55%, 80% { transform: rotate(-50deg); } }
+/* Trabalhando: parado no alimentador, só o braço da frente num gesto lento. */
+.planta-boneco-produzindo { --gesto: planta-gesto; --ritmo-parte: 5s; }
+/* Andando: devagar; em cada canto vira no lugar (o espelho passa por zero = a virada) e segue para o lado em que vai. */
+.planta-boneco-setup, .planta-boneco-corredor { --perna: planta-perna; --braco: planta-braco; }
+.planta-boneco-setup, .planta-boneco-corredor { animation: planta-passeio var(--dur, 20s) linear infinite; }
+@keyframes planta-passeio {
+    0% { transform: translate(var(--bx, 0), var(--by, 0)) scale(calc(var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
+    48% { transform: translate(calc(var(--bx, 0) + var(--x1, 0)), calc(var(--by, 0) + var(--y1, 0))) scale(calc(var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
+    50% { transform: translate(calc(var(--bx, 0) + var(--x1, 0)), calc(var(--by, 0) + var(--y1, 0))) scale(calc(-1 * var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
+    98% { transform: translate(var(--bx, 0), var(--by, 0)) scale(calc(-1 * var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
+    100% { transform: translate(var(--bx, 0), var(--by, 0)) scale(calc(var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
+}
+/* Empilhadeiras (ilustração): amarelas (exceção pedida pelo usuário, 2026-11-24), rodas e proteção grafite, ida e volta com uma parada em cada ponta; a carga vai num sentido só. */
+.planta-empilhadeira { --cor-bloco: var(--empilhadeira); --tom: var(--cor-bloco); pointer-events: none;
+    transform: translate(var(--bx, 0), var(--by, 0)) scale(var(--f1, 1), 1); animation: planta-empilhadeira var(--dur, 30s) ease-in-out var(--atraso, 0s) infinite; }
+.planta-empilhadeira-carga { animation: planta-empilhadeira-carga var(--dur, 30s) linear var(--atraso, 0s) infinite; }
+@keyframes planta-empilhadeira {
+    0%, 6% { transform: translate(var(--bx, 0), var(--by, 0)) scale(var(--f1, 1), 1); }
+    44%, 56% { transform: translate(calc(var(--bx, 0) + var(--x1, 0)), calc(var(--by, 0) + var(--y1, 0))) scale(var(--f1, 1), 1); }
+    94%, 100% { transform: translate(var(--bx, 0), var(--by, 0)) scale(var(--f1, 1), 1); }
+}
+@keyframes planta-empilhadeira-carga { 0%, 49% { opacity: 1; } 50%, 99% { opacity: 0; } 100% { opacity: 1; } }
+/* Paletes nos bolsões: base cinza e carga em filme (neutros: não são dado). */
+.planta-area-nome-sobre { opacity: 1; font-weight: 600; paint-order: stroke; stroke: var(--planta-piso); stroke-width: 18px; stroke-linejoin: round; }
+.planta-paletes, .planta-cenario { --cor-bloco: color-mix(in srgb, var(--texto-suave), var(--superficie) 35%); --tom: var(--cor-bloco); pointer-events: none; }
+.planta-sala-alto { opacity: .45; }   /* o andar de cima não tapa as NovaCut */
+.planta-pausada :is(.planta-empilhadeira, .planta-empilhadeira-carga) { animation-play-state: paused; }
+.planta-pausada .planta-boneco { animation-play-state: paused; }
+.planta-pausada .planta-boneco { --toca: paused; }
+html.leve .planta-boneco { animation: none; }
+html.leve :is(.planta-empilhadeira, .planta-empilhadeira-carga) { animation: none; }
+html.leve .planta-boneco { --gesto: none; --perna: none; --braco: none; }
+html.leve .planta-boneco { --manca: none; }
+@media (prefers-reduced-motion: reduce) { .planta-boneco { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .planta-empilhadeira, .planta-empilhadeira-carga { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .planta-boneco { --gesto: none; --perna: none; --braco: none; } }
+@media (prefers-reduced-motion: reduce) { .planta-boneco { --manca: none; } }
+/* Balão da máquina: empilhado, rótulo à esquerda e valor à direita (o vidro é o do #balao-ajuda). */
+.balao-ajuda.balao-rico:not([hidden]) { display: grid; gap: 6px; min-width: 220px; max-width: 320px; font-size: 13px; }
+.balao-rico .balao-titulo { font-size: 15px; }
+.balao-rico .turno-selo { justify-self: start; white-space: normal; font-size: 12px; }
+.balao-linhas { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; }
+.balao-linhas dt { color: var(--texto-suave); }
+.balao-linhas dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* Mapa de calor do período: a cor vai do cinza do "sem dado" até a cor do assunto, pela --intensidade do bloco. */
+.planta-calor-perda { --cor-bloco: color-mix(in srgb, var(--cor-perda) var(--intensidade), var(--borda)); }
+.planta-calor-paradas { --cor-bloco: color-mix(in srgb, var(--status-parada) var(--intensidade), var(--borda)); }
+.planta-claro .planta-rotulo, .planta-claro .planta-valor { fill: var(--texto); }
+.planta-valor { font-size: 76px; font-weight: 600; }
+.planta-escala { display: inline-block; width: 120px; height: 10px; border-radius: 999px; margin: 0 6px; vertical-align: middle; }
+.planta-escala-perda { background: linear-gradient(to right, var(--borda), var(--cor-perda)); }
+.planta-escala-paradas { background: linear-gradient(to right, var(--borda), var(--status-parada)); }
+.planta-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+.planta-ferramentas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.planta-controles .planta-legenda { margin: 0 0 0 auto; font-size: .78rem; justify-content: flex-end; }
+/* Caminho da OP: neutro escuro (azul é setup e verde é produção na convenção da empresa; o caminho não é estado),
+   faixa plana no mesmo neutro (sem filtro nem sombra). */
+.planta-no-caminho { --cor-bloco: var(--motivo-1); }
+.planta-amostra-faixa { background: var(--motivo-1); }
+.planta-faixa { fill: color-mix(in srgb, var(--motivo-1), transparent 35%); stroke: var(--motivo-1); stroke-width: 4; stroke-linejoin: round; }
+.turno-caminho-item::before { background: var(--motivo-1); }
+.turno-caminho-fora { cursor: default; }
+.planta-caminho-ponto { fill: var(--motivo-1); stroke: var(--superficie); stroke-width: 10; }
+.planta-caminho-numero { font-size: 84px; font-weight: 800; fill: var(--superficie); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.planta-camada { pointer-events: none; }
+/* Modo TV com a planta: ela ocupa a tela (os números e filtros ficam na vista Cartões). */
+body.modo-tv :is(.turno-atencao, .planta-ferramentas, .planta-opcoes, .planta-hud, .turno-vistas) { display: none; }
+body.modo-tv .turno-principal { grid-template-columns: 1fr; }
+body.modo-tv .planta-svg { max-height: calc(100vh - 110px); }
+.planta-caminho-marca { pointer-events: auto; cursor: help; }
+
+/* Manutenção (4º estado da convenção da empresa, verde-escuro): parada do grupo MANUTENCAO do Produção. Conta como parada;
+   muda a cor e o rótulo. Vem depois das regras de parada para vencer. */
+.turno-cartao.turno-manutencao { --turno-cor: var(--status-manutencao); }
+.turno-selo.turno-manutencao { background: var(--status-manutencao); color: #fff; }
+.turno-ponto.turno-manutencao, .turno-faixa-parte.turno-manutencao { background: var(--status-manutencao); }
+.dia-manutencao, .turno-fita .dia-manutencao { fill: var(--status-manutencao); }
+.dia-cor.dia-manutencao, .turno-fita .dia-cor.dia-manutencao { background: var(--status-manutencao); }
+.apont-manutencao { --apont-cor: var(--status-manutencao); }
+.planta-manutencao, .planta-parada.planta-manutencao { --cor-bloco: var(--status-manutencao); }
+
+/* Estimativa (Ponte: potencial; Ganho possível): contorno tracejado neutro, nunca preenchida, para não ser lida como
+   resultado (docs/OPTRACKER_Impressora 24LUCAO_ESTRATEGICA.md, R3). */
+.dia-estimativa { fill: transparent; stroke: var(--texto-suave); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.dia-cor.dia-estimativa { background: transparent; border: 1.5px dashed var(--texto-suave); box-sizing: border-box; }
+.resumo-ladrilho-largo { grid-column: span 3; }   /* ocupa o lugar de Produzida, Peças boas e Perda quando o dia tem vários setores */
+@media (max-width: 760px) { .resumo-ladrilho-largo { grid-column: span 2; } }

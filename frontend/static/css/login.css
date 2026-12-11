@@ -1,0 +1,446 @@
+/*
+ * login.css - telas de entrada (entrar, pedir acesso, primeiro acesso, troca de senha), faixa "aguardando
+ * aprovação" e "Minha conta". Usa as variáveis de cor de styles.css (tema claro/escuro). O vidro do cartão
+ * fica em vidro.css (só ele desfoca o fundo).
+ *
+ * body[data-sessao]:
+ *   verificando / fora = só a tela de entrada (o resto fica escondido)
+ *   anonimo            = só o Agora na fábrica, sem menu lateral nem pesquisa (botão "Entrar" no cabeçalho)
+ *   dentro             = o sistema inteiro
+ */
+
+/* Fora do sistema (ou ainda verificando a sessão): só a tela de entrada aparece. */
+body[data-sessao="verificando"] .cabecalho,
+body[data-sessao="verificando"] .estrutura,
+body[data-sessao="verificando"] .rodape,
+body[data-sessao="fora"] .cabecalho,
+body[data-sessao="fora"] .estrutura,
+body[data-sessao="fora"] .rodape,
+body[data-sessao="verificando"] .pular-conteudo,
+body[data-sessao="fora"] .pular-conteudo,
+body[data-sessao="fora"] .filtros-fixos {
+    display: none !important
+}
+
+/* Visitante (sem entrar) ou acesso aguardando aprovação: o Agora na fábrica, sem o resto. */
+body[data-sessao="anonimo"] .lateral,
+body[data-sessao="anonimo"] .fundo-menu,
+body[data-sessao="anonimo"] .botao-menu,
+body[data-sessao="anonimo"] .busca-cabecalho,
+body[data-sessao="anonimo"] .trilha,
+body[data-sessao="anonimo"] .planta-cabecalho {
+    display: none !important
+}
+
+body[data-sessao="anonimo"] .estrutura > main {
+    flex: 1;
+    margin-left: 0
+}
+
+/* "Entrar" e "Minha conta" no cabeçalho: cada um só no seu estado. */
+body:not([data-sessao="anonimo"]) .botao-entrar,
+body[data-sessao="anonimo"] .chip-usuario.so-dentro,
+body:not([data-sessao="dentro"]):not([data-sessao="anonimo"]) .chip-usuario {
+    display: none
+}
+
+.botao-entrar,
+.chip-usuario {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--cabecalho-suave);
+    color: var(--cabecalho-texto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap
+}
+
+.chip-usuario svg {
+    width: 18px;
+    height: 18px
+}
+
+.chip-usuario span {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+@media (max-width: 760px) {
+    .chip-usuario span {
+        display: none
+    }
+}
+
+/* Faixa "aguardando aprovação", logo abaixo do cabeçalho. */
+.faixa-sessao {
+    margin: 12px 16px 0;
+    border-radius: var(--raio-controle, 14px);
+    background: var(--cor-aviso-fundo);
+    color: var(--texto)
+}
+
+.faixa-sessao[hidden] {
+    display: none
+}
+
+.faixa-sessao-conteudo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px
+}
+
+.tela-login {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+    background:
+        radial-gradient(1200px 500px at 50% -10%, var(--marca-suave), transparent 70%),
+        var(--fundo)
+}
+
+.tela-login[hidden] {
+    display: none
+}
+
+.cartao-login {
+    width: min(400px, 100%);
+    display: grid;
+    gap: 12px;
+    padding: 26px 26px 22px;
+    box-shadow: var(--sombra)
+}
+
+.cartao-login h1 {
+    margin: 6px 0 0;
+    font-size: 20px
+}
+
+.cartao-login p {
+    margin: 0
+}
+
+/* A marca é a do cabeçalho (logo branco): fica numa faixa azul, nos dois temas. */
+.login-marca {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: var(--cabecalho-fundo)
+}
+
+.cartao-login input[type="text"],
+.cartao-login input[type="password"],
+.conta-form input {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: var(--fundo);
+    color: var(--texto);
+    font: inherit;
+    width: 100%
+}
+
+.cartao-login input:focus,
+.conta-form input:focus {
+    outline: none;
+    border-color: var(--marca-texto);
+    box-shadow: 0 0 0 3px var(--marca-suave);
+    background: var(--superficie)
+}
+
+.cartao-login .botao {
+    justify-content: center;
+    height: 40px;
+    margin-top: 4px
+}
+
+.campo-check {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-weight: 500
+}
+
+.campo-check input {
+    width: 16px;
+    height: 16px
+}
+
+.login-erro {
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--cor-excedida-fundo);
+    color: var(--cor-excedida);
+    font-weight: 600;
+    font-size: 13px
+}
+
+.login-erro[hidden],
+.login-nome[hidden] {
+    display: none
+}
+
+.login-nome {
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--marca-suave);
+    color: var(--texto);
+    font-size: 13px
+}
+
+.login-links {
+    display: grid;
+    gap: 6px;
+    justify-items: center
+}
+
+.login-links .botao-link {
+    font-size: 13px
+}
+
+.login-demo {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--cor-aviso-fundo);
+    font-size: 13px
+}
+
+.login-demo-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px
+}
+
+/* "Minha conta" */
+.dialogo-usuario {
+    display: grid;
+    gap: 10px;
+    min-width: min(340px, 80vw);
+    padding: 22px 24px
+}
+
+.dialogo-usuario h2,
+.dialogo-usuario p {
+    margin: 0
+}
+
+.conta-senha summary {
+    cursor: pointer;
+    color: var(--marca-texto);
+    font-weight: 600
+}
+
+.conta-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px
+}
+
+.conta-form .botao {
+    justify-self: start
+}
+
+@media print {
+
+    .tela-login,
+    .faixa-sessao {
+        display: none !important
+    }
+}
+
+.botao-entrar[hidden],
+.chip-usuario[hidden] {
+    display: none
+}
+
+/* O que o cargo não pode usar some da tela (app.js, aplicarPermissoesNaTela). O servidor confere de novo. */
+body.sem-pesquisa .busca-cabecalho,
+body.sem-exportar [data-acao="exportar-xlsx"],
+body.sem-exportar #exportar-csv,
+body.sem-exportar [data-visual-acao="csv"],
+body.sem-exportar [data-acao="csv-comparar"],
+body.sem-exportar [data-acao="materiais-exportar"],
+body.sem-exportar [data-acao="rastreio-exportar"],
+body.sem-atualizar [data-acao="atualizar"],
+body.sem-atualizar [data-acao="turno-atualizar"] {
+    display: none !important
+}
+
+/* Configurações: abas, pedidos de acesso e usuários */
+.abas-config {
+    margin-bottom: 14px
+}
+
+.adm-contagem {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--marca);
+    color: var(--cabecalho-texto);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center
+}
+
+.adm-contagem[hidden] {
+    display: none
+}
+
+.adm-lista {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none
+}
+
+.adm-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--superficie-2)
+}
+
+.adm-pedido-quem,
+.adm-pedido-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px
+}
+
+.seletor-cargo,
+.adm-novo input {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: var(--fundo);
+    color: var(--texto);
+    font: inherit
+}
+
+.adm-senha-gerada {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--cor-aviso-fundo);
+    color: var(--texto)
+}
+
+.adm-senha-gerada code {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .08em
+}
+
+.adm-novo {
+    margin-top: 18px
+}
+
+.adm-novo h3 {
+    margin: 0 0 8px;
+    font-size: 14px
+}
+
+.adm-novo-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px
+}
+
+.adm-senha-campo {
+    display: flex;
+    gap: 8px
+}
+
+.adm-senha-campo input {
+    flex: 1;
+    min-width: 0
+}
+
+.adm-achados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none
+}
+
+.adm-achados[hidden],
+#adm-erro[hidden],
+#adm-senha-gerada[hidden] {
+    display: none
+}
+
+/* Interruptor de "ativo" */
+.interruptor {
+    appearance: none;
+    position: relative;
+    width: 40px;
+    height: 24px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--borda);
+    cursor: pointer;
+    transition: background .2s
+}
+
+.interruptor::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--superficie);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    transition: transform .25s var(--mola, ease)
+}
+
+.interruptor:checked {
+    background: var(--marca)
+}
+
+.interruptor:checked::after {
+    transform: translateX(16px)
+}
+
+.interruptor:disabled {
+    opacity: .45;
+    cursor: not-allowed
+}
+
+.interruptor:focus-visible {
+    outline: 2px solid var(--marca-texto);
+    outline-offset: 2px
+}

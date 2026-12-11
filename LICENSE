@@ -1,21 +1,47 @@
-MIT License
+Copyright (c) 2026 Kaique Diniz Andrade. Todos os direitos reservados.
+Copyright (c) 2026 Kaique Diniz Andrade. All rights reserved.
 
-Copyright (c) 2026 Kaique Diniz
+LICENÇA PROPRIETÁRIA / PROPRIETARY LICENSE
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Este software (OPTracker), incluindo código-fonte, documentação, scripts e demais
+arquivos deste repositório, é de propriedade exclusiva de Kaique Diniz Andrade ("Autor").
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Nenhuma licença ou permissão é concedida a qualquer pessoa ou organização, inclusive a
+empresas com as quais o Autor tenha ou venha a ter vínculo de trabalho, para usar, copiar,
+modificar, mesclar, publicar, distribuir, sublicenciar, vender, implantar ou executar este
+software, no todo ou em parte, SEM AUTORIZAÇÃO PRÉVIA, EXPRESSA E POR ESCRITO do Autor.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Qualquer uso autorizado dependerá de acordo escrito com o Autor, que poderá estabelecer
+condições, prazo e eventual remuneração. A autorização para um fim ou pessoa não se estende
+a outros. O Autor pode revogar qualquer autorização concedida, nos termos desse acordo.
+
+O acesso a este repositório, a execução do software em ambiente de teste ou demonstração
+conduzida pelo Autor, ou o conhecimento de seu conteúdo não constituem licença.
+
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER TIPO,
+EXPRESSA OU IMPLÍCITA, INCLUINDO, SEM LIMITAÇÃO, GARANTIAS DE COMERCIALIZAÇÃO, ADEQUAÇÃO
+A UM FIM ESPECÍFICO E NÃO VIOLAÇÃO. EM NENHUMA HIPÓTESE O AUTOR SERÁ RESPONSÁVEL POR
+QUALQUER REIVINDICAÇÃO, DANO OU OUTRA RESPONSABILIDADE DECORRENTE DO USO DO SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+This software (OPTracker), including its source code, documentation, scripts and all other
+files in this repository, is the exclusive property of Kaique Diniz Andrade (the "Author").
+
+No license or permission is granted to any person or organization, including any employer
+or company with which the Author has or may have an employment relationship, to use, copy,
+modify, merge, publish, distribute, sublicense, sell, deploy or run this software, in whole
+or in part, WITHOUT THE AUTHOR'S PRIOR, EXPRESS, WRITTEN PERMISSION.
+
+Any authorized use will depend on a written agreement with the Author, who may set
+conditions, term and compensation. Permission granted for one purpose or person does not
+extend to any other. The Author may revoke any permission granted, as provided in such
+agreement.
+
+Access to this repository, running the software in a test or demonstration environment
+conducted by the Author, or knowledge of its contents do not constitute a license.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.

@@ -1,0 +1,576 @@
+/*
+ * rastreio.css - tela "Rastreabilidade" (views_rastreio.js).
+ * Usa as variáveis de cor de styles.css (tema claro/escuro). O destaque da tela é um só: o caminho do lote.
+ */
+
+/* ===== Topo e pesquisa ===== */
+.rastreio-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-bottom: 18px
+}
+
+.rastreio-topo h1 {
+    margin: 0
+}
+
+.rastreio-topo p {
+    margin: 4px 0 0
+}
+
+.rastreio-busca {
+    display: flex;
+    gap: 8px;
+    flex: 1 1 420px;
+    max-width: 560px
+}
+
+.rastreio-busca input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: var(--superficie);
+    color: var(--texto);
+    font: inherit;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums
+}
+
+.rastreio-busca input:focus-visible {
+    outline: 2px solid var(--marca-texto);
+    outline-offset: 1px
+}
+
+.so-impressao {
+    display: none
+}
+
+.rastreio-bloco h2 {
+    font-size: 15px;
+    margin: 0 0 10px
+}
+
+.rastreio-bloco h2 small {
+    font-weight: 500;
+    font-size: 12.5px;
+    margin-left: 6px
+}
+
+.rastreio-bloco-cartao {
+    margin-bottom: 16px;
+    overflow: hidden
+}
+
+.rastreio-bloco-cartao > .vazio,
+.rastreio-bloco-cartao > p {
+    padding: 0 16px 12px
+}
+
+.rastreio-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start
+}
+
+/* ===== Divergências (contagens que levam à lista) ===== */
+.rastreio-divergencias {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px
+}
+
+.rastreio-divergencia {
+    display: grid;
+    gap: 2px;
+    padding: 14px 16px;
+    color: inherit;
+    transition: border-color .12s
+}
+
+.rastreio-divergencia:hover {
+    border-color: var(--marca-texto)
+}
+
+.rastreio-divergencia .valor {
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--cor-nao-excedida)
+}
+
+.rastreio-divergencia.tem .valor {
+    color: var(--cor-excedida)
+}
+
+.rastreio-divergencia.sem-dado .valor {
+    color: var(--texto-suave)
+}
+
+.rastreio-divergencia .rotulo {
+    color: var(--texto-suave);
+    font-size: 13px
+}
+
+/* ===== Cobertura por material ===== */
+.rastreio-cobertura {
+    list-style: none;
+    margin: 0;
+    padding: 6px 16px 12px
+}
+
+.rastreio-cobertura-linha {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 54px;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--borda)
+}
+
+.rastreio-cobertura-linha:last-child {
+    border-bottom: 0
+}
+
+.rastreio-cobertura-grupo {
+    display: grid;
+    font-weight: 600;
+    font-size: 13px
+}
+
+.rastreio-cobertura-grupo small {
+    font-weight: 400;
+    color: var(--texto-suave);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.rastreio-barra {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--cor-neutra-fundo);
+    overflow: hidden
+}
+
+.rastreio-barra span {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--marca)
+}
+
+.rastreio-cobertura-pct {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums
+}
+
+.rastreio-cobertura-pct.baixa {
+    color: var(--cor-aviso)   /* aviso de dado incompleto (estado do sistema), não avaliação */
+}
+
+.rastreio-acima {
+    color: var(--cor-excedida);
+    font-weight: 600
+}
+
+/* ===== Página do lote: título, caminho e balanço ===== */
+.rastreio-titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-bottom: 14px
+}
+
+.rastreio-titulo h2 {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums
+}
+
+.rastreio-titulo p {
+    margin: 4px 0 0;
+    color: var(--texto-suave)
+}
+
+.rastreio-titulo p b {
+    color: var(--texto)
+}
+
+.rastreio-titulo-acoes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+/* O caminho: uma faixa só, as etapas ligadas por uma linha da cor da marca. */
+.rastreio-caminho {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    background: var(--superficie);
+    overflow: hidden
+}
+
+.rastreio-caminho li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 3px;
+    padding: 16px 18px 16px 22px;
+    border-top: 4px solid var(--marca);
+    min-width: 0
+}
+
+.rastreio-caminho li + li {
+    border-left: 1px solid var(--borda)
+}
+
+.rastreio-caminho li + li::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 26px;
+    width: 12px;
+    height: 12px;
+    background: var(--superficie);
+    border-top: 1px solid var(--borda);
+    border-right: 1px solid var(--borda);
+    transform: rotate(45deg)
+}
+
+.rastreio-etapa {
+    color: var(--marca-texto);
+    font-size: 12.5px;
+    font-weight: 600
+}
+
+.rastreio-caminho b {
+    font-size: 17px;
+    overflow-wrap: anywhere
+}
+
+.rastreio-caminho small {
+    color: var(--texto-suave)
+}
+
+.rastreio-balanco {
+    padding: 14px 16px;
+    margin-bottom: 16px
+}
+
+.rastreio-balanco-valores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px
+}
+
+.rastreio-balanco-valor {
+    display: grid;
+    gap: 2px
+}
+
+.rastreio-balanco-valor span {
+    color: var(--texto-suave);
+    font-size: 12.5px
+}
+
+.rastreio-balanco-valor b {
+    font-size: 18px;
+    font-variant-numeric: tabular-nums
+}
+
+.rastreio-balanco-valor.diferenca {
+    margin-left: auto;
+    text-align: right
+}
+
+.rastreio-balanco-valor.diferenca.negativa b {
+    color: var(--cor-excedida)
+}
+
+.rastreio-balanco-barra {
+    display: flex;
+    height: 10px;
+    margin-top: 12px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--cor-neutra-fundo)
+}
+
+.rastreio-balanco-barra span + span {
+    border-left: 2px solid var(--superficie)
+}
+
+/* Partes do balanço do lote = categorias, não estados nem avaliação: tons neutros (convenção da empresa). */
+.rastreio-balanco-valor.ops b { color: var(--texto) }
+.parte-ops { background: var(--motivo-1) }
+.rastreio-balanco-valor.maquinas b { color: var(--texto) }
+.parte-maquinas { background: var(--motivo-3) }
+.rastreio-balanco-valor.faturado b { color: var(--texto) }
+.parte-diferenca { background: var(--texto-suave); opacity: .35 }
+
+.rastreio-balanco-outros {
+    margin: 10px 0 0;
+    font-size: 12.5px
+}
+
+/* ===== Genealogia (árvore) ===== */
+.rastreio-arvore,
+.rastreio-arvore ul {
+    list-style: none;
+    margin: 0;
+    padding: 0
+}
+
+.rastreio-arvore {
+    padding: 10px 16px 14px
+}
+
+.rastreio-arvore ul {
+    margin-left: 10px;
+    padding-left: 18px;
+    border-left: 2px solid var(--marca-suave)
+}
+
+.rastreio-arvore li {
+    position: relative;
+    padding: 6px 0
+}
+
+.rastreio-arvore ul > li::before {
+    content: "";
+    position: absolute;
+    left: -18px;
+    top: 17px;
+    width: 14px;
+    border-top: 2px solid var(--marca-suave)
+}
+
+.rastreio-no-op,
+.rastreio-no-lote {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px
+}
+
+.rastreio-no-op small,
+.rastreio-no-lote small,
+.rastreio-origem {
+    color: var(--texto-suave)
+}
+
+.rastreio-origem {
+    display: block;
+    font-size: 12.5px;
+    margin-top: 2px
+}
+
+.rastreio-qtd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums
+}
+
+.rastreio-nfs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px
+}
+
+.rastreio-nfs .chip {
+    font-size: 12px
+}
+
+/* Atalhos (chips) e notas de texto entre os blocos. */
+.rastreio-atalhos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px
+}
+
+.rastreio-nota {
+    margin: 0 0 12px;
+    max-width: 90ch
+}
+
+/* Máquinas em que a OP rodou (uma por linha dentro da célula). */
+.rastreio-maquina-op {
+    display: block;
+    white-space: nowrap
+}
+
+/* ===== Máquinas e janela ===== */
+.rastreio-janelas {
+    padding: 4px 16px 12px;
+    border-top: 1px solid var(--borda)
+}
+
+.rastreio-janela {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--borda)
+}
+
+.rastreio-janela:last-child {
+    border-bottom: 0
+}
+
+.rastreio-janela summary {
+    cursor: pointer
+}
+
+.rastreio-janela p {
+    margin: 6px 0;
+    font-size: 12.5px
+}
+
+.rastreio-lista-ops,
+.rastreio-maquinas-op {
+    margin: 4px 0 0;
+    padding-left: 18px
+}
+
+.rastreio-lista-ops li,
+.rastreio-maquinas-op li {
+    padding: 3px 0
+}
+
+.rastreio-maquinas-op {
+    padding: 8px 16px 14px 34px
+}
+
+.rastreio-lancamentos {
+    margin-bottom: 16px;
+    overflow: hidden
+}
+
+.rastreio-lancamentos > summary {
+    cursor: pointer;
+    list-style: none
+}
+
+.rastreio-lancamentos:not([open]) > summary {
+    border-bottom: 0
+}
+
+/* ===== Opções da pesquisa ===== */
+.rastreio-opcoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    list-style: none;
+    padding: 0
+}
+
+.rastreio-opcoes a {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    color: inherit
+}
+
+.rastreio-opcoes a:hover {
+    border-color: var(--marca-texto)
+}
+
+.rastreio-opcoes small {
+    color: var(--texto-suave)
+}
+
+@media screen and (max-width: 900px) {
+    .rastreio-grade,
+    .rastreio-divergencias {
+        grid-template-columns: 1fr
+    }
+
+    .rastreio-caminho {
+        grid-auto-flow: row
+    }
+
+    .rastreio-caminho li + li {
+        border-left: 0;
+        border-top-width: 1px;
+        border-top-color: var(--borda)
+    }
+
+    .rastreio-caminho li + li::before {
+        display: none
+    }
+
+    .rastreio-caminho li:first-child {
+        border-top: 4px solid var(--marca)
+    }
+}
+
+/* ===== Impressão ===== */
+@media print {
+    .so-impressao {
+        display: block
+    }
+
+    .rastreio-busca,
+    .rastreio-titulo-acoes {
+        display: none !important
+    }
+
+    .rastreio-relatorio {
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #000
+    }
+
+    .rastreio-relatorio h1 {
+        font-size: 18px;
+        margin: 0 0 4px
+    }
+
+    .rastreio-relatorio p {
+        margin: 0;
+        font-size: 12px
+    }
+
+    .rastreio-caminho li + li::before {
+        display: none
+    }
+
+    .rastreio-balanco,
+    .rastreio-caminho {
+        break-inside: avoid
+    }
+
+    /* No papel não há rolagem: o texto das tabelas quebra a linha e os filtros de coluna somem. */
+    .tela-rastreio .tabela-rolagem {
+        overflow: visible
+    }
+
+    .tela-rastreio table {
+        min-width: 0
+    }
+
+    .tela-rastreio th,
+    .tela-rastreio td {
+        padding: 6px 8px;
+        white-space: normal
+    }
+
+    .tela-rastreio .th-controles,
+    .tela-rastreio .tabela-resumo-filtro {
+        display: none !important
+    }
+}

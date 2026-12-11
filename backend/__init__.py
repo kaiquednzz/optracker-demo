@@ -1,18 +1,5 @@
-"""Fábrica da aplicação, espelhando a organização do sistema real:
-backend com rotas e serviços, frontend com templates e estáticos.
-"""
+import pandas as _pd
 
-from flask import Flask
-
-from backend.routes import analises, dashboard, ops, rastreio
-
-
-def criar_app():
-    app = Flask(
-        __name__,
-        template_folder="../frontend/templates",
-        static_folder="../frontend/static",
-    )
-    for bp in (dashboard.bp, analises.bp, ops.bp, rastreio.bp):
-        app.register_blueprint(bp)
-    return app
+# Com o pyarrow instalado (o retrato da equipe usa Parquet), o pandas 3 passaria a guardar todo texto em pyarrow:
+# muda a memória e o compartilhamento de textos (contrato.compartilhar_textos). O texto continua como sempre foi.
+_pd.set_option("mode.string_storage", "python")

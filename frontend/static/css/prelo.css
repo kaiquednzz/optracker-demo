@@ -1,0 +1,727 @@
+/* ===== PRELO: o Design System do OPTracker (2026-11-21) =====
+ * A identidade da prova de prelo (precisão gráfica) + a sala de controle nas telas operacionais. Carregado depois das
+ * folhas de cada tela e antes do vidro e do movimento: quem flutua continua de vidro (css/vidro.css) e o movimento
+ * continua em css/movimento.css. Documentação: docs/design/design-system-prelo.md. Tirar este arquivo volta ao visual
+ * anterior (os tokens de cor e de tipo estão no :root do styles.css). */
+
+/* ---------- 1. Fontes servidas pelo próprio OPTracker (sem internet na fábrica), licença OFL em assets/fontes-texto ---------- */
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap;  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap;  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap;  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap;  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap;  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap;  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 700; font-display: swap;  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 700; font-display: swap;  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap;  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap;  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap;  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap;  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+/* ---------- 2. Texto: Plex Sans para ler, Plex Mono para o que é técnico ----------
+ * Mono = o que se confere caractere a caractere ou se alinha em coluna: OP, código, lote, NF, horário e os números
+ * das tabelas. O número grande de um indicador fica no Sans (é leitura, não conferência). */
+td.numero,
+.tabela-resultados td:first-child,
+.mono,
+.turno-sub .chip-fonte,
+.apont-hora,
+.jornada-numeros dd {
+    font-family: var(--fonte-tecnica);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em
+}
+
+/* Dentro da célula numérica, o que é rótulo (unidade, etapa, nota) volta ao Sans. */
+td.numero :is(small, .texto-suave, .sub, .unidade, span:not([class])),
+.tabela-resultados td:first-child :is(small, .sub, .texto-suave) {
+    font-family: var(--fonte);
+    font-size: var(--t-minimo);
+    letter-spacing: 0
+}
+
+th {
+    font-weight: 600;
+    font-size: var(--t-minimo);
+    color: var(--texto-suave)
+}
+
+h2,
+.visual-topo h3,
+.cartao-titulo {
+    font-weight: 600;
+    letter-spacing: -.005em
+}
+
+.kpi .valor {
+    font-size: var(--t-numero);
+    font-weight: 600;
+    letter-spacing: -.015em
+}
+
+.veredito-frase {
+    font-weight: 500;
+    letter-spacing: -.01em
+}
+
+/* ---------- 3. Superfícies: a folha ----------
+ * Cartão = folha sólida com filete de 1 px e canto quase reto (6 px). Nada de sombra em dado: a sombra fica para o
+ * que flutua (menus, diálogos, vidro). Os indicadores viram um mostrador dividido por filetes, não ladrilhos. */
+.cartao {
+    border-color: var(--fio);
+    box-shadow: none
+}
+
+a.kpi:hover,
+.kpi-clicavel:hover {
+    box-shadow: none;
+    border-color: var(--marca-texto)
+}
+
+.kpis-painel {
+    gap: 0;
+    border-top: 1px solid var(--fio);
+    border-bottom: 1px solid var(--fio)
+}
+
+.kpi-painel {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    border-right: 1px solid var(--fio);
+    padding: 12px 16px
+}
+
+.kpi-painel:last-of-type {
+    border-right: 0
+}
+
+/* ---------- 4. Marcas de corte: o nível 1 de cada tela ----------
+ * Função: dizem "esta é a leitura principal". Só nos blocos de leitura imediata (frase-resumo das análises e os
+ * indicadores das análises, ou a leitura do Início), dois cantos em diagonal, fora da folha, no cinza da graduação.
+ * Uma vez por tela: no Início, a leitura é o nível 1 e os indicadores perdem as marcas. Nunca em outro lugar. */
+.veredito,
+.leitura,
+.visual-kpis {
+    position: relative;
+    overflow: visible
+}
+
+.veredito::before,
+.veredito::after,
+.leitura::before,
+.leitura::after,
+.visual-kpis::before,
+.visual-kpis::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 0 solid var(--fio-forte);
+    pointer-events: none
+}
+
+.veredito::before,
+.leitura::before,
+.visual-kpis::before {
+    top: -8px;
+    left: -8px;
+    border-width: 1px 0 0 1px
+}
+
+.veredito::after,
+.leitura::after,
+.visual-kpis::after {
+    bottom: -8px;
+    right: -8px;
+    border-width: 0 1px 1px 0
+}
+
+.leitura ~ .visual-kpis::before,
+.leitura ~ .visual-kpis::after {
+    content: none
+}
+
+/* ---------- 5. Marca de registro: o símbolo do produto ----------
+ * Ao lado do nome no cabeçalho (identidade) e como indicador de carregamento (o registro "acertando"). */
+.nome-sistema {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600
+}
+
+.nome-sistema::before,
+.marca-registro {
+    content: "";
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    flex: none;
+    background: currentColor;
+    -webkit-mask: var(--registro-svg) center / contain no-repeat;
+    mask: var(--registro-svg) center / contain no-repeat
+}
+
+:root {
+    --registro-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath d='M12 0v24M0 12h24' stroke='%23000' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='2.2'/%3E%3C/svg%3E")
+}
+
+/* ---------- 6. Controles: precisos, cantos de 6 px ---------- */
+.botao,
+.botao.botao-pequeno {
+    border-radius: var(--raio-controle);
+    box-shadow: none
+}
+
+.botao:hover:not(:disabled):not(.botao-contorno) {
+    background: var(--marca-forte);
+    border-color: var(--marca-forte)
+}
+
+.botao.botao-contorno {
+    border: 1px solid var(--fio);
+    box-shadow: none
+}
+
+.botao.botao-contorno:hover:not(:disabled) {
+    border-color: var(--marca-texto)
+}
+
+.botao:focus-visible,
+.botao-icone:focus-visible,
+.segmento:focus-visible,
+.chip:focus-visible,
+.botao-link:focus-visible {
+    outline: 2px solid var(--marca-texto);
+    outline-offset: 2px
+}
+
+.segmentos {
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--texto) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--texto) 5%, transparent)
+}
+
+.segmento {
+    border-radius: 6px
+}
+
+.chip,
+.chip-filtro,
+.chip-recente,
+.chip-registro {
+    border-radius: 5px
+}
+
+.filtros input[type="search"],
+.filtros select,
+.painel-filtros input,
+.painel-filtros select,
+.galeria-ferramentas input,
+.galeria-ferramentas select {
+    border-radius: var(--raio-controle)
+}
+
+/* ---------- 7. Tabelas: régua de leitura ----------
+ * Cabeçalho com filete forte embaixo (como a régua de uma ficha técnica), linhas com filete fino e destaque ao passar. */
+thead th {
+    border-bottom: 1px solid var(--fio-forte)
+}
+
+tbody tr {
+    transition: background var(--mov-rapido) var(--curva-entrada)
+}
+
+tbody tr:hover {
+    background: var(--destaque-hover)
+}
+
+/* ---------- 8. A jornada da folha (htmlPorEtapa): Início, Perdas e Resumo ----------
+ * As etapas na ordem do processo, ligadas por uma linha contínua com um marco por etapa (a régua do processo).
+ * Cada etapa na sua unidade; sem total (a mesma folha passa por todas). No celular, a jornada fica na vertical. */
+.jornada-etapas {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    position: relative
+}
+
+.jornada-etapas::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    top: 14px;
+    height: 1px;
+    background: var(--fio-forte);
+    transform-origin: left center
+}
+
+.jornada-etapa {
+    position: relative;
+    padding: 0 16px 4px 0;
+    min-width: 0
+}
+
+.jornada-n {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--fio-forte);
+    background: var(--superficie);
+    color: var(--texto-suave);
+    font: 600 12px/1 var(--fonte-tecnica)
+}
+
+.jornada-nome {
+    margin-top: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px
+}
+
+.jornada-nome .botao-link {
+    font-weight: 600;
+    color: var(--texto);
+    padding: 0
+}
+
+.jornada-unidade {
+    color: var(--texto-suave);
+    font-size: var(--t-minimo)
+}
+
+.jornada-pct {
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -.015em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1
+}
+
+.jornada-pct small {
+    display: block;
+    font-size: var(--t-minimo);
+    font-weight: 500;
+    color: var(--texto-suave);
+    letter-spacing: 0
+}
+
+.jornada-numeros {
+    margin: 8px 0 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1px 10px;
+    font-size: var(--t-minimo)
+}
+
+.jornada-numeros dt {
+    color: var(--texto-suave)
+}
+
+.jornada-numeros dd {
+    margin: 0;
+    font-size: 12.5px;
+    text-align: right
+}
+
+/* Números a mais de uma etapa (o Resumo põe o tempo parado e o setup): separados por um fio. */
+.jornada-numeros dt.jornada-extra:first-of-type,
+.jornada-numeros dt.jornada-extra:first-of-type + dd {
+    margin-top: 0
+}
+
+.jornada-numeros dt.jornada-extra {
+    padding-top: 4px;
+    border-top: 1px dashed var(--fio)
+}
+
+.jornada-numeros dd.jornada-extra {
+    padding-top: 4px;
+    border-top: 1px dashed var(--fio)
+}
+
+.jornada-numeros dt.jornada-extra ~ dt.jornada-extra,
+.jornada-numeros dd.jornada-extra ~ dd.jornada-extra {
+    padding-top: 0;
+    border-top: 0
+}
+
+/* Uma etapa só (um setor escolhido): a etapa vira uma linha larga, sem a linha da jornada. */
+.jornada-uma .jornada-etapas {
+    grid-template-columns: minmax(0, 1fr)
+}
+
+.jornada-uma .jornada-etapas::before {
+    content: none
+}
+
+.jornada-uma .jornada-etapa {
+    display: grid;
+    grid-template-columns: auto minmax(0, .8fr) minmax(200px, 1fr) minmax(360px, 1.8fr);
+    align-items: center;
+    gap: 6px 28px
+}
+
+.jornada-uma .jornada-n {
+    display: none
+}
+
+.jornada-uma .jornada-nome {
+    grid-column: 1;
+    margin: 0
+}
+
+.jornada-uma .jornada-unidade {
+    grid-column: 1;
+    grid-row: 2
+}
+
+.jornada-uma .jornada-pct {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-size: 34px
+}
+
+.jornada-uma .jornada-instrumento {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    margin: 0
+}
+
+.jornada-uma .jornada-numeros {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    margin: 0;
+    column-gap: 14px;
+    row-gap: 4px;
+    grid-template-columns: repeat(3, auto minmax(56px, 1fr))
+}
+
+.jornada-uma .jornada-numeros dt.jornada-extra,
+.jornada-uma .jornada-numeros dd.jornada-extra {
+    padding-top: 0;
+    border-top: 0
+}
+
+@media (max-width: 760px) {
+    .jornada-uma .jornada-numeros {
+        grid-template-columns: auto minmax(0, 1fr)
+    }
+}
+
+@media (max-width: 1000px) {
+    .jornada-uma .jornada-etapa {
+        grid-template-columns: auto minmax(0, 1fr)
+    }
+
+    .jornada-uma .jornada-instrumento,
+    .jornada-uma .jornada-numeros {
+        grid-column: 1 / -1;
+        grid-row: auto
+    }
+}
+
+.por-etapa-nota {
+    margin: 12px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--fio);
+    font-size: var(--t-minimo)
+}
+
+@media (max-width: 760px) {
+    .jornada-etapas {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px
+    }
+
+    .jornada-etapas::before {
+        left: 14px;
+        right: auto;
+        top: 14px;
+        bottom: 14px;
+        width: 1px;
+        height: auto;
+        transform-origin: center top
+    }
+
+    .jornada-etapa {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        column-gap: 12px;
+        align-items: start;
+        padding: 0
+    }
+
+    .jornada-n { grid-row: 1 / span 3 }
+    .jornada-nome { margin-top: 3px; grid-column: 2 }
+    .jornada-unidade { grid-column: 2 }
+    .jornada-pct { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; text-align: right; font-size: 20px }
+    .jornada-instrumento { grid-column: 2 / span 2 }
+    .jornada-numeros { grid-column: 2 / span 2 }
+}
+
+/* O instrumento de cada etapa (com o período anterior): régua graduada na mesma escala para todas, ponteiro no
+ * período atual e um anel vazado no anterior. Só fio e texto: a variação em p.p. diz a direção por extenso. */
+.jornada-instrumento {
+    display: grid;
+    gap: 5px;
+    margin: 8px 16px 2px 0
+}
+
+.jornada-regua {
+    position: relative;
+    height: 12px;
+    border-bottom: 1px solid var(--fio-forte);
+    border-right: 1px solid var(--fio-forte);
+    background: repeating-linear-gradient(to right, var(--fio-forte) 0 1px, transparent 1px var(--passo)) left bottom / 100% 5px no-repeat;
+    overflow-x: clip;
+    overflow-y: visible
+}
+
+/* O ponteiro é a faixa inteira deslocada: a ponta direita fica no valor (transform, para poder correr do zero). */
+.jornada-ponteiro {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 12px;
+    transform: translateX(calc(var(--x) - 100%));
+    background: linear-gradient(to right, transparent, color-mix(in srgb, var(--texto) 12%, transparent)) left bottom / 100% 4px no-repeat
+}
+
+.jornada-ponteiro::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: 0;
+    width: 2px;
+    height: 12px;
+    background: var(--texto)
+}
+
+.jornada-antes {
+    position: absolute;
+    left: var(--x);
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    translate: -50% 0;
+    border: 1.5px solid var(--texto-suave);
+    border-radius: 50%;
+    background: var(--superficie)
+}
+
+.jornada-var {
+    font: 500 12px var(--fonte-tecnica);
+    color: var(--texto-suave)
+}
+
+/* ---------- 8b. A leitura (Início e Resumo do dia): o recorte numa frase e onde investigar ----------
+ * A frase em toda a largura (limitada para ler bem) e as pistas lado a lado embaixo: em duas colunas, a das pistas
+ * era mais alta que a frase e deixava um vão embaixo dela (pedido do usuário, 2026-11-21). */
+.leitura {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 18px 24px 14px;
+    margin-bottom: 16px
+}
+
+.leitura-rotulo,
+.leitura-subtitulo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--texto-suave)
+}
+
+.leitura-rotulo .marca-registro {
+    width: 13px;
+    height: 13px
+}
+
+.leitura-frase {
+    margin: 10px 0 0;
+    font-size: 20px;
+    line-height: 1.45;
+    letter-spacing: -.005em;
+    text-wrap: pretty
+}
+
+.leitura-frase b {
+    font-weight: 600
+}
+
+.leitura-frase {
+    max-width: 82ch
+}
+
+.leitura-pistas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    padding-top: 12px;
+    border-top: 1px solid var(--fio)
+}
+
+.leitura-subtitulo {
+    flex: 1 0 100%;
+    margin-bottom: 4px
+}
+
+.leitura-pistas .pista {
+    flex: 1 1 220px;
+    width: auto;
+    min-width: 0
+}
+
+.pista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "rotulo seta" "valor seta" "detalhe seta";
+    align-items: center;
+    width: 100%;
+    padding: 9px 0;
+    border: 0;
+    border-top: 1px solid var(--fio);
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer
+}
+
+.leitura-pistas .pista {
+    border-top: 0;
+    padding: 6px 18px 6px 0
+}
+
+.leitura-pistas .pista + .pista {
+    padding-left: 18px;
+    border-left: 1px solid var(--fio)
+}
+
+.pista-rotulo {
+    grid-area: rotulo;
+    font-size: 12px;
+    color: var(--texto-suave)
+}
+
+.pista-valor {
+    grid-area: valor;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35
+}
+
+.pista-codigo {
+    font-family: var(--fonte-tecnica)
+}
+
+.pista-detalhe {
+    grid-area: detalhe;
+    font-size: 13px;
+    color: var(--texto-suave)
+}
+
+.pista-seta {
+    grid-area: seta;
+    padding-left: 12px;
+    color: var(--texto-suave);
+    font-size: 18px
+}
+
+.pista:hover .pista-seta,
+.pista:focus-visible .pista-seta {
+    color: var(--marca-texto)
+}
+
+.pista:focus-visible {
+    outline: 2px solid var(--marca-texto);
+    outline-offset: 2px
+}
+
+@media (max-width: 760px) {
+    .leitura {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        padding: 16px
+    }
+
+    .leitura-frase {
+        font-size: 17px
+    }
+
+    .leitura-pistas .pista + .pista {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--fio)
+    }
+}
+
+/* ---------- 9. Sala de controle: Agora na fábrica e Modo TV ----------
+ * As contagens de estado como mostrador: número grande alinhado, rótulo curto, filete de graduação embaixo. */
+.turno-status .valor,
+.turno-estado-num,
+body.modo-tv .kpi .valor {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em
+}
+
+/* ---------- 10. Avisos: neutros, com sinal (a regra de cores) e o canto da folha ---------- */
+.aviso-erro {
+    border-radius: var(--raio-controle)
+}
+
+/* ---------- 10b. Gráficos: barras e células com canto de 2 px (precisão), sem pílulas ---------- */
+.grafico-barra,
+.grafico-trilho {
+    border-radius: 2px
+}
+
+/* "Gráficos comparados dentro de uma etapa": no celular as etapas rolam de lado em vez de alargar a página. */
+.comparar-etapa .segmentos {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none
+}
+
+.comparar-etapa .segmento {
+    flex: none
+}
+
+/* ---------- 11. Celular: alvos de toque de 44 px nos controles principais ---------- */
+@media (max-width: 760px) {
+    .botao,
+    .segmento,
+    .botao-icone {
+        min-height: 44px
+    }
+
+    .segmentos {
+        height: auto;
+        min-height: 44px
+    }
+}

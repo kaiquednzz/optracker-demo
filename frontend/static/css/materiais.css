@@ -1,0 +1,860 @@
+/*
+ * materiais.css - arte, tintas e lotes (views_materiais.js): o cartão da página da OP, o diálogo "Ver arte" e o
+ * rastreio por material / lote na lista de OPs. Usa as mesmas variáveis de cor de styles.css (tema claro/escuro).
+ */
+
+/* ===== Cartão "Arte, tintas e lotes" (página da OP) ===== */
+.secao-materiais {
+    margin-top: 18px;
+    overflow: hidden
+}
+
+.materiais-arte {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borda)
+}
+
+.materiais-arte b {
+    font-variant-numeric: tabular-nums
+}
+
+
+.chip.chip-estatico:hover {
+    background: var(--superficie);
+    border-color: var(--borda)
+}
+
+.materiais-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    border-bottom: 1px solid var(--borda)
+}
+
+.materiais-grade > div + div {
+    border-left: 1px solid var(--borda)
+}
+
+.materiais-subtitulo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 16px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto-suave)
+}
+
+.materiais-subtitulo small {
+    font-weight: 500
+}
+
+.secao-materiais table {
+    min-width: 0
+}
+
+.secao-materiais .vazio {
+    padding: 4px 16px 14px;
+    margin: 0
+}
+
+.materiais-torre {
+    width: 56px;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums
+}
+
+.materiais-tipo {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 7px;
+    border-radius: 99px;
+    background: var(--marca-suave);
+    color: var(--marca-texto);
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: 1px
+}
+
+/* ===== Diálogo "Ver arte" ===== */
+.dialogo.dialogo-arte {
+    width: min(1100px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    overflow: hidden
+}
+
+.arte-visualizador {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 34px)
+}
+
+.arte-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--borda)
+}
+
+.arte-titulo {
+    display: grid;
+    gap: 2px
+}
+
+.arte-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.arte-imagem {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex: 1;
+    min-height: 220px;
+    overflow: auto;
+    padding: 14px;
+    background: var(--superficie-2)
+}
+
+.arte-imagem img {
+    max-width: 100%;
+    max-height: calc(100vh - 150px);
+    object-fit: contain;
+    background: #fff;
+    box-shadow: var(--sombra);
+    cursor: zoom-in
+}
+
+.arte-imagem.tamanho-real {
+    justify-content: flex-start
+}
+
+.arte-imagem.tamanho-real img {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out
+}
+
+.arte-carregando {
+    align-self: center;
+    margin: 0
+}
+
+.arte-falhou {
+    padding: 24px;
+    color: var(--cor-aviso);
+    font-weight: 600;
+    text-align: center
+}
+
+/* ===== Lista de OPs: filtro por material / lote ===== */
+.campo-dica {
+    min-height: 0;
+    color: var(--texto-suave);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.campo-dica:empty {
+    display: none
+}
+
+.celula-uso {
+    white-space: nowrap
+}
+
+/* Produziu/consumiu = categorias (convenção da empresa: sem cor; o rótulo diz). */
+.uso-produziu, .uso-consumiu {
+    color: var(--texto);
+    font-weight: 600
+}
+
+@media (max-width: 760px) {
+    .materiais-grade {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .materiais-grade > div + div {
+        border-left: 0;
+        border-top: 1px solid var(--borda)
+    }
+
+}
+
+/* ===== Tela Tintas (#/tintas): chips de torre, lista de tintas e galeria das artes ===== */
+.lista-tintas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px
+}
+
+.lista-tintas li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0
+}
+
+.lista-tintas.compacta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px
+}
+
+.lista-tintas .sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.tinta-torre {
+    flex: none;
+    display: inline-block;
+    min-width: 2.4em;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--cor-neutra-fundo);
+    color: var(--texto-suave);
+    font-size: .75rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums
+}
+
+.tinta-torre + .tinta-torre {
+    margin-left: -2px
+}
+
+.tinta-fora {
+    background: transparent;
+    color: var(--texto);
+    border: 1px dashed var(--texto-suave)
+}
+
+.tinta-codigo {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 600;
+    color: var(--marca-texto);
+    cursor: pointer
+}
+
+.tinta-codigo:hover,
+.tinta-codigo:focus-visible {
+    text-decoration: underline
+}
+
+.tinta-requisitada {
+    flex: none;
+    font-size: .75rem;
+    color: var(--texto);
+    background: var(--cor-neutra-fundo);
+    border-radius: 999px;
+    padding: 0 6px
+}
+
+.celula-tintas {
+    min-width: 260px;
+    max-width: 520px
+}
+
+/* Galeria das artes (piloto Prelo): cada cartão é uma prova de impressão. A imagem fica no papel, entre marcas de corte;
+   embaixo, o código da arte em letra técnica, quem usa e as torres. Sem cor de dado: a cor é a da própria arte. */
+.galeria-ferramentas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px
+}
+
+.galeria-procura {
+    position: relative;
+    flex: 1 1 300px;
+    max-width: 520px
+}
+
+.galeria-procura::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    translate: 0 -50%;
+    background: var(--texto-suave);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none
+}
+
+.galeria-procura input {
+    width: 100%;
+    padding-left: 34px
+}
+
+.galeria-ordem select {
+    width: auto;
+    padding-right: 28px
+}
+
+.galeria-ordem {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: var(--texto-suave);
+    font-size: 13px
+}
+
+.segmento-n {
+    margin-left: 4px;
+    font: 500 12px var(--fonte-tecnica);
+    color: var(--texto-suave)
+}
+
+.galeria-limite {
+    margin: 10px 0 0;
+    font-size: 13px
+}
+
+.galeria-contagem {
+    margin: 14px 0 10px;
+    color: var(--texto-suave);
+    font-size: 13px
+}
+
+.galeria-contagem b {
+    color: var(--texto);
+    font-family: var(--fonte-tecnica);
+    font-weight: 600
+}
+
+.galeria-artes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+    gap: 16px
+}
+
+.galeria-artes.vazia {
+    display: block
+}
+
+.galeria-vazia {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 40px 16px;
+    border: 1px dashed var(--fio-forte);
+    border-radius: var(--raio-cartao);
+    color: var(--texto-suave)
+}
+
+.galeria-vazia p {
+    margin: 0
+}
+
+.galeria-vazia .marca-registro {
+    width: 26px;
+    height: 26px
+}
+
+.galeria-mais {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px
+}
+
+.galeria-mais[hidden] {
+    display: none
+}
+
+.arte-cartao {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--fio);
+    border-radius: var(--raio-cartao);
+    overflow: hidden;
+    background: var(--superficie)
+}
+
+.arte-cartao:hover,
+.arte-cartao:focus-within {
+    border-color: var(--fio-forte)
+}
+
+/* A prova: papel com as quatro marcas de corte (só fio, sem cor). */
+.arte-prova {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--fio);
+    background: var(--superficie-2);
+    cursor: zoom-in;
+    --corte: var(--fio-forte)
+}
+
+.arte-prova::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--corte), var(--corte)) top left / 11px 1px no-repeat,
+        linear-gradient(var(--corte), var(--corte)) top left / 1px 11px no-repeat,
+        linear-gradient(var(--corte), var(--corte)) top right / 11px 1px no-repeat,
+        linear-gradient(var(--corte), var(--corte)) top right / 1px 11px no-repeat,
+        linear-gradient(var(--corte), var(--corte)) bottom left / 11px 1px no-repeat,
+        linear-gradient(var(--corte), var(--corte)) bottom left / 1px 11px no-repeat,
+        linear-gradient(var(--corte), var(--corte)) bottom right / 11px 1px no-repeat,
+        linear-gradient(var(--corte), var(--corte)) bottom right / 1px 11px no-repeat
+}
+
+.arte-prova:hover,
+.arte-prova:focus-visible {
+    --corte: var(--marca)
+}
+
+.arte-papel {
+    position: absolute;
+    inset: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center
+}
+
+.arte-papel img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(14 27 44 / .08), 0 10px 22px -16px rgb(14 27 44 / .55)
+}
+
+.arte-sem-imagem {
+    display: none;
+    position: absolute;
+    inset: 20px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--texto-suave);
+    font-size: 12px;
+    text-align: center
+}
+
+.arte-sem-imagem .marca-registro {
+    width: 22px;
+    height: 22px;
+    opacity: .7
+}
+
+.arte-prova.sem-imagem {
+    cursor: pointer
+}
+
+.arte-prova.sem-imagem .arte-papel {
+    display: none
+}
+
+.arte-prova.sem-imagem .arte-sem-imagem {
+    display: flex
+}
+
+.arte-info {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    padding: 12px 14px 14px;
+    font-size: 13px
+}
+
+.arte-cabecalho {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.arte-codigo {
+    font: 600 14px/1.3 var(--fonte-tecnica);
+    letter-spacing: .01em;
+    cursor: copy
+}
+
+.arte-status {
+    flex: none;
+    font-size: 12px;
+    color: var(--texto-suave)
+}
+
+/* "Nova" pede atenção de quem prepara a máquina (não há prova anterior): contorno, nunca cor. */
+.arte-status-nova {
+    padding: 0 6px;
+    border: 1px solid var(--fio-forte);
+    border-radius: 4px;
+    color: var(--texto);
+    font-weight: 600
+}
+
+.arte-quem,
+.arte-uso {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--texto-suave)
+}
+
+.arte-uso b {
+    color: var(--texto);
+    font-family: var(--fonte-tecnica);
+    font-weight: 600
+}
+
+.arte-torres {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 10px;
+    margin: 4px 0 0;
+    padding: 9px 0 0;
+    border-top: 1px solid var(--fio)
+}
+
+.arte-torres li {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0
+}
+
+.arte-torre {
+    flex: none;
+    min-width: 2em;
+    font: 500 12px var(--fonte-tecnica);
+    color: var(--texto-suave)
+}
+
+.arte-torres .tinta-codigo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 13px var(--fonte-tecnica)
+}
+
+.arte-sem-tintas {
+    margin: 4px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--fio);
+    color: var(--texto-suave)
+}
+
+/* Ficha da arte: a imagem grande à esquerda e o que a tela sabe dela à direita. */
+.dialogo.dialogo-arte.com-ficha {
+    width: min(1240px, calc(100vw - 32px))
+}
+
+.ficha-corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(440px, 1.1fr);
+    flex: 1;
+    min-height: 0
+}
+
+.ficha-corpo .arte-imagem {
+    align-items: center;
+    max-height: calc(100vh - 120px)
+}
+
+.ficha-corpo .arte-imagem img {
+    max-height: calc(100vh - 160px)
+}
+
+/* O diálogo é de vidro; o conteúdo da ficha não (tabela sobre desfoque não se lê). */
+.ficha-dados {
+    min-width: 0;
+    background: var(--superficie);
+    overflow: auto;
+    max-height: calc(100vh - 120px);
+    padding: 16px 20px 22px;
+    border-left: 1px solid var(--fio)
+}
+
+.ficha-rotulo {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--texto-suave)
+}
+
+.ficha-codigo {
+    font: 600 20px/1.2 var(--fonte-tecnica)
+}
+
+.ficha-numeros {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    border-block: 1px solid var(--fio)
+}
+
+.ficha-numeros > div {
+    padding: 10px 12px 10px 0
+}
+
+.ficha-numeros > div + div {
+    padding-left: 12px;
+    border-left: 1px solid var(--fio)
+}
+
+.ficha-numeros dt {
+    font-size: 12px;
+    color: var(--texto-suave)
+}
+
+.ficha-numeros dd {
+    margin: 2px 0 0;
+    font: 600 17px var(--fonte-tecnica)
+}
+
+.ficha-dados h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 18px 0 8px;
+    font-size: 14px
+}
+
+.ficha-tintas {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    font-size: 13px
+}
+
+.ficha-op-ref {
+    display: block;
+    font: 500 12px var(--fonte-tecnica);
+    color: var(--texto-suave)
+}
+
+.ficha-tintas td:last-child {
+    white-space: nowrap
+}
+
+.ficha-tintas th {
+    vertical-align: bottom;
+    padding: 0 8px 6px 0;
+    text-align: left;
+    font-size: 12px
+}
+
+.ficha-tintas td {
+    padding: 6px 8px 6px 0;
+    border-top: 1px solid var(--fio);
+    vertical-align: baseline
+}
+
+.ficha-tintas .tinta-codigo {
+    font-family: var(--fonte-tecnica)
+}
+
+.ficha-torre {
+    white-space: nowrap;
+    font: 500 12px var(--fonte-tecnica);
+    color: var(--texto-suave)
+}
+
+.ficha-tintas .tinta-sem-requisicao {
+    margin-left: 0
+}
+
+.ficha-ops {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0
+}
+
+.ficha-ops a {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--fio);
+    border-radius: 4px;
+    font: 500 13px var(--fonte-tecnica)
+}
+
+.ficha-ops a:hover,
+.ficha-ops a:focus-visible {
+    border-color: var(--marca)
+}
+
+.ficha-ops li.texto-suave {
+    align-self: center;
+    font-size: 13px
+}
+
+@media (max-width: 760px) {
+    .galeria-ordem {
+        margin-left: 0
+    }
+
+    .galeria-artes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px
+    }
+
+    .arte-papel,
+    .arte-sem-imagem {
+        inset: 14px
+    }
+
+    .arte-prova::before {
+        inset: 6px
+    }
+
+    .arte-info {
+        padding: 9px 10px 11px;
+        font-size: 12px
+    }
+
+    .arte-codigo {
+        font-size: 13px
+    }
+
+    .arte-status {
+        font-size: 12px
+    }
+
+    .arte-cabecalho {
+        flex-wrap: wrap
+    }
+
+    .arte-torres {
+        grid-template-columns: 1fr
+    }
+
+    .arte-ficha {
+        overflow: auto
+    }
+
+    .ficha-corpo {
+        grid-template-columns: minmax(0, 1fr)
+    }
+
+    .ficha-corpo .arte-imagem {
+        max-height: 55vh
+    }
+
+    .ficha-dados {
+        max-height: none;
+        overflow: visible;
+        padding: 14px 14px 18px;
+        border-left: 0;
+        border-top: 1px solid var(--fio)
+    }
+
+    .ficha-numeros dd {
+        font-size: 15px
+    }
+
+    /* No celular, cada tinta numa linha: torre, código e requisição; a descrição embaixo. */
+    .ficha-tintas thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0)
+    }
+
+    .ficha-tintas,
+    .ficha-tintas tbody {
+        display: block
+    }
+
+    .ficha-tintas tr {
+        display: grid;
+        grid-template-columns: 2.6em minmax(0, 1fr) auto;
+        align-items: baseline;
+        padding: 6px 0;
+        border-top: 1px solid var(--fio)
+    }
+
+    .ficha-tintas td {
+        padding: 0 6px 0 0;
+        border: 0
+    }
+
+    .ficha-tintas td:nth-child(4) {
+        grid-column: 3;
+        grid-row: 1
+    }
+
+    .ficha-tintas td:nth-child(3) {
+        white-space: normal;
+        grid-column: 2 / -1;
+        grid-row: 2;
+        color: var(--texto-suave);
+        font-size: 12px
+    }
+}
+
+.chip-destaque {
+    background: var(--cor-neutra-fundo);
+    color: var(--texto);
+    font-weight: 600
+}
+
+.veredito [data-acao="tintas-abertas"] {
+    margin-top: 10px
+}
+
+/* Entregas em paletes (página da OP): a cena (um palete com a arte, no piso, com a máquina de colagem atrás) e os números.
+   As faces vêm do .planta-* (operacao.css); aqui só os tons. */
+.paletes-cartao { display: grid; width: fit-content; max-width: 100%; grid-template-columns: 300px minmax(260px, 420px); gap: 8px 28px; align-items: center; padding: 14px 20px; }
+.paletes-svg { display: block; width: 100%; height: auto; max-height: 220px; }
+.paletes-svg[data-acao] { cursor: zoom-in; }
+.paletes-piso { fill: var(--superficie-2); stroke: var(--borda); stroke-width: 1; }
+.paletes-faixa { fill: var(--status-setup); opacity: .85; }
+.paletes-svg .planta-topo { stroke-width: 1; }
+.paletes-svg .planta-peca-máquina de colagem { --tom: color-mix(in srgb, var(--texto-suave), var(--superficie) 45%); }
+.paletes-svg .planta-peca-estrado { --tom: color-mix(in srgb, var(--cor-perda), var(--texto-suave) 55%); }
+.paletes-svg .planta-peca-carga { --tom: var(--marca); }
+.paletes-numeros { display: flex; flex-direction: column; gap: 6px; }
+.paletes-total { font-size: 1rem; color: var(--texto-suave); }
+.paletes-total b { font-size: 2rem; color: var(--texto); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.paletes-linha { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; color: var(--texto-suave); }
+.paletes-linha b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.paletes-sem-nf b { color: var(--cor-perda); }
+.paletes-numeros .botao { align-self: flex-start; margin-top: 6px; }
+@media (max-width: 760px) { .paletes-cartao { width: auto; grid-template-columns: 1fr; } .paletes-svg { max-width: 300px; margin: 0 auto; } }
+.palete { cursor: pointer; outline: none; }
+.palete:hover .planta-topo, .palete:focus-visible .planta-topo { stroke: var(--marca); stroke-width: 3; }
+.tinta-sem-requisicao { margin-left: 6px; font-size: .75rem; color: var(--texto-suave); border: 1px dashed var(--borda); border-radius: 999px; padding: 0 6px }

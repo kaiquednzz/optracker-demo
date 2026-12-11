@@ -1,0 +1,192 @@
+/*
+ * pauta.css - a pauta da reunião diária no Resumo do dia (views_pauta.js; 2026-11-30).
+ * Neutro como o resto do Prelo: cor só no farol / meta (--aval-*) e no setup (o estado). Impressão: A4 deitado,
+ * os blocos escolhidos em "Imprimir pauta", cada nível começando numa folha quando não cabe, marcas de corte e o pé.
+ */
+
+/* ------------------------------------------------------------------ níveis */
+.pauta-nivel {
+    display: flex; align-items: center; gap: 12px;
+    margin: 28px 0 12px; font-size: var(--t-secao); font-weight: 600;
+}
+.pauta-nivel::after { content: ""; flex: 1; border-top: 1px solid var(--fio); }
+.pauta-bloco:first-of-type .pauta-nivel { margin-top: 8px; }
+.pauta-nivel-numero {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--fio-forte); font-family: var(--fonte-tecnica); font-size: var(--t-apoio);
+}
+.pauta-favoravel { color: var(--aval-favoravel); }
+.pauta-desfavoravel { color: var(--aval-desfavoravel); }
+.resumo-topo .pauta-imprimir { margin-left: auto; }
+/* O summary de .menu-visual é um quadrado de 30 px (o botão "⋯"): aqui é um botão com texto. */
+.menu-visual.pauta-imprimir > summary { display: inline-flex; width: auto; height: auto; padding: 8px 16px; white-space: nowrap; align-items: center; color: var(--texto); }
+.menu-visual-itens.pauta-imprimir-lista { display: grid; gap: 8px; padding: 14px; min-width: 260px; }
+.pauta-imprimir-lista p { margin: 0 0 2px; }
+.pauta-imprimir-lista label { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.pauta-imprimir-lista .botao { margin-top: 4px; text-align: center; background: var(--marca); color: #fff; }
+.pauta-imprimir-lista .botao:hover { background: var(--marca); filter: brightness(1.1); }
+.pauta-pe { display: none; }
+
+/* ------------------------------------------------------------------ nível 1: medidores por setor */
+.pauta-setores { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.pauta-setor { border: 1px solid var(--fio); border-radius: var(--raio-cartao); padding: 14px 16px; }
+.pauta-setor header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.pauta-setor h3 { margin: 0; font-size: var(--t-corpo, 15px); display: flex; align-items: center; gap: 6px; }
+.pauta-medidores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: start; }
+/* Mostrador: arco de 270° (trilho), o valor por cima e o tique da meta; cor só no farol. */
+.pauta-medidor { display: grid; justify-items: center; text-align: center; gap: 0; }
+.pauta-anel { width: 100%; max-width: 96px; aspect-ratio: 1; display: block; }
+.pauta-anel circle { fill: none; stroke-width: 9; stroke-linecap: round; }
+.pauta-anel-trilho { stroke: var(--superficie-2); }
+.pauta-anel-valor-arco { stroke: var(--texto-suave); }
+.pauta-favoravel .pauta-anel-valor-arco { stroke: var(--aval-favoravel); }
+.pauta-desfavoravel .pauta-anel-valor-arco { stroke: var(--aval-desfavoravel); }
+.pauta-anel-meta { stroke: var(--texto); stroke-width: 2.5; stroke-linecap: round; }
+.pauta-anel-valor { font: 600 17px var(--fonte-tecnica); fill: var(--texto); }
+.pauta-medidor-rotulo { font-size: 12px; color: var(--texto-suave); margin-top: -10px; white-space: nowrap; }
+.pauta-medidor-meta { font-size: 12px; color: var(--texto-suave); white-space: nowrap; }
+.pauta-medidor.pauta-favoravel .pauta-medidor-meta, .pauta-medidor.pauta-desfavoravel .pauta-medidor-meta { color: inherit; font-weight: 600; }
+.pauta-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--fio); }
+.pauta-numeros div { display: grid; gap: 2px; align-content: start; }
+.pauta-numeros dt { font-size: var(--t-apoio); color: var(--texto-suave); }
+.pauta-numeros dd { margin: 0; display: grid; justify-items: start; }
+.pauta-numeros dd b { font-family: var(--fonte-tecnica); }
+.pauta-numeros dd span { color: var(--texto-suave); font-size: var(--t-apoio); }
+.pauta-numeros em { font-style: normal; font-size: 12px; font-weight: 600; }
+
+/* problemas recorrentes */
+.pauta-recorrentes { margin-top: 18px; }
+.pauta-recorrentes h3 { font-size: var(--t-corpo, 15px); display: flex; align-items: center; gap: 6px; }
+.pauta-recorrentes ol { list-style: none; margin: 0; padding: 0; counter-reset: rec; display: grid; gap: 8px; }
+.pauta-recorrentes li { counter-increment: rec; }
+.pauta-recorrentes a {
+    display: grid; grid-template-columns: 1.6em 1fr 11em; gap: 2px 12px; align-items: center;
+    color: inherit; text-decoration: none; padding: 8px 10px; border: 1px solid var(--fio); border-radius: var(--raio-controle);
+}
+.pauta-recorrentes a::before { content: counter(rec); grid-row: span 2; font-family: var(--fonte-tecnica); color: var(--texto-suave); }
+.pauta-recorrentes a:hover { border-color: var(--fio-forte); }
+.pauta-rec-numeros { grid-column: 2; font-size: var(--t-apoio); }
+.pauta-rec-nota { grid-column: 3; grid-row: 1 / span 2; display: flex; align-items: center; gap: 8px; }
+.pauta-rec-nota i { display: block; height: 6px; border-radius: 3px; background: var(--texto-suave); flex: 0 0 auto; max-width: 8em; }
+.pauta-rec-nota b { font-family: var(--fonte-tecnica); }
+
+/* ------------------------------------------------------------------ nível 3: onde olhar + performance */
+.pauta-pistas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.pauta-onde h3, .pauta-detalhe h3 { font-size: var(--t-corpo, 15px); display: flex; align-items: center; gap: 6px; }
+.pauta-perf { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pauta-perf a { display: grid; grid-template-columns: minmax(9em, 14em) 1fr 10em; gap: 12px; align-items: center; color: inherit; text-decoration: none; padding: 3px 0; }
+.pauta-perf a:hover .pauta-perf-nome { text-decoration: underline; }
+.pauta-perf-barra { position: relative; height: 10px; background: var(--superficie-2); border-radius: 3px; }
+.pauta-perf-barra i { position: absolute; inset: 0 auto 0 0; background: var(--texto-suave); border-radius: 3px; }
+.pauta-perf-barra.abaixo i { background: var(--texto); }
+.pauta-perf-barra s { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--texto); }
+.pauta-perf-valor { font-size: var(--t-apoio); }
+.pauta-perf-valor b { font-family: var(--fonte-tecnica); font-size: var(--t-corpo, 15px); }
+
+/* ------------------------------------------------------------------ nível 4: OPs e setups */
+.pauta-detalhe .resumo-colunas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.pauta-setups { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 28px; }
+.pauta-col-larga { overflow-x: auto; }
+.pauta-ops { width: 100%; }
+.pauta-ops td { vertical-align: top; }
+.pauta-ops .num { text-align: right; font-family: var(--fonte-tecnica); white-space: nowrap; }
+.pauta-setups { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pauta-setup-nome { font-family: var(--fonte-tecnica); }
+.pauta-setups a { color: inherit; }
+.pauta-setup-barra { display: flex; height: 12px; gap: 2px; margin: 4px 0; }
+.pauta-setup-barra i { display: block; border-radius: 2px; background: var(--status-setup); }
+.pauta-tom-1 { opacity: .78; } .pauta-tom-2 { opacity: .58; } .pauta-tom-3 { opacity: .42; } .pauta-tom-4 { opacity: .28; }
+.pauta-setup-tipos { font-size: var(--t-apoio); color: var(--texto-suave); }
+
+@media (max-width: 760px) {
+    .pauta-setores, .pauta-detalhe .resumo-colunas { grid-template-columns: 1fr; }
+    .pauta-perf a { grid-template-columns: 1fr 7em; }
+    .pauta-perf-barra { grid-column: 1 / -1; grid-row: 2; }
+    .pauta-recorrentes a { grid-template-columns: 1.6em 1fr; }
+    .pauta-rec-nota { grid-column: 2; grid-row: auto; }
+}
+
+/* ------------------------------------------------------------------ papel: A4 deitado */
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+    .tela-resumo .resumo-dia-pilula .botao-icone, .pauta-imprimir, #resumo-setores,
+    .tela-resumo .resumo-bloco-link, .pauta-so-na-tela, .pauta-fora-do-papel, .trilha { display: none !important; }
+    /* O menu some no papel, mas o recuo que ele ocupava ficava (conteúdo torto e estreito). */
+    :root, :root.menu-fixo { --lateral-ocupa: 0px !important; }
+    .estrutura, .rodape, .faixa-sessao { padding-left: 0 !important; padding-right: 0 !important; margin: 0 !important; max-width: none !important; }
+    .tela-resumo { font-size: 11pt; }
+    .tela-resumo .resumo-dia-pilula input { border: 0; font-weight: 600; }
+    /* Em bloco simples: em grade/flex o navegador leva cada cartão inteiro para a folha seguinte. */
+    main, #resumo-conteudo, .tela-resumo, .pauta-bloco { display: block !important; }
+    .tela-resumo .cartao { break-inside: auto; margin-bottom: 4mm; }
+    .pauta-nivel, .pauta-geral > header, .pauta-recorrentes h3 { break-after: avoid; }
+    .pauta-nivel { margin: 4mm 0 2mm; }
+    .tela-resumo { zoom: .78; width: calc(100% / .78); max-width: none !important; }   /* o zoom encolhe mas não alarga a caixa */
+    main > .tela { max-width: none !important; width: auto !important; }
+    .pauta-setor, .pauta-recorrentes li, .pauta-perf li, .pauta-ops tr, .pauta-setups li,
+    .dia-pontes > div, .resumo-coluna, .normal-linha { break-inside: avoid; }
+    /* Em linha (não grade): a grade do Chromium não se divide bem entre folhas. */
+    .pauta-setores { display: block; }
+    .pauta-setor { display: inline-block; vertical-align: top; width: 32.4%; margin: 0 .8% 3mm 0; }
+    .pauta-anel { max-width: 70px; }
+    .pauta-anel, .pauta-perf-barra, .pauta-setup-barra i, .pauta-rec-nota i, .rosca svg, .ganho-barra i {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .pauta-pe {
+        display: block; position: fixed; bottom: 0; left: 0; right: 0; font-size: 8pt; color: #444;
+        border-top: 1px solid #999; padding-top: 2mm;
+    }
+    /* marcas de corte nos cantos da folha (as do Prelo) */
+    .tela-resumo::before, .tela-resumo::after {
+        content: ""; position: fixed; width: 6mm; height: 6mm; border: 0 solid #777;
+    }
+    .tela-resumo::before { top: 0; left: 0; border-top-width: .3mm; border-left-width: .3mm; }
+    .tela-resumo::after { top: 0; right: 0; border-top-width: .3mm; border-right-width: .3mm; }
+}
+
+/* ------------------------------------------------------------------ menos texto, mais visual (2026-12-02) */
+/* Placar da leitura: os números do dia em tamanho grande (o que antes era uma frase longa). */
+.leitura-contexto { font-size: var(--t-corpo, 15px); margin: 4px 0 12px; }
+.placar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.placar-item {
+    display: grid; gap: 2px; align-content: start; padding: 10px 12px; border: 1px solid var(--fio);
+    border-radius: var(--raio-cartao); color: inherit; text-decoration: none;
+}
+a.placar-item:hover { border-color: var(--fio-forte); }
+.placar-rotulo { font-size: var(--t-apoio); color: var(--texto-suave); }
+.placar-rotulo b { color: var(--texto); font-weight: 600; }
+.placar-valor { font: 600 28px/1.15 var(--fonte-tecnica); }
+.placar-sub { font-size: 12px; color: var(--texto-suave); }
+.placar-sub.ruim { color: var(--aval-desfavoravel); font-weight: 600; }
+.placar-sub.bom { color: var(--aval-favoravel); font-weight: 600; }
+
+/* Rosca dos motivos: tons neutros (m-cor-*), legenda com nome, número e link. */
+.rosca { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
+.rosca svg { width: 132px; height: 132px; display: block; }
+.rosca .rosca-fatia { fill: none; stroke: var(--cor-m); stroke-width: 16; }
+.rosca-centro { font: 600 17px var(--fonte-tecnica); fill: var(--texto); }
+.rosca-centro-rotulo { font-size: 12px; fill: var(--texto-suave); }
+.rosca-legenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.rosca-legenda li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.rosca-legenda i { width: 12px; height: 12px; border-radius: 3px; }
+.rosca-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rosca-valor { font: 500 13px var(--fonte-tecnica); color: var(--texto-suave); }
+
+/* "Se cada máquina estivesse na média": a barra dividida em pela perda e pela parada (estimativa = contorno). */
+.ganho-barra { grid-column: 1 / -1; display: flex; height: 8px; gap: 2px; }
+.ganho-barra i { display: block; height: 100%; width: calc(var(--w) * 100%); border: 1.5px dashed var(--texto-suave); box-sizing: border-box; border-radius: 2px; }
+.ganho-barra i[style*="--w:0.000"] { display: none; }
+.ganho-barra .ganho-perda, .dia-cor.dia-ganho-perda { background: color-mix(in srgb, var(--texto-suave), transparent 70%); }
+.dia-cor.dia-ganho-perda, .dia-cor.dia-ganho-parada { border: 1.5px dashed var(--texto-suave); box-sizing: border-box; }
+
+/* O resto de uma lista longa, recolhido. */
+.pauta-mais { margin-top: 8px; }
+.pauta-mais > summary { cursor: pointer; color: var(--marca); font-size: var(--t-apoio); padding: 4px 0; }
+.pauta-mais[open] > summary { margin-bottom: 6px; }
+details.fora-da-conta > summary { cursor: pointer; }
+
+@media (max-width: 760px) {
+    .pauta-medidores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rosca { grid-template-columns: 1fr; justify-items: center; }
+    .rosca-legenda { width: 100%; }
+}
