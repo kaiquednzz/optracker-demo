@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}
+<h1>OP {{ op.numero }} <span class="status {{ op.status|lower }}">{{ op.status }}</span></h1>
+<section class="cards">
+  <div class="card"><strong>{{ op.cliente }}</strong><span>Cliente</span></div>
+  <div class="card"><strong>{{ op.produto }}</strong><span>Produto</span></div>
+  <div class="card"><strong>{{ op.maquina.nome }}</strong><span>{{ op.maquina.setor }} · {{ op.turno }}</span></div>
+  <div class="card"><strong>{{ '{:,}'.format(op.planejado).replace(',', '.') }}</strong><span>Planejado</span></div>
+  <div class="card"><strong>{{ '{:,}'.format(op.produzido).replace(',', '.') }}</strong><span>Produzido</span></div>
+  <div class="card alerta"><strong>{{ op.perda_pct }}%</strong><span>Perda · {{ op.motivo_perda }}</span></div>
+</section>
+<h2>Rastreabilidade desta OP</h2>
+{% if eventos %}
+<table><tr><th>Etapa</th><th>Material</th><th>Data</th><th>Responsável</th></tr>
+{% for e in eventos %}<tr><td>{{ e.etapa }}</td><td>{{ e.material }}</td><td>{{ e.data.strftime('%d/%m/%Y') }}</td><td>{{ e.responsavel }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="sub">Sem eventos de rastreabilidade nesta demonstração.</p>{% endif %}
+{% endblock %}
