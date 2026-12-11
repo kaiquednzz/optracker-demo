@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" font-family="Segoe UI, Arial, sans-serif">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
-<rect width="1280" height="360" fill="url(#g)"/>
-<text x="70" y="140" font-size="72" font-weight="800" fill="#ffffff">Optracker</text>
-<text x="72" y="195" font-size="30" fill="#bfdbfe">Ordens de produção, OEE, perdas e rastreabilidade</text>
-<text x="72" y="240" font-size="22" fill="#93c5fd">Sistema web nascido no chão de fábrica · demo pública com dados fictícios</text>
-<rect x="72" y="275" width="340" height="40" rx="20" fill="#f59e0b"/>
-<text x="95" y="302" font-size="19" font-weight="700" fill="#111827">Fábrica Modelo · demonstração</text>
-</svg>
