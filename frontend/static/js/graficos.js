@@ -23,7 +23,7 @@ function numeroBr(valor, casas = 0) {
  *   - "taxa": um indicador normalizado pelo volume (perda %, performance), com a direção em "menorMelhor";
  *   - "meta": comparado com uma meta (OEE), também com "menorMelhor".
  * Volume, contagem e tempo bruto (produção, perda em peças, horas de setup/parada, prazos) NÃO têm regra: subir ou
- * descer depende da demanda e dos dias trabalhados, então ficam neutros (docs/OPTRACKER_Impressora 24LUCAO_ESTRATEGICA.md, C4).
+ * descer depende da demanda e dos dias trabalhados, então ficam neutros (a convenção de cores, C4).
  * "neutro: true" força o neutro mesmo com regra. Com cor, o texto diz "favorável"/"desfavorável" (cor nunca sozinha).
  */
 function grafKpi({ rotulo, valor, anterior = null, formato = "numero", menorMelhor = false, ajuda = "", classe = "", filtro = null, observacao = "", unidade = "", neutro = false, semRelativa = false, avaliar = null }) {

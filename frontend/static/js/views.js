@@ -305,7 +305,7 @@ function iconeDaEtapa(nome) {
  * `grupoDeRegras` = o grupo de regras editáveis da tela (engrenagem no título, views_regras.js); a permissão é `editar_<grupo>`.
  */
 /**
- * Natureza do número (docs/OPTRACKER_Impressora 24LUCAO_ESTRATEGICA.md, R3): o que o número É, dito na tela e não só no "?".
+ * Natureza do número (a convenção de cores, R3): o que o número É, dito na tela e não só no "?".
  *   medido = veio de lançamento (Produção, ERP); premissa = calculado com uma premissa que muda o resultado (fator da
  *   modelo da base de OEE, conversão em cartuchos); estimativa = cenário, não resultado (Ganho
  *   possível, potencial da Ponte). Forma própria, tons neutros: não é estado da fábrica nem avaliação.

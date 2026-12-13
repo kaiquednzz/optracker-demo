@@ -1047,7 +1047,7 @@ tr.selecionada td {
 
 .faq-banco {
     font-weight: 600;
-    /* --marca é fundo com texto branco; para texto usa-se --marca-texto (no escuro, #5a5fd6
+    /* --marca é fundo com texto branco; para texto usa-se --marca-texto (no escuro, #1a6fc0
        sobre #0f1a2b daria 3,39:1; --marca-texto dá 6,17:1 ou mais). */
     color: var(--marca-texto)
 }
@@ -1369,7 +1369,7 @@ th.th-interativo[aria-sort="descending"] {
 
 /* ===== Tela Perdas ===== */
 /* Motivos, tipos e séries NÃO têm cor de categoria (convenção da empresa: só os estados da fábrica e a avaliação
-   têm cor; docs/OPTRACKER_Impressora 24LUCAO_ESTRATEGICA.md, C3). Cada motivo leva um tom de NEUTRO, do mais escuro (o que mais
+   têm cor; a convenção de cores, C3). Cada motivo leva um tom de NEUTRO, do mais escuro (o que mais
    pesa) ao mais claro; o nome vem sempre no rótulo/legenda. Nas telas em que tudo é UM estado (Setup = setup,
    Paradas = parada), os tons são do próprio estado: só muda a intensidade, nunca o significado. */
 :root {

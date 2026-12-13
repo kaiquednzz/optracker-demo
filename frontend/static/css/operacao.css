@@ -632,7 +632,7 @@ body.modo-tv .planta-svg { max-height: calc(100vh - 110px); }
 .planta-manutencao, .planta-parada.planta-manutencao { --cor-bloco: var(--status-manutencao); }
 
 /* Estimativa (Ponte: potencial; Ganho possível): contorno tracejado neutro, nunca preenchida, para não ser lida como
-   resultado (docs/OPTRACKER_Impressora 24LUCAO_ESTRATEGICA.md, R3). */
+   resultado (a convenção de cores, R3). */
 .dia-estimativa { fill: transparent; stroke: var(--texto-suave); stroke-width: 1.5; stroke-dasharray: 5 3; }
 .dia-cor.dia-estimativa { background: transparent; border: 1.5px dashed var(--texto-suave); box-sizing: border-box; }
 .resumo-ladrilho-largo { grid-column: span 3; }   /* ocupa o lugar de Produzida, Peças boas e Perda quando o dia tem vários setores */

@@ -3,7 +3,7 @@
  * (precisão, filetes, marcas de corte e de registro, régua) + a sala de controle nas telas operacionais.
  * Papel neutro e frio, cartões sólidos com filete de 1 px e cantos quase retos; vidro só no que flutua.
  * IBM Plex Sans no texto, IBM Plex Mono no que é técnico (OP, códigos, horários, números de tabela), servidas pelo
- * próprio OPTracker (css/prelo.css), sem internet. Azul #3b3fb6 (--marca) e verde #22c7d6 (--acento) = identidade.
+ * próprio OPTracker (css/prelo.css), sem internet. Azul #014e96 (--marca) e verde #93d500 (--acento) = identidade.
  */
 :root {
     color-scheme: light;
@@ -15,17 +15,17 @@
     --texto: #0e1b2c;
     --texto-suave: #344256;
     --borda: #d6dce4;
-    --marca: #3b3fb6;
-    --marca-forte: #2c2f8a;
-    --marca-texto: #3b3fb6;
-    --marca-suave: #ebebf9;
-    --acento: #22c7d6;
-    --acento-texto: #0b6e78;
-    --acento-suave: #dff7fa;
-    --cabecalho-fundo: #3b3fb6;
+    --marca: #014e96;
+    --marca-forte: #013a70;
+    --marca-texto: #014e96;
+    --marca-suave: #e6eef7;
+    --acento: #93d500;
+    --acento-texto: #4b7a00;
+    --acento-suave: #eff8db;
+    --cabecalho-fundo: #014e96;
     --cabecalho-texto: #fff;
     --cabecalho-suave: rgba(255, 255, 255, .14);
-    /* CONVENÇÃO DE CORES DA EMPRESA (docs/OPTRACKER_Impressora 24LUCAO_ESTRATEGICA.md, seção 6), a regra absoluta:
+    /* CONVENÇÃO DE CORES DA EMPRESA (a convenção de cores, seção 6), a regra absoluta:
        - estados da fábrica: Produção = verde, Setup = azul, Parada = vermelho, Manutenção = verde-escuro (--op-*);
        - avaliação de um indicador: favorável = verde, desfavorável = vermelho (--aval-*), só com regra declarada;
        - todo o resto (categorias, motivos, séries, quantidades, estimativas) = tons neutros.
@@ -56,7 +56,7 @@
     --status-sem-registro: #5b6676;
     --status-sem-dados: #c9d2dd;
     --status-texto-escuro: #10243e;
-    --boneco-roupa: #3b3fb6;
+    --boneco-roupa: #014e96;
     --boneco-pele: #d9a77c;
     --empilhadeira: #f2b705;       /* ilustração: amarelo de empilhadeira (exceção definida) */
     --boneco-pele-2: #8d5a3b;      /* ilustração: o rapaz das tintas */
@@ -88,12 +88,12 @@
     --cor-problema-fundo: #33415a;
     --cor-neutra-fundo: #ebf0f5;
     --destaque-hover: #f1f5fa;
-    --marca-destaque: #c9f1f5;
+    --marca-destaque: #e3f4b8;
     --sombra: 0 8px 24px rgba(1, 40, 80, .12);
     --sombra-leve: 0 1px 2px rgba(1, 40, 80, .04), 0 2px 6px rgba(1, 40, 80, .05);
     --sombra-elevada: 0 2px 6px rgba(1, 40, 80, .06), 0 14px 32px rgba(1, 40, 80, .12);
     --veu: rgba(8, 22, 40, .42);
-    --cabecalho-vidro: rgba(59, 63, 182, .9);
+    --cabecalho-vidro: rgba(1, 78, 150, .9);
     --cabecalho-pilula: rgba(255, 255, 255, .26);
     --pilula-ativa: #fff;
     --pilula-sombra: 0 0 0 .5px rgba(1, 40, 80, .06), 0 3px 10px -3px rgba(1, 40, 80, .3);
@@ -124,11 +124,11 @@
     --vidro-desfoque: 18px;
     --vidro-sombra: 0 1px 1px rgba(1, 40, 80, .04), 0 14px 34px -10px rgba(1, 40, 80, .22);
     /* O tom do azul do logo no alto da página: é o que o vidro mostra desfocado. */
-    --fundo-luz: #e7e7f4;
+    --fundo-luz: #e3eaf3;
     /* Bom/ruim escritos SOBRE o azul da marca (faixa de números do Resumo): versões claras do verde e do vermelho. */
     --bom-sobre-marca: #c8f070;
     --ruim-sobre-marca: #ffc2bb;
-    --faixa-fundo: #3b3fb6;   /* a faixa de números do Resumo: o azul do logo (no escuro, um azul-marinho) */
+    --faixa-fundo: #014e96;   /* a faixa de números do Resumo: o azul do logo (no escuro, um azul-marinho) */
     --raio-cartao: 6px;
     --raio-controle: 6px;
     --titulo-tela: 28px;
@@ -178,15 +178,15 @@
     --borda: #25354d;
     /* --marca/--marca-forte carregam texto branco (botão, selo, contador): no escuro não podem
        clarear como --marca-texto — branco sobre #2f7fd6 dava 4,10:1 e sobre #4b93e2, 3,20:1.
-       #5a5fd6 dá 5,15:1 e o hover #4a4fc4 dá 6,66:1 (hover mais escuro que o repouso). */
-    --marca: #5a5fd6;
-    --marca-forte: #4a4fc4;
-    --marca-texto: #a5a9fb;
-    --marca-suave: #262857;
-    --acento: #3fdbe8;
-    --acento-texto: #6fe0ea;
-    --acento-suave: #12343a;
-    --cabecalho-fundo: #1d1f55;
+       #1a6fc0 dá 5,15:1 e o hover #0f5da8 dá 6,66:1 (hover mais escuro que o repouso). */
+    --marca: #1a6fc0;
+    --marca-forte: #0f5da8;
+    --marca-texto: #7db3f5;
+    --marca-suave: #17345c;
+    --acento: #a4e21a;
+    --acento-texto: #a9de4a;
+    --acento-suave: #24361a;
+    --cabecalho-fundo: #0a2e57;
     --cabecalho-texto: #fff;
     --cabecalho-suave: rgba(255, 255, 255, .12);
     --cor-perda: #a9b6c8;
@@ -229,15 +229,15 @@
     --cor-problema-fundo: #c9d3e0;
     --cor-neutra-fundo: #1e2f4a;
     --destaque-hover: #1a2d4c;
-    --marca-destaque: #125058;
+    --marca-destaque: #3b5410;
     --sombra: 0 8px 24px rgba(0, 0, 0, .45);
     --sombra-leve: 0 1px 2px rgba(0, 0, 0, .3);
     --sombra-elevada: 0 2px 6px rgba(0, 0, 0, .3), 0 14px 32px rgba(0, 0, 0, .4);
     --veu: rgba(0, 4, 12, .6);
-    --cabecalho-vidro: rgba(29, 31, 85, .88);
+    --cabecalho-vidro: rgba(10, 46, 87, .88);
     --cabecalho-pilula: rgba(255, 255, 255, .2);
     /* No escuro, --superficie (#0f1a2b) é a cor do fundo do menu: a pílula sumia. Fundo levantado
-       próprio (#1c2f4d: texto #a5a9fb dá 6,17:1) e sombra com contorno claro em vez de sombra escura. */
+       próprio (#1c2f4d: texto #7db3f5 dá 6,17:1) e sombra com contorno claro em vez de sombra escura. */
     --pilula-ativa: #1c2f4d;
     --pilula-sombra: 0 0 0 .5px rgba(255, 255, 255, .14), 0 4px 14px -5px rgba(0, 0, 0, .55);
     --vidro: rgba(18, 33, 58, .82);
@@ -248,7 +248,7 @@
     --vidro-brilho: rgba(255, 255, 255, .16);
     --vidro-desfoque: 18px;
     --vidro-sombra: 0 1px 1px rgba(0, 0, 0, .3), 0 14px 34px -10px rgba(0, 0, 0, .6);
-    --fundo-luz: #15162f;
+    --fundo-luz: #0d1d33;
     --faixa-fundo: #0d3a6e;
     --fio-forte: #4a5d78
 }
@@ -353,8 +353,8 @@ code {
     outline-offset: 2px
 }
 
-/* Dentro do cabeçalho azul, o anel --marca-texto (#3b3fb6) é a cor do próprio fundo e some:
-   anel branco, que contrasta nos dois temas (fundo claro #3b3fb6, escuro #1d1f55). */
+/* Dentro do cabeçalho azul, o anel --marca-texto (#014e96) é a cor do próprio fundo e some:
+   anel branco, que contrasta nos dois temas (fundo claro #014e96, escuro #0a2e57). */
 .cabecalho :focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px

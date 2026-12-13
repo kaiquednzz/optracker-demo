@@ -191,7 +191,7 @@ function htmlLeituraDoDia(r, links) {
             <p class="leitura-frase leitura-contexto">${contexto}</p>
             ${placar.length ? `<div class="placar">${placar.join("")}</div>` : ""}
         </div>
-        ${pistas.length ? `<nav class="leitura-pistas" aria-label="Destaque 01s do dia"><span class="leitura-subtitulo">Destaque 01s do dia</span>${pistas.map(htmlPistaLeitura).join("")}</nav>` : ""}
+        ${pistas.length ? `<nav class="leitura-pistas" aria-label="Destaques do dia"><span class="leitura-subtitulo">Destaques do dia</span>${pistas.map(htmlPistaLeitura).join("")}</nav>` : ""}
     </section>`;
 }
 

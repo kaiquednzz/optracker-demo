@@ -8,7 +8,7 @@
     "scope": "/",
     "display": "standalone",
     "background_color": "#f3f6fa",
-    "theme_color": "#3b3fb6",
+    "theme_color": "#014e96",
     "icons": [{ "src": "/static/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
     "shortcuts": [
         { "name": "OPs", "url": "/#/busca", "icons": [{ "src": "/static/assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] },
