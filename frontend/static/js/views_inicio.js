@@ -130,7 +130,7 @@ function htmlFatorInicio(f, periodo) {
         detalhe = '<p class="inicio-fator-vazio">Todas as máquinas do setor estão na meta.</p>';
     } else {
         const m = f.maquina;
-        const maq = `&maquina=${encodeURIComponent(m.pcf)}`;
+        const maq = `&maquina=${encodeURIComponent(m.nome_producao)}`;
         let lancado = "";
         if (f.fator === "disponibilidade" && m.codigo) {
             lancado = `<div><dt>Mais lançado nela</dt><dd>${escapar(m.codigo.nome)} <small>${horasMinutos(m.codigo.horas)}</small></dd></div>`;

@@ -77,10 +77,10 @@ def _codigo_que_mais_tirou(base, chave, inicio, fim):
     return {"nome": codigo, "categoria": categoria, "horas": _r(horas)}
 
 
-def _motivo_que_mais_pesou(indice, maquina_pcf, inicio, fim):
+def _motivo_que_mais_pesou(indice, maquina_producao, inicio, fim):
     """O motivo de perda lançado com mais peças na máquina (a mesma tabela da tela Perdas)."""
     t = perdas.tabela_de_perdas(indice)
-    t = t[t["maquina"].fillna("").str.upper() == maquina_pcf.upper()]
+    t = t[t["maquina"].fillna("").str.upper() == maquina_producao.upper()]
     if inicio is not None:
         t = t[(t["_dia"] >= inicio) & (t["_dia"] <= fim)]
     if t.empty:
@@ -105,8 +105,8 @@ def _fator(indice, base, setor, fator, inicio, fim):
         return item
     tm = m["total"] or {}
     hm = horas_do_oee(tm)
-    pcf = obter_nome_producao(m["chave"])
-    maquina = {"nome": m["nome"], "pcf": pcf, "real": tm.get(fator), "meta": m["metas"].get(fator)}
+    nome_producao = obter_nome_producao(m["chave"])
+    maquina = {"nome": m["nome"], "nome_producao": nome_producao, "real": tm.get(fator), "meta": m["metas"].get(fator)}
     if fator == "disponibilidade":
         maquina["horas_perdidas"] = _r((hm["paradas"] or 0) + (hm["setup"] or 0))
         maquina["codigo"] = _codigo_que_mais_tirou(base, m["chave"], inicio, fim)
@@ -115,7 +115,7 @@ def _fator(indice, base, setor, fator, inicio, fim):
     else:
         maquina["horas_perdidas"] = hm["qualidade"]
         maquina["perdas"] = tm.get("perdas")
-        maquina["motivo"] = _motivo_que_mais_pesou(indice, pcf, inicio, fim)
+        maquina["motivo"] = _motivo_que_mais_pesou(indice, nome_producao, inicio, fim)
     item["maquina"] = maquina
     return item
 
