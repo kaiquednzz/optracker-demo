@@ -57,7 +57,7 @@ _ROTAS_POR_EXIGENCIA = {
     ),
     LOGADO: ("/api/dashboard", "/api/facetas", "/api/ajuda/bancos", "/api/minha-senha", "/api/regras"),
     EDITAR: ("/api/regras/<grupo>", "/api/regras/<id>/padrao", "/api/regras/padrao", "/api/regras/<id>/anterior", "/api/regras/historico"),
-    "ver_inicio": ("/api/analise/painel", "/api/analise/painel/opcoes"),
+    "ver_inicio": ("/api/analise/painel", "/api/analise/painel/opcoes", "/api/inicio"),
     ("ver_inicio", "ver_analises"): ("/api/analise/ranking",),
     "ver_ops": ("/api/ops/<numero>", "/api/ops/<numero>/entregas", "/api/ops/<numero>/arte",
                 "/api/busca", "/api/sugestoes"),

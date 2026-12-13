@@ -139,6 +139,7 @@ const Api = {
     ping: () => fetch("/api/ping").catch(() => {}),
     urlExcel: (filtros) => `/api/busca.xlsx?${montarQuery(filtros)}`,
     painel: (params) => requisitarJson(`/api/analise/painel?${montarQuery(params)}`),
+    inicio: (params) => requisitarJson(`/api/inicio?${montarQuery(params)}`),
     opcoesInicio: () => requisitarJson("/api/analise/painel/opcoes"),
     perdas: (params) => requisitarJson(`/api/analise/perdas?${montarQuery(params)}`),
     opcoesPerdas: () => requisitarJson("/api/analise/perdas/opcoes"),

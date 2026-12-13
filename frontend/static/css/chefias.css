@@ -7,29 +7,29 @@
 .rend-etapa { flex: 1 1 180px; min-width: 0; display: grid; align-content: start; gap: 4px; padding: 12px 14px; border-radius: 16px; background: var(--superficie-2) }
 .rend-nome { display: flex; align-items: center; gap: 6px }
 .rend-numero { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums }
-.rend-numero small { font-size: 12px; font-weight: 400; color: var(--texto-suave) }
+.rend-numero small { font-size: var(--fs-12); font-weight: 400; color: var(--texto-suave) }
 .rend-barra { height: 10px; border-radius: 5px; background: var(--etapa-perda); overflow: hidden }
 .rend-barra i { display: block; height: 100%; background: var(--etapa-producao) }
-.rend-linha { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums }
+.rend-linha { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-13); font-variant-numeric: tabular-nums }
 .rend-perda { color: var(--cor-perda); font-weight: 600 }
 .rend-passagem { display: grid; place-items: center; align-content: center; gap: 2px; color: var(--texto-suave); font-size: 20px; min-width: 48px }
-.rend-passagem small { font-size: 12px }
+.rend-passagem small { font-size: var(--fs-12) }
 .rend-regua { margin: 12px 0 0 }
 
 /* SVGs dos visuais */
 .grafico-irmas, .grafico-recorrencia { width: 100%; height: auto; display: block }
 .grafico-irmas { max-width: 640px }     /* sem isso o SVG cresce com a tela e a letra passa de 20px */
 .grafico-irmas text, .grafico-recorrencia text { font-size: 13px; fill: var(--texto) }
-.grafico-irmas .eixo, .grafico-recorrencia .eixo { font-size: 12px; fill: var(--texto-suave) }
+.grafico-irmas .eixo, .grafico-recorrencia .eixo { font-size: var(--fs-12); fill: var(--texto-suave) }
 .grafico-irmas .rotulo, .grafico-recorrencia .rotulo { font-weight: 600 }
 .grafico-irmas .faixa-irmas { fill: var(--borda) }
 .grafico-irmas circle.irma { fill: var(--texto-suave); opacity: .65 }
 .grafico-irmas line.media-irmas { stroke: var(--texto); stroke-width: 2 }
 .grafico-irmas circle.esta-op { fill: var(--marca); stroke: var(--superficie); stroke-width: 3 }
 .grafico-irmas circle.esta-op.acima { fill: var(--cor-perda) }
-.irmas-motivos { margin: 8px 0 0; padding-left: 18px; font-size: 13px }
+.irmas-motivos { margin: 8px 0 0; padding-left: 18px; font-size: var(--fs-13) }
 
-.legenda-chefias { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--texto-suave); margin: 8px 0 0 }
+.legenda-chefias { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-12); color: var(--texto-suave); margin: 8px 0 0 }
 .legenda-chefias span { display: inline-flex; align-items: center; gap: 6px }
 .legenda-chefias i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; background: var(--texto-suave) }
 .legenda-chefias i.esta-op { background: var(--marca) }
@@ -59,11 +59,11 @@
     align-items: center; gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--fio) }
 .normal-linha:first-child { border-top: 0 }
 .normal-linha.mesma-maquina { border-top: 1px dashed var(--fio) }
-.normal-nome { font: 600 14px var(--fonte-tecnica); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.normal-metrica { font-size: 13px; color: var(--texto-suave) }
+.normal-nome { font: 600 var(--fs-14) var(--fonte-tecnica); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.normal-metrica { font-size: var(--fs-13); color: var(--texto-suave) }
 .normal-valor { display: flex; flex-direction: column; gap: 1px }
 .normal-valor b { font: 600 18px var(--fonte-tecnica) }
-.normal-selo { font-size: 12px; font-weight: 600 }
+.normal-selo { font-size: var(--fs-12); font-weight: 600 }
 /* Pior/melhor que o normal da própria máquina: há regra (perda %, horas paradas e de setup: menos é melhor, contra a
    faixa da própria máquina), por isso a avaliação tem cor; o texto diz o mesmo. */
 .normal-linha.acima .normal-selo { color: var(--aval-desfavoravel) }
@@ -76,14 +76,14 @@
 .normal-ponteiro { position: absolute; left: 0; bottom: -1px; width: 100%; height: 15px; transform: translateX(calc(var(--x) - 100%)) }
 .normal-ponteiro::after { content: ""; position: absolute; right: -1px; bottom: 0; width: 2px; height: 15px; background: var(--texto) }
 .normal-ponteiro::before { content: ""; position: absolute; right: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--texto) }
-.normal-detalhe { font: 500 12.5px var(--fonte-tecnica); white-space: nowrap }
+.normal-detalhe { font: 500 var(--fs-12-5) var(--fonte-tecnica); white-space: nowrap }
 .normal-ir { justify-self: end; font-size: 18px; color: var(--texto-suave); text-decoration: none }
 .normal-ir:hover, .normal-ir:focus-visible { color: var(--marca-texto) }
-.normal-ops { grid-column: 2 / -1; margin: 0; font-size: 12.5px; color: var(--texto-suave) }
+.normal-ops { grid-column: 2 / -1; margin: 0; font-size: var(--fs-12-5); color: var(--texto-suave) }
 .normal-rodape { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--fio) }
-.normal-dentro summary { cursor: pointer; color: var(--texto-suave); font-size: 13px }
+.normal-dentro summary { cursor: pointer; color: var(--texto-suave); font-size: var(--fs-13) }
 /* "Como o sistema decide o que é normal" / "Como a conta é feita": os passos, abertos só quando pedidos. */
-.normal-como { margin: 0; font-size: 13px }
+.normal-como { margin: 0; font-size: var(--fs-13) }
 .normal-como summary { cursor: pointer; color: var(--marca-texto); font-weight: 600 }
 .normal-como ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px }
 @media (max-width: 900px) {

@@ -1,6 +1,6 @@
 from flask import Blueprint, Response, g, jsonify, request
 
-from backend.services import (analises, atendimento, dados, entregas, exportar, exportar_detalhado, identidade, oee,
+from backend.services import (analises, atendimento, dados, entregas, exportar, exportar_detalhado, identidade, inicio, oee,
                               paradas, pauta, perdas, perdas_etapa, performance, protecao, regras, respostas, resumo, setup, visuais_dia,
                               tintas)
 from backend.services.analises import ErroAnalise, ItemNaoEncontrado
@@ -163,6 +163,14 @@ def analise_oee():
     """OEE de uma base (modelo=producao|apontamentos): as bases de OEE, por setor, máquina e turma/turno, no período."""
     a = request.args
     return jsonify(oee.analise(dados.obter_indice(), analises.filtros_de(a), modelo=a.get("modelo", "producao")))
+
+
+@bp.get("/inicio")
+@respostas.guardada
+def inicio_oee():
+    """Início: o OEE (base de produção) de um setor em horas e onde olhar primeiro (services/inicio.py)."""
+    a = request.args
+    return jsonify(inicio.analise(dados.obter_indice(), analises.filtros_de(a), setor=a.get("setor_oee", "")))
 
 
 @bp.get("/analise/entregas")

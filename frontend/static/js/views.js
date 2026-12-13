@@ -324,7 +324,8 @@ function htmlNatureza(tipo, detalhe = "") {
 }
 
 const TELAS_DO_MENU = {
-    inicio: { nome: "Início", grupo: "", href: "#/", pergunta: "Painel com os números do período", permissao: "ver_inicio", grupoDeRegras: "rankings" },
+    hub: { nome: "Início", grupo: "", href: "#/", pergunta: "O OEE de cada setor e onde olhar primeiro", permissao: "ver_inicio" },
+    inicio: { nome: "Painel do período", grupo: "Visão geral", href: "#/visao-geral", pergunta: "Produção, perdas e rankings do período, com todos os filtros", permissao: "ver_inicio", grupoDeRegras: "rankings" },
     busca: { nome: "OPs", grupo: "Ordens de produção", href: "#/busca", pergunta: "Todas as OPs, com pesquisa e filtros", permissao: "ver_ops" },
     turno: { nome: "Agora na fábrica", grupo: "Visão geral", href: "#/turno", pergunta: "O que cada máquina está fazendo agora", permissao: null, grupoDeRegras: "telas" },
     resumo: { nome: "Resumo do dia", grupo: "Visão geral", href: "#/resumo", pergunta: "Um dia de produção numa página: perdas, setup, paradas e entregas", permissao: "ver_dia_a_dia", grupoDeRegras: "telas" },
@@ -388,7 +389,7 @@ function htmlTrilha(tipo, atual = "") {
     const tela = TELAS_DO_MENU[tipo];
     if (!tela) return "";
     const pai = tela.pai ? TELAS_DO_MENU[tela.pai] : null;
-    const inicio = podeVerTela("inicio") ? "#/" : TELAS_DO_MENU[primeiraTelaPermitida()].href;   // quem não abre o Início não cai em "sem acesso"
+    const inicio = podeVerTela("hub") ? "#/" : TELAS_DO_MENU[primeiraTelaPermitida()].href;   // quem não abre o Início não cai em "sem acesso"
     const partes = [`<a href="${inicio}">Início</a>`];
     if (tela.grupo) partes.push(`<span>${escapar(tela.grupo)}</span>`);
     if (pai) partes.push(`<a href="${pai.href}">${escapar(pai.nome)}</a>`);
@@ -421,9 +422,10 @@ function htmlLateral({ ativo, contagens, fixadas }) {
         ? fixadas.slice(0, 8).map((o) => `<a class="lateral-item lateral-op ${ativo === `op:${o.numero}` ? "ativo" : ""}" href="#/op/${encodeURIComponent(o.numero)}" title="${escapar(`OP ${o.numero}${o.cliente ? ` · ${o.cliente}` : ""}`)}">
             ${ICONES.estrela}<span class="lateral-op-numero">${escapar(o.numero)}</span><span class="lateral-op-texto">${escapar(o.cliente || "")}</span></a>`).join("")
         : '<p class="lateral-vazio">Fixe uma OP com a ★ para ela aparecer aqui.</p>';
-    const principal = `${tela("inicio", ICONES.inicio)}`;   // menu por PERGUNTA (evolução estratégica, N1); Máquinas e Comparar saem do menu: ficam no contexto (ficha da máquina, seleção de OPs)
+    const principal = `${tela("hub", ICONES.inicio)}`;   // menu por PERGUNTA (evolução estratégica, N1); Máquinas e Comparar saem do menu: ficam no contexto (ficha da máquina, seleção de OPs)
     return `${principal.trim() ? `<nav class="lateral-grupo" aria-label="Principal">${principal}</nav>` : ""}
         ${grupo("Visão geral", `
+            ${tela("inicio", ICONES.filtros)}
             ${tela("resumo", ICONES.resumo)}
             ${tela("turno", ICONES.turno)}`)}
         ${grupo("Produção e perdas", `

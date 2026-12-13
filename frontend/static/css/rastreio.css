@@ -57,7 +57,7 @@
 
 .rastreio-bloco h2 small {
     font-weight: 500;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     margin-left: 6px
 }
 
@@ -115,7 +115,7 @@
 
 .rastreio-divergencia .rotulo {
     color: var(--texto-suave);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 /* ===== Cobertura por material ===== */
@@ -141,7 +141,7 @@
 .rastreio-cobertura-grupo {
     display: grid;
     font-weight: 600;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .rastreio-cobertura-grupo small {
@@ -254,7 +254,7 @@
 
 .rastreio-etapa {
     color: var(--marca-texto);
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     font-weight: 600
 }
 
@@ -285,7 +285,7 @@
 
 .rastreio-balanco-valor span {
     color: var(--texto-suave);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .rastreio-balanco-valor b {
@@ -325,7 +325,7 @@
 
 .rastreio-balanco-outros {
     margin: 10px 0 0;
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 /* ===== Genealogia (árvore) ===== */
@@ -376,7 +376,7 @@
 
 .rastreio-origem {
     display: block;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     margin-top: 2px
 }
 
@@ -393,7 +393,7 @@
 }
 
 .rastreio-nfs .chip {
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 /* Atalhos (chips) e notas de texto entre os blocos. */
@@ -437,7 +437,7 @@
 
 .rastreio-janela p {
     margin: 6px 0;
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .rastreio-lista-ops,
@@ -542,7 +542,7 @@
 
     .rastreio-relatorio p {
         margin: 0;
-        font-size: 12px
+        font-size: var(--fs-12)
     }
 
     .rastreio-caminho li + li::before {

@@ -75,7 +75,7 @@
 }
 
 .oee-setor header .texto-suave {
-    font-size: .8rem;
+    font-size: var(--fs-12-8);
     white-space: nowrap
 }
 
@@ -100,12 +100,12 @@
 
 .oee-meta {
     color: var(--texto-suave);
-    font-size: .86rem
+    font-size: var(--fs-13-76)
 }
 
 .oee-delta {
     margin-left: auto;
-    font-size: .8rem;
+    font-size: var(--fs-12-8);
     color: var(--texto-suave);
     font-variant-numeric: tabular-nums;
     white-space: nowrap
@@ -117,25 +117,29 @@
 /* A conta: os três fatores multiplicados, cada um com a cor do farol dele. */
 .oee-conta {
     display: flex;
-    align-items: stretch;
+    flex-direction: column;
     gap: 4px;
     margin: 0
 }
 
+/* Leitura limpa (2026-12-13): os fatores em linhas (nome à esquerda, valor à direita), sem o "×" entre eles;
+   em colunas estreitas o nome era cortado ("Dispon…"). */
+.oee-conta .oee-sinal { display: none }
+
 .oee-fator {
-    flex: 1 1 0;
     min-width: 0;
     display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 6px 8px;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 5px 10px;
     border-radius: 7px;
     background: var(--cor-neutra-fundo)
 }
 
 .oee-fator small {
     color: var(--texto-suave);
-    font-size: .75rem;
+    font-size: var(--fs-12);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap
@@ -203,12 +207,12 @@
     padding: 7px 12px;
     border-left: 1px solid var(--fio);
     font-family: var(--fonte-tecnica);
-    font-size: 12px;
+    font-size: var(--fs-12);
     color: var(--texto-suave)
 }
 
 .oee-fluxo > span:first-child { border-left: 0 }
-.oee-fluxo b { font-family: var(--fonte); font-size: 13px; font-weight: 600; color: var(--texto) }
+.oee-fluxo b { font-family: var(--fonte); font-size: var(--fs-13); font-weight: 600; color: var(--texto) }
 .oee-fluxo .oee-fluxo-oee { background: var(--marca-suave) }
 
 /* A tabela rola dentro da caixa (nos dois sentidos): o cabeçalho, o nome e o OEE ficam presos. */
@@ -227,7 +231,7 @@
     min-width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-variant-numeric: tabular-nums
 }
 
@@ -263,10 +267,8 @@
     padding-bottom: 2px;
     text-align: left;
     vertical-align: bottom;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
-    letter-spacing: .05em;
-    text-transform: uppercase;
     color: var(--texto);
     border-bottom: 0
 }
@@ -276,7 +278,7 @@
 .oee-tabela th[scope="rowgroup"] small {
     display: block;
     font-family: var(--fonte-tecnica);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -285,7 +287,7 @@
 
 .oee-tabela .oee-colunas th {
     top: var(--oee-alto-grupos);
-    font-size: 12px;
+    font-size: var(--fs-12);
     white-space: normal;
     min-width: 64px;
     line-height: 1.2;
@@ -323,7 +325,7 @@
 .oee-tabela .oee-real { font-weight: 600 }
 .oee-tabela .oee-meta-cel {
     display: block;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 400;
     color: var(--texto-suave)
 }
@@ -433,7 +435,7 @@
     border-radius: 8px;
     background: var(--superficie);
     box-shadow: var(--sombra);
-    font-size: .78rem;
+    font-size: var(--fs-12-48);
     pointer-events: none;
     white-space: nowrap
 }
@@ -455,7 +457,7 @@
 
 .oee-dica thead th {
     color: var(--texto-suave);
-    font-size: .75rem
+    font-size: var(--fs-12)
 }
 
 .oee-dica .legenda-linha { vertical-align: 3px }

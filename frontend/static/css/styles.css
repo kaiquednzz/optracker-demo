@@ -13,7 +13,7 @@
     --planta-piso: #c9ced4;        /* chão da planta: cinza concreto (neutro, não é dado) */
     --planta-piso-junta: #b6bcc3;  /* juntas do piso */
     --texto: #0e1b2c;
-    --texto-suave: #4c5a6d;
+    --texto-suave: #344256;
     --borda: #d6dce4;
     --marca: #3b3fb6;
     --marca-forte: #2c2f8a;
@@ -134,9 +134,14 @@
     --titulo-tela: 28px;
     /* PRELO: tipografia (fontes locais em css/prelo.css), escala, filetes, espaço e movimento. */
     --fonte: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --fonte-tecnica: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --t-minimo: 12px;    /* rótulos e notas: nada abaixo disso */
-    --t-apoio: 13px;     /* cabeçalhos de tabela, legendas, observações */
+    /* Leitura (2026-12-13): números e códigos no mesmo Sans, com algarismos tabulares; o Mono ficava miúdo e
+       pesado de ler em tabela. */
+    --fonte-tecnica: var(--fonte);
+    --t-minimo: 14px;    /* rótulos e notas: nada abaixo disso */
+    --t-apoio: 15px;     /* cabeçalhos de tabela, legendas, observações */
+    /* Tamanhos antigos (12 a 14 px) viraram variáveis: sobem para 14 ou 15 px. */
+    --fs-12: 14px; --fs-12-16: 14px; --fs-12-48: 14px; --fs-12-5: 14px; --fs-12-8: 14px;
+    --fs-13: 15px; --fs-13-12: 15px; --fs-13-5: 15px; --fs-13-6: 15px; --fs-13-76: 15px; --fs-14: 15px;
     --t-corpo: 15px;
     --t-secao: 17px;     /* título de bloco */
     --t-numero: 28px;    /* número principal de um indicador */
@@ -169,7 +174,7 @@
     --planta-piso: #2a3340;
     --planta-piso-junta: #333d4b;
     --texto: #e7edf6;
-    --texto-suave: #9cabc0;
+    --texto-suave: #b6c2d3;
     --borda: #25354d;
     /* --marca/--marca-forte carregam texto branco (botão, selo, contador): no escuro não podem
        clarear como --marca-texto — branco sobre #2f7fd6 dava 4,10:1 e sobre #4b93e2, 3,20:1.
@@ -298,7 +303,7 @@ mark {
 }
 
 kbd {
-    font: 500 12px/1 var(--fonte-tecnica);
+    font: 500 var(--fs-12)/1 var(--fonte-tecnica);
     padding: 3px 6px;
     border: 1px solid var(--borda);
     border-bottom-width: 2px;
@@ -308,7 +313,7 @@ kbd {
 }
 
 code {
-    font: 12.5px var(--fonte-tecnica);
+    font: var(--fs-12-5) var(--fonte-tecnica);
     background: var(--cor-neutra-fundo);
     padding: 1px 5px;
     border-radius: 4px
@@ -593,7 +598,7 @@ body[data-tela="inicio"] .busca-cabecalho .busca {
 
 .busca-resultados h4 {
     margin: 8px 10px 4px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     color: var(--texto-suave)
 }
@@ -629,7 +634,7 @@ body[data-tela="inicio"] .busca-cabecalho .busca {
 .busca-item-texto span,
 .busca-item-lateral > span {
     color: var(--texto-suave);
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap
@@ -766,7 +771,7 @@ h2 {
     border: 1px solid var(--borda);
     background: var(--superficie);
     color: var(--texto);
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     font-weight: 500;
     transition: background .12s, border-color .12s
 }
@@ -786,7 +791,7 @@ h2 {
     border-radius: 50%;
     background: var(--cor-aviso);
     color: var(--cor-aviso-fundo);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 700;
     line-height: 1
 }
@@ -836,7 +841,7 @@ a.kpi:hover {
 
 .kpi .rotulo {
     color: var(--texto-suave);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .kpi .valor {
@@ -851,7 +856,7 @@ a.kpi:hover {
     max-width: 560px;
     text-align: left;
     color: var(--texto-suave);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .detalhe-tecnico summary {
@@ -877,7 +882,7 @@ a.kpi:hover {
 .cartao-titulo small {
     font-weight: 500;
     margin-left: 6px;
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .cartao-titulo-abas {
@@ -896,7 +901,7 @@ a.kpi:hover {
     gap: 10px;
     padding: 9px 16px;
     border-top: 1px solid var(--borda);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .botao-link {
@@ -975,7 +980,7 @@ table {
 th {
     text-align: left;
     font-weight: 500;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     color: var(--texto-suave);
     padding: 9px 16px;
     border-bottom: 1px solid var(--borda);
@@ -1021,7 +1026,7 @@ tr:last-child td {
 .sub {
     display: block;
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 400
 }
 
@@ -1054,7 +1059,7 @@ tr:last-child td {
     display: inline-block;
     padding: 2px 9px;
     border-radius: 99px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     white-space: nowrap
 }
@@ -1091,7 +1096,7 @@ tr:last-child td {
 
 .aviso-informacao {
     margin-top: 6px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     color: var(--texto-suave);
     font-style: italic
 }
@@ -1128,7 +1133,7 @@ tr:last-child td {
     background: var(--superficie);
     color: var(--texto);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -1142,7 +1147,7 @@ tr:last-child td {
     border-radius: 99px;
     background: var(--cor-neutra-fundo);
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     text-align: center;
     font-variant-numeric: tabular-nums
@@ -1184,12 +1189,12 @@ tr:last-child td {
     background: var(--superficie);
     color: var(--texto);
     font: inherit;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .registros-aviso {
     margin: -4px 0 12px;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .registros-vazio {
@@ -1207,7 +1212,7 @@ tr:last-child td {
     margin-top: 10px;
     padding-top: 12px;
     border-top: 1px solid var(--borda);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .registros-cabecalho,
@@ -1222,7 +1227,7 @@ tr:last-child td {
 .registros-cabecalho {
     padding-top: 0;
     padding-bottom: 8px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 500;
     color: var(--texto-suave);
     border-bottom: 1px solid var(--borda)
@@ -1243,7 +1248,7 @@ tr:last-child td {
     padding: 8px 12px;
     border-radius: 8px;
     background: var(--cor-neutra-fundo);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .registro-dia-topo > b {
@@ -1264,7 +1269,7 @@ tr:last-child td {
 
 .registro {
     border-bottom: 1px solid var(--borda);
-    font-size: 14px;
+    font-size: var(--fs-14);
     line-height: 1.35
 }
 
@@ -1304,7 +1309,7 @@ tr:last-child td {
 
 .registro-tipo small {
     color: var(--texto-suave);
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .registro-onde,
@@ -1315,14 +1320,14 @@ tr:last-child td {
 
 .registro-onde small {
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     margin-left: 6px;
     white-space: nowrap
 }
 
 .registro-quem {
     color: var(--texto-suave);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .registro-qtd {
@@ -1366,8 +1371,8 @@ tr:last-child td {
     .registro-tipo { grid-area: tipo }
     .registro-qtd { grid-area: qtd }
     .registro-onde { grid-area: onde }
-    .registro-hora { grid-area: hora; font-size: 12.5px }
-    .registro-quem { grid-area: quem; font-size: 12.5px }
+    .registro-hora { grid-area: hora; font-size: var(--fs-12-5) }
+    .registro-quem { grid-area: quem; font-size: var(--fs-12-5) }
 
     .registro-dia-topo {
         flex-direction: column;
@@ -1382,7 +1387,7 @@ tr:last-child td {
 
 .cliente-grupo {
     margin-top: 2px;
-    font-size: 13px;
+    font-size: var(--fs-13);
     color: var(--texto-suave)
 }
 
@@ -1393,7 +1398,7 @@ tr:last-child td {
 
 .data-sob-op {
     display: block;
-    font-size: 12px;
+    font-size: var(--fs-12);
     color: var(--texto-suave)
 }
 
@@ -1401,7 +1406,7 @@ tr:last-child td {
     display: inline-block;
     padding: 3px 10px;
     border-radius: 99px;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     font-weight: 600;
     background: var(--cor-neutra-fundo);
     color: var(--texto-suave)
@@ -1425,7 +1430,7 @@ tr:last-child td {
 /* Status nas listas (OPs, início, painel, sugestões): menor que o chip do cabeçalho da OP */
 .status-op-mini {
     padding: 2px 9px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     white-space: nowrap
 }
 
@@ -1480,7 +1485,7 @@ tr:last-child td {
 .selo-nota {
     display: block;
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     margin-top: 2px
 }
 
@@ -1526,7 +1531,7 @@ tr:last-child td {
 }
 
 .campo > span {
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     color: var(--texto-suave)
 }
@@ -1570,7 +1575,7 @@ tr:last-child td {
     background: none;
     padding: 0 14px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--fs-13);
     color: var(--texto-suave);
     white-space: nowrap
 }
@@ -1592,7 +1597,7 @@ tr:last-child td {
     align-items: center;
     gap: 8px;
     color: var(--texto-suave);
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 600
 }
 
@@ -1614,7 +1619,7 @@ tr:last-child td {
     gap: 7px;
     align-items: center;
     color: var(--texto-suave);
-    font-size: 13px;
+    font-size: var(--fs-13);
     cursor: pointer
 }
 
@@ -1643,7 +1648,7 @@ tr:last-child td {
     padding: 1px 8px;
     border-radius: 6px;
     background: var(--cor-neutra-fundo);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 500
 }
 
@@ -1668,7 +1673,7 @@ tr:last-child td {
     align-items: center;
     gap: 4px 6px;
     margin: -4px 0 10px;
-    font-size: 14px;
+    font-size: var(--fs-14);
     color: var(--texto-suave)
 }
 
@@ -1728,7 +1733,7 @@ tr:last-child td {
     padding: 8px 10px;
     border-radius: 8px;
     color: var(--texto);
-    font-size: 14px
+    font-size: var(--fs-14)
 }
 
 .menu-visual-itens a:hover {
@@ -1823,7 +1828,7 @@ tr:last-child td {
     border-radius: 10px;
     padding: 10px 14px;
     margin-bottom: 12px;
-    font-size: 13px;
+    font-size: var(--fs-13);
     line-height: 1.4
 }
 
@@ -1885,7 +1890,7 @@ tr:last-child td {
 
 .informacao .rotulo {
     color: var(--texto-suave);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .informacao .valor {
@@ -1905,7 +1910,7 @@ tr:last-child td {
 }
 
 .informacao .origem {
-    font-size: 12px;
+    font-size: var(--fs-12);
     color: var(--texto-suave);
     margin-top: 4px;
     opacity: .85
@@ -1941,12 +1946,12 @@ tr:last-child td {
 
 .maquina-sub {
     color: var(--texto-suave);
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .maquina-operacao {
     margin-top: 8px;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     color: var(--texto-suave);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1967,7 +1972,7 @@ tr:last-child td {
 .maquina-numeros small {
     display: block;
     color: var(--texto-suave);
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .maquina-numeros b {
@@ -1980,7 +1985,7 @@ tr:last-child td {
     gap: 16px;
     margin-top: 10px;
     color: var(--texto-suave);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .maquina-rodape b {
@@ -1990,13 +1995,13 @@ tr:last-child td {
 
 .maquina-equipe {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     color: var(--texto-suave)
 }
 
 .maquina-alerta {
     margin: 10px 0 0;
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .cartao-lista-maquina {
@@ -2201,7 +2206,7 @@ table[data-tabela] tbody tr[hidden],
 
 .botao.botao-pequeno {
     padding: 5px 11px;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .botao:disabled {
@@ -2213,7 +2218,7 @@ table[data-tabela] tbody tr[hidden],
     border-top: 1px solid var(--borda);
     background: var(--superficie);
     color: var(--texto-suave);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .rodape-conteudo {
@@ -2232,7 +2237,7 @@ table[data-tabela] tbody tr[hidden],
     border-radius: 99px;
     background: var(--cor-neutra-fundo);
     font-weight: 600;
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .pilula-aviso {
@@ -2264,7 +2269,7 @@ table[data-tabela] tbody tr[hidden],
     border-radius: 50%;
     background: var(--cor-aviso);
     color: var(--cor-aviso-fundo);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 700
 }
 
@@ -2307,7 +2312,7 @@ details.diagnostico summary {
 }
 
 .diagnostico-corpo h3 {
-    font-size: 14px;
+    font-size: var(--fs-14);
     margin: 18px 0 6px
 }
 
@@ -2454,7 +2459,7 @@ details.diagnostico summary {
     border-radius: 8px;
     background: var(--texto);
     color: var(--superficie);
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     line-height: 1.4;
     box-shadow: var(--sombra);
     pointer-events: none
@@ -2501,7 +2506,7 @@ details.diagnostico summary {
     border-radius: 8px;
     background: var(--cor-aviso-fundo);
     color: var(--cor-aviso);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .maquina-conferencia svg,
@@ -2513,7 +2518,7 @@ details.diagnostico summary {
 
 .maquina-apontamentos {
     margin-top: 8px;
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .avisos-dados {
@@ -2569,7 +2574,7 @@ details.diagnostico summary {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .grafico-trilho {
@@ -2595,7 +2600,7 @@ details.diagnostico summary {
 
 .grafico-dica {
     margin: 8px 16px 0;
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .ranking {
@@ -2644,7 +2649,7 @@ details.diagnostico summary {
     flex-wrap: wrap;
     gap: 6px 20px;
     margin: 12px 16px 0;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .distribuicao-legenda a {
@@ -2666,7 +2671,7 @@ details.diagnostico summary {
 
 .grafico-valor {
     text-align: right;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 600;
     font-variant-numeric: tabular-nums
 }
@@ -2729,7 +2734,7 @@ details.diagnostico summary {
     padding: 0 6px;
     background: var(--superficie);
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     line-height: 17px;
     font-weight: 600;
     white-space: nowrap;
@@ -2798,7 +2803,7 @@ button.lateral-item {
 
 .lateral-contagem {
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-variant-numeric: tabular-nums
 }
 
@@ -2833,7 +2838,7 @@ button.lateral-item {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--texto-suave);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .lateral-vazio {
@@ -2841,7 +2846,7 @@ button.lateral-item {
     padding: 4px 10px 0;
     width: 196px;   /* a mesma quebra de linha com o menu recolhido ou aberto: nada pula */
     color: var(--texto-suave);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .fundo-menu {
@@ -3067,7 +3072,7 @@ button.lateral-item {
     margin-left: 6px;
     padding: 1px 8px;
     border-radius: 999px;
-    font-size: .75rem;
+    font-size: var(--fs-12);
     font-weight: 600;
     letter-spacing: .01em;
     color: var(--texto-suave);
@@ -3083,7 +3088,7 @@ button.lateral-item {
 .natureza-estimativa::before { background: transparent; border: 1.5px dashed var(--texto-suave) }
 
 /* O que ficou fora da conta (R2): visível, no corpo do visual, nunca só no "?". "parcial" = cobertura baixa. */
-.fora-da-conta { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--cor-neutra-fundo); color: var(--texto); font-size: .85rem }
+.fora-da-conta { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--cor-neutra-fundo); color: var(--texto); font-size: var(--fs-13-6) }
 .fora-da-conta ul { margin: 4px 0 0; padding-left: 18px }
 .fora-da-conta.parcial { border: 1px dashed var(--texto-suave) }
 
@@ -3097,3 +3102,4 @@ button.lateral-item {
 .ficha-destinos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px }
 .ficha-destinos h2 { width: 100%; margin: 0 0 4px; font-size: 1rem }
 .ficha-destinos .botao svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px }
+

@@ -29,7 +29,7 @@ td.numero,
 .apont-hora,
 .jornada-numeros dd {
     font-family: var(--fonte-tecnica);
-    font-size: 13.5px;
+    font-size: var(--fs-13-5);
     font-variant-numeric: tabular-nums;
     letter-spacing: -.01em
 }
@@ -279,7 +279,7 @@ tbody tr:hover {
     border: 1px solid var(--fio-forte);
     background: var(--superficie);
     color: var(--texto-suave);
-    font: 600 12px/1 var(--fonte-tecnica)
+    font: 600 var(--fs-12)/1 var(--fonte-tecnica)
 }
 
 .jornada-nome {
@@ -333,7 +333,7 @@ tbody tr:hover {
 
 .jornada-numeros dd {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     text-align: right
 }
 
@@ -526,7 +526,7 @@ tbody tr:hover {
 }
 
 .jornada-var {
-    font: 500 12px var(--fonte-tecnica);
+    font: 500 var(--fs-12) var(--fonte-tecnica);
     color: var(--texto-suave)
 }
 
@@ -546,7 +546,7 @@ tbody tr:hover {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -622,7 +622,7 @@ tbody tr:hover {
 
 .pista-rotulo {
     grid-area: rotulo;
-    font-size: 12px;
+    font-size: var(--fs-12);
     color: var(--texto-suave)
 }
 
@@ -642,7 +642,7 @@ tbody tr:hover {
 
 .pista-detalhe {
     grid-area: detalhe;
-    font-size: 13px;
+    font-size: var(--fs-13);
     color: var(--texto-suave)
 }
 
@@ -725,3 +725,25 @@ body.modo-tv .kpi .valor {
         min-height: 44px
     }
 }
+
+/* ---------- Leitura limpa (2026-12-13) ----------
+ * Pedido do usuário: "muito elemento inútil, coisa que polui a tela... o OPTracker deve ser simples, fácil de ler".
+ * Em todas as telas (o Resumo do dia entrou depois, a pedido): sem marcas de corte, rótulos em caixa normal, sem o símbolo
+ * de registro ao lado do rótulo. */
+.tela :is(.veredito, .leitura, .visual-kpis)::before,
+.tela :is(.veredito, .leitura, .visual-kpis)::after {
+    content: none
+}
+
+.tela :is(.leitura-rotulo, .leitura-subtitulo) {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: var(--fs-13)
+}
+
+.tela .leitura-rotulo .marca-registro {
+    display: none
+}
+
+/* O <main> recebe foco por código a cada troca de tela (leitor de tela); não é um controle, então sem anel em volta da página. */
+#conteudo:focus, #conteudo:focus-visible { outline: none }

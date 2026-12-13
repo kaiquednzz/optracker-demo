@@ -188,7 +188,7 @@ body:not([data-sessao="dentro"]):not([data-sessao="anonimo"]) .chip-usuario {
     background: var(--cor-excedida-fundo);
     color: var(--cor-excedida);
     font-weight: 600;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .login-erro[hidden],
@@ -201,7 +201,7 @@ body:not([data-sessao="dentro"]):not([data-sessao="anonimo"]) .chip-usuario {
     border-radius: 12px;
     background: var(--marca-suave);
     color: var(--texto);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .login-links {
@@ -211,7 +211,7 @@ body:not([data-sessao="dentro"]):not([data-sessao="anonimo"]) .chip-usuario {
 }
 
 .login-links .botao-link {
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .login-demo {
@@ -220,7 +220,7 @@ body:not([data-sessao="dentro"]):not([data-sessao="anonimo"]) .chip-usuario {
     padding: 10px 12px;
     border-radius: 12px;
     background: var(--cor-aviso-fundo);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .login-demo-lista {
@@ -296,7 +296,7 @@ body.sem-atualizar [data-acao="turno-atualizar"] {
     border-radius: 999px;
     background: var(--marca);
     color: var(--cabecalho-texto);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 700;
     text-align: center
 }
@@ -367,7 +367,7 @@ body.sem-atualizar [data-acao="turno-atualizar"] {
 
 .adm-novo h3 {
     margin: 0 0 8px;
-    font-size: 14px
+    font-size: var(--fs-14)
 }
 
 .adm-novo-campos {

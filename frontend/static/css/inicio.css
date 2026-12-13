@@ -1,0 +1,215 @@
+/* ===== Início (2026-12-13): o OEE da Base PCF de um setor em horas e onde olhar primeiro (views_inicio.js) =====
+ * Cores: só os estados da fábrica (produção, parada, setup) e a avaliação contra a meta; velocidade e peças perdidas
+ * são perdas de outro tipo e ficam em tons neutros. Letra mínima de 14 px (leitura limpa). */
+
+.tela-inicio {
+    max-width: 1180px;
+    display: grid;
+    gap: var(--e-5)
+}
+
+.inicio-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--e-4)
+}
+
+.inicio-topo h1 {
+    margin: 0;
+    font-size: var(--titulo-tela);
+    letter-spacing: -.015em
+}
+
+#inicio-conteudo {
+    display: grid;
+    gap: var(--e-5);
+    transition: opacity var(--mov-rapido, .18s) var(--suave)
+}
+
+#inicio-conteudo.atualizando { opacity: .55 }
+
+.inicio-carregando,
+.inicio-vazio p { margin: 0; color: var(--texto-suave); font-size: 15px }
+.inicio-vazio { padding: var(--e-5); display: grid; gap: var(--e-3) }
+
+.inicio-achado {
+    margin: calc(var(--e-3) * -1) 0 0;
+    max-width: 70ch;
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--texto)
+}
+
+/* Setores: o pior primeiro (a API manda na ordem do cadastro; a leitura é pelo valor e pela marca da meta). */
+.inicio-setores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-2)
+}
+
+.inicio-setor {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 7px 14px;
+    font: inherit;
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--fio);
+    border-radius: 999px;
+    cursor: pointer
+}
+
+.inicio-setor:hover { border-color: var(--fio-forte) }
+.inicio-setor:focus-visible { outline: 2px solid var(--marca-texto); outline-offset: 2px }
+
+.inicio-setor.ativo {
+    border-color: var(--marca-texto);
+    box-shadow: inset 0 0 0 1px var(--marca-texto)
+}
+
+.inicio-setor-nome { font-size: 15px; color: var(--texto-suave) }
+.inicio-setor.ativo .inicio-setor-nome { color: var(--texto); font-weight: 600 }
+.inicio-setor-valor { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap }
+
+.aval-ruim { color: var(--aval-desfavoravel) }
+.aval-bom { color: var(--aval-favoravel) }
+
+/* O OEE do setor e as horas. */
+.inicio-oee {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    gap: var(--e-6);
+    padding: var(--e-5) var(--e-6)
+}
+
+.inicio-oee h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--texto-suave) }
+
+.inicio-oee-valor {
+    margin: 4px 0;
+    font-size: 56px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums
+}
+
+.inicio-oee-meta { margin: 0; font-size: 15px; font-weight: 600 }
+.inicio-oee-meta small { font-weight: 400; color: var(--texto-suave) }
+.inicio-oee-antes { margin: var(--e-2) 0 0; font-size: var(--fs-14); color: var(--texto-suave) }
+
+.inicio-horas { display: grid; gap: var(--e-3); align-content: center }
+
+.inicio-horas-barra {
+    display: flex;
+    gap: 2px;
+    height: 28px;
+    border-radius: 4px;
+    overflow: hidden
+}
+
+.inicio-horas-parte { flex-basis: 0; min-width: 3px }
+.inicio-horas-efetivas { background: var(--status-produzindo) }
+.inicio-horas-paradas { background: var(--status-parada) }
+.inicio-horas-setup { background: var(--status-setup) }
+.inicio-horas-velocidade { background: var(--motivo-2) }
+.inicio-horas-qualidade { background: var(--motivo-4) }
+
+.inicio-horas-legenda {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px var(--e-5)
+}
+
+.inicio-horas-legenda li {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 15px
+}
+
+.inicio-horas-legenda b { font-variant-numeric: tabular-nums }
+.inicio-horas-legenda small { min-width: 3ch; text-align: right; font-size: var(--fs-14); color: var(--texto-suave); font-variant-numeric: tabular-nums }
+.inicio-horas-marca { width: 12px; height: 12px; border-radius: 3px; align-self: center }
+.inicio-horas-nota { margin: 0; font-size: var(--fs-14); color: var(--texto-suave) }
+
+/* Onde olhar primeiro: uma linha por fator, do que mais tirou horas ao que menos tirou. */
+.inicio-onde h2 { margin: 0 0 var(--e-3); font-size: 20px; letter-spacing: -.01em }
+
+.inicio-fatores { list-style: none; margin: 0; padding: 0 }
+
+.inicio-fator {
+    display: grid;
+    grid-template-columns: 260px 110px minmax(0, 1fr) 260px;
+    align-items: center;
+    gap: var(--e-3) var(--e-5);
+    padding: var(--e-4) var(--e-5)
+}
+
+.inicio-fator + .inicio-fator { border-top: 1px solid var(--fio) }
+.inicio-fator-cab h3 { margin: 0; font-size: 17px }
+.inicio-fator-cab p { margin: 2px 0 0; font-size: 15px; color: var(--texto-suave); font-variant-numeric: tabular-nums }
+.inicio-fator small { color: var(--texto-suave); font-size: var(--fs-14) }
+
+.inicio-fator-horas { display: grid; line-height: 1.15 }
+.inicio-fator-horas b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em }
+
+.inicio-fator-maquina { margin: 0; display: grid; gap: 6px }
+.inicio-fator-maquina > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--e-3); align-items: baseline }
+.inicio-fator-maquina dt { font-size: var(--fs-14); color: var(--texto-suave) }
+.inicio-fator-maquina dd { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums }
+.inicio-fator-vazio { margin: 0; font-size: 15px; color: var(--texto-suave) }
+.inicio-fator-acao { justify-self: end }
+
+.inicio-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--marca-texto);
+    text-decoration: none
+}
+
+.inicio-link:hover { text-decoration: underline }
+.inicio-link span { transition: transform var(--mov-rapido, .18s) var(--suave) }
+.inicio-link:hover span { transform: translateX(3px) }
+
+.inicio-mais {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e-3) var(--e-6);
+    padding-top: var(--e-2)
+}
+
+@media (max-width: 1100px) {
+    .inicio-fator { grid-template-columns: minmax(0, 1fr) auto; }
+    .inicio-fator-maquina,
+    .inicio-fator-vazio,
+    .inicio-fator-acao { grid-column: 1 / -1; justify-self: start }
+}
+
+@media (max-width: 760px) {
+    .inicio-oee { grid-template-columns: 1fr; gap: var(--e-4); padding: var(--e-4) }
+    .inicio-oee-valor { font-size: 44px }
+    .inicio-fator { padding: var(--e-4) }
+    .inicio-fator-maquina > div { grid-template-columns: 1fr; gap: 0 }
+    .inicio-achado { font-size: 17px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #inicio-conteudo,
+    .inicio-link span { transition: none }
+}
+
+@media (max-width: 760px) {
+    /* No celular, os setores numa faixa que rola de lado (11 setores empilhados ocupavam a tela inteira). */
+    .inicio-setores { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--e-4) * -1); padding: 2px var(--e-4) }
+    .inicio-setor { flex: 0 0 auto }
+}

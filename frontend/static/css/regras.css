@@ -137,7 +137,7 @@
 
 .regra-efeito,
 .regra-nao-salva {
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .regra-efeito-live {
@@ -167,7 +167,7 @@
 }
 
 .regra-pe {
-    font-size: 13px;
+    font-size: var(--fs-13);
     overflow-wrap: anywhere
 }
 
@@ -183,7 +183,7 @@
 }
 
 .regra-acoes .botao-link {
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .regras-aviso {
@@ -192,7 +192,7 @@
     border-radius: var(--raio-controle);
     background: var(--cor-aviso-fundo);
     color: var(--texto);
-    font-size: 14px
+    font-size: var(--fs-14)
 }
 
 /* ---------- Campos ---------- */
@@ -341,7 +341,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
     vertical-align: middle;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .tabela-edicao thead th {
@@ -349,7 +349,7 @@
     hyphens: none;
     word-break: keep-all;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: var(--fs-12);
     position: sticky;
     top: 0;
     z-index: 1;
@@ -372,7 +372,7 @@
 
 .tabela-valores tbody th[scope="row"] {
     text-align: left;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 600;
     color: var(--texto);
     border-bottom: 1px solid var(--borda)
@@ -391,7 +391,7 @@
 }
 
 .tabela-mapa .regra-nome {
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .tabela-mapa .regra-entrada {
@@ -439,7 +439,7 @@
     background: var(--fundo);
     color: var(--texto);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-variant-numeric: tabular-nums;
     text-align: right
 }
@@ -462,7 +462,7 @@
     background: var(--marca);
     color: var(--cabecalho-texto);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--fs-12);
     line-height: 18px;
     text-align: center;
     cursor: pointer
@@ -532,7 +532,7 @@
 .tabela-previa td {
     padding: 6px 8px;
     white-space: normal;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .tabela-previa tbody th {
@@ -582,7 +582,7 @@
 .regras-recalculando {
     background: var(--marca-suave);
     color: var(--marca-texto);
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 /* ---------- Diálogo de confirmação ---------- */
@@ -647,7 +647,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
     vertical-align: top;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .tabela-registro col.col-quando {
@@ -764,7 +764,7 @@
         display: block;
         margin-bottom: 2px;
         color: var(--texto-suave);
-        font-size: 12px
+        font-size: var(--fs-12)
     }
 
     .tabela-edicao td.regra-celula-vazia {

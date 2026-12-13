@@ -64,7 +64,7 @@
     justify-content: center;
     gap: 6px;
     margin-top: 10px;
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .recentes-titulo {
@@ -144,7 +144,7 @@
 
 .multi-valores .chip {
     padding: 2px 8px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     max-width: 70%;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -192,7 +192,7 @@
     gap: 6px 8px;
     align-items: center;
     min-height: 28px;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .painel-acoes {
@@ -343,7 +343,7 @@
 
 .segmentos-pequenos .segmento {
     padding: 0 10px;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     align-items: center
 }
 
@@ -393,7 +393,7 @@
     border-radius: 6px;
     background: none;
     text-align: left;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .menu-visual-itens button:hover {
@@ -449,7 +449,7 @@ body.visual-ampliado::after {
 }
 
 .visual-kpis:not(.como-tabela):not(.ampliado) .visual-topo h3 {
-    font-size: 13px;
+    font-size: var(--fs-13);
     color: var(--texto-suave)
 }
 
@@ -499,7 +499,7 @@ body.visual-ampliado::after {
 .kpi-variacao {
     display: block;
     margin-top: 2px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     font-variant-numeric: tabular-nums
 }
@@ -540,7 +540,7 @@ body.visual-ampliado::after {
     gap: 6px;
     align-items: center;
     margin-bottom: 12px;
-    font-size: 14px
+    font-size: var(--fs-14)
 }
 
 .frase-consulta select {
@@ -578,7 +578,7 @@ button.grafico-linha[data-sem-acao] {
 .grafico-rotulo small {
     display: block;
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     overflow: hidden;
     text-overflow: ellipsis
 }
@@ -597,7 +597,7 @@ button.grafico-linha[data-sem-acao] {
     border-radius: 6px;
     background: none;
     text-align: left;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .legenda-item b {
@@ -658,12 +658,12 @@ button.grafico-linha[data-sem-acao] {
 
 .grafico-dispersao text {
     fill: var(--texto-suave);
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .grafico-dispersao .rotulo-ponto {
     fill: var(--texto);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600
 }
 
@@ -671,7 +671,7 @@ button.grafico-linha[data-sem-acao] {
 .matriz-calor {
     border-collapse: separate;
     border-spacing: 3px;
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     font-variant-numeric: tabular-nums
 }
 
@@ -683,7 +683,7 @@ button.grafico-linha[data-sem-acao] {
 }
 
 .matriz-calor thead th {
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 .matriz-calor tbody th {
@@ -842,7 +842,7 @@ tr.selecionada td {
 
 .config-secao h3 {
     margin: 16px 0 8px;
-    font-size: 14px
+    font-size: var(--fs-14)
 }
 
 .config-campos {
@@ -1010,17 +1010,15 @@ tr.selecionada td {
     border-left: 3px solid var(--marca);
     border-radius: 4px;
     background: var(--superficie-2);
-    font-size: 13px;
+    font-size: var(--fs-13);
     line-height: 1.9
 }
 
 .faq-origem-rotulo {
     margin-right: 2px;
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .03em
 }
 
 .faq-origem-rotulo:not(:first-child) {
@@ -1028,7 +1026,7 @@ tr.selecionada td {
 }
 
 .faq-resposta code {
-    font-size: 12px;
+    font-size: var(--fs-12);
     overflow-wrap: anywhere
 }
 
@@ -1066,7 +1064,7 @@ tr.selecionada td {
 
 .faq-mapa td {
     vertical-align: top;
-    font-size: 13px;
+    font-size: var(--fs-13);
     white-space: normal
 }
 
@@ -1113,7 +1111,7 @@ tr.selecionada td {
 .kpi-observacao {
     margin-top: 2px;
     color: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600
 }
 
@@ -1128,7 +1126,7 @@ tr.selecionada td {
     border-radius: 99px;
     background: var(--marca-suave);
     color: var(--marca-texto);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-variant-numeric: tabular-nums
 }
 
@@ -1152,7 +1150,7 @@ tr.selecionada td {
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--borda);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 /* ===== Tabelas: ordenar e filtrar por coluna, como no Excel (tabelas.js) ===== */
@@ -1242,7 +1240,7 @@ th.th-interativo[aria-sort="descending"] {
     padding: 8px 12px;
     border-radius: 8px;
     background: var(--marca-suave);
-    font-size: 12.5px
+    font-size: var(--fs-12-5)
 }
 
 .tabela-resumo-filtro[hidden] {
@@ -1261,7 +1259,7 @@ th.th-interativo[aria-sort="descending"] {
     background: var(--superficie);
     color: var(--texto);
     box-shadow: var(--sombra);
-    font-size: 13px;
+    font-size: var(--fs-13);
     /* Tela baixa (celular): o menu rola por dentro, para o "Aplicar" nunca ficar fora de alcance. */
     overflow-y: auto;
     overscroll-behavior: contain
@@ -1524,7 +1522,7 @@ th.th-interativo[aria-sort="descending"] {
     flex-wrap: wrap;
     gap: 2px 6px;
     align-items: center;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .veredito-legenda .legenda-item b {
@@ -1543,7 +1541,7 @@ th.th-interativo[aria-sort="descending"] {
 
 .seletor-motivos {
     position: relative;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .seletor-motivos summary {
@@ -1680,13 +1678,13 @@ th.th-interativo[aria-sort="descending"] {
 .grafico-pareto text,
 .grafico-tendencia text {
     fill: var(--texto-suave);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-variant-numeric: tabular-nums
 }
 
 .grafico-pareto .valor-barra {
     fill: var(--texto);
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600
 }
 
@@ -1785,7 +1783,7 @@ th.th-interativo[aria-sort="descending"] {
 /* Tela Setup: marcas pequenas nas listas (fora do turno, trecho longo demais) e aviso de indisponível. */
 .chip-pequeno {
     padding: 1px 7px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     white-space: nowrap;
     vertical-align: 1px
@@ -1809,9 +1807,7 @@ th.th-interativo[aria-sort="descending"] {
 
 .raio-x-titulo {
     margin: 16px 0 8px;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: .04em;
+    font-size: var(--fs-13);
     color: var(--texto-suave)
 }
 
@@ -1948,7 +1944,7 @@ tr.linha-fora td {
 
 .segmento-contagem {
     margin-left: 4px;
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     opacity: .75
@@ -1963,7 +1959,7 @@ tr.linha-fora td {
     align-items: center;
     gap: 8px;
     color: var(--texto-suave);
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 600
 }
 
@@ -1975,7 +1971,7 @@ tr.linha-fora td {
     background: var(--superficie);
     color: var(--texto);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 500
 }
 
@@ -2029,7 +2025,7 @@ tr.linha-fora td {
         border-radius: 99px;
         background: var(--marca);
         color: #fff;
-        font-size: 12px;
+        font-size: var(--fs-12);
         font-variant-numeric: tabular-nums
     }
 
@@ -2190,7 +2186,7 @@ tr.linha-fora td {
     border-radius: 20px;
     background: var(--vidro);   /* o desfoque fica em css/vidro.css */
     box-shadow: var(--sombra-elevada);
-    font-size: 12.5px;
+    font-size: var(--fs-12-5);
     opacity: 0;
     visibility: hidden;
     pointer-events: none
@@ -2266,7 +2262,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: var(--fs-12);
     line-height: 1.45
 }
 
@@ -2286,7 +2282,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 
 .filtros-fixos .botao-link.filtros-fixos-mais {
     padding: 0 8px;
-    font-size: 12px
+    font-size: var(--fs-12)
 }
 
 @media (max-width: 760px) {
@@ -2324,7 +2320,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 
 .pareadas-setor h4 {
     margin: 0 0 4px;
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 .grafico-rolagem {
@@ -2353,12 +2349,12 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 }
 
 .grafico-pareadas .pareadas-valor {
-    font-size: 12px;
+    font-size: var(--fs-12);
     fill: var(--texto)
 }
 
 .grafico-pareadas .pareadas-linha2 {
-    font-size: 12px;
+    font-size: var(--fs-12);
     font-weight: 600;
     fill: var(--texto)
 }
@@ -2372,7 +2368,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 }
 
 .grafico-pareadas .pareadas-vazio {
-    font-size: 12px;
+    font-size: var(--fs-12);
     fill: var(--texto-suave)
 }
 
@@ -2421,7 +2417,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 }
 
 .conta-bloco .texto-suave {
-    font-size: 13px
+    font-size: var(--fs-13)
 }
 
 /* Resumo: a OP, a máquina e o resultado grande */
@@ -2459,7 +2455,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 .conta-numero small {
     display: block;
     margin-top: 6px;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 500;
     letter-spacing: 0;
     color: var(--texto-suave)
@@ -2491,7 +2487,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 .conta-barra-legenda {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: var(--fs-12);
     color: var(--texto-suave)
 }
 
@@ -2589,7 +2585,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 
 .conta-formula-rotulo {
     flex: 0 0 150px;
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 600;
     color: var(--texto-suave)
 }
@@ -2623,7 +2619,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 .conta-passo summary {
     cursor: pointer;
     color: var(--marca-texto);
-    font-size: 13px;
+    font-size: var(--fs-13);
     font-weight: 600
 }
 
@@ -2681,7 +2677,7 @@ tr.conta-total td {
 }
 
 .conta-mini span {
-    font-size: 13px;
+    font-size: var(--fs-13);
     color: var(--texto-suave);
     line-height: 1.5
 }
@@ -2736,7 +2732,7 @@ td.real-abaixo {
 .sucata-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px }
 
 /* Premissa da conta, visível embaixo dos indicadores (Performance: o fator de ajuste). */
-.premissa-linha { grid-column: 1 / -1; margin: 10px 0 0; font-size: .86rem; color: var(--texto-suave) }
+.premissa-linha { grid-column: 1 / -1; margin: 10px 0 0; font-size: var(--fs-13-76); color: var(--texto-suave) }
 .premissa-linha .natureza { margin: 0 6px 0 0 }
 
 /* Produção e perda por etapa (htmlPorEtapa, R1): ocupa a linha inteira dos indicadores. */
@@ -2747,13 +2743,13 @@ td.real-abaixo {
 .tabela-por-etapa .numero { text-align: right }
 .tabela-por-etapa tbody tr:last-child :is(th, td) { border-bottom: 0 }
 .tabela-por-etapa th[scope="row"] { font-weight: 600 }
-.por-etapa-nota { margin: 6px 0 0; font-size: .8rem }
+.por-etapa-nota { margin: 6px 0 0; font-size: var(--fs-12-8) }
 
 /* OPs que mais pesaram em cada item (htmlOpsEnvolvidas, I3): logo embaixo da barra, fora do botão. */
-.grafico-evidencia { margin: -2px 0 6px; padding-left: 2px; font-size: .78rem; color: var(--texto-suave) }
+.grafico-evidencia { margin: -2px 0 6px; padding-left: 2px; font-size: var(--fs-12-48); color: var(--texto-suave) }
 .ops-envolvidas a { color: var(--marca-texto); font-variant-numeric: tabular-nums }
-.filtros-herdados { font-size: .82rem; color: var(--texto-suave); margin-left: 8px }
-.etapas-mini { display: flex; flex-wrap: wrap; gap: 4px 6px } .etapa-mini { font-size: .8rem; padding: 1px 7px; border-radius: 999px; background: var(--cor-neutra-fundo); white-space: nowrap }
+.filtros-herdados { font-size: var(--fs-13-12); color: var(--texto-suave); margin-left: 8px }
+.etapas-mini { display: flex; flex-wrap: wrap; gap: 4px 6px } .etapa-mini { font-size: var(--fs-12-8); padding: 1px 7px; border-radius: 999px; background: var(--cor-neutra-fundo); white-space: nowrap }
 
 /* "Comparar dentro da etapa" (htmlCompmatrizoEtapa, R1). */
 .comparar-etapa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 10px }

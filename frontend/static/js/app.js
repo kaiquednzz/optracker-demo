@@ -139,7 +139,7 @@ function esquecerOpcoesDasTelas() {
  */
 const TELAS_ANALISE = {
     inicio: {
-        rota: "#/", padrao: PAINEL_PADRAO, filtros: PAINEL_FILTROS, campos: CAMPOS_PAINEL, camposMais: CAMPOS_PAINEL_MAIS,
+        rota: "#/visao-geral", padrao: PAINEL_PADRAO, filtros: PAINEL_FILTROS, campos: CAMPOS_PAINEL, camposMais: CAMPOS_PAINEL_MAIS,
         buscar: (p) => Api.painel(p), visuais: htmlPainelVisuais, dados: dadosDoVisual,
         erro: "Não foi possível montar o painel",
         // Links antigos com medidas que saíram da tela (OPs em Quebra/Excedidas) voltam para a perda %.
@@ -283,8 +283,13 @@ async function rotear(opcoes = {}) {
     const { caminho, params } = lerRota();
     const minhaNavegacao = ++numeroNavegacao;
     navegacoesInternas++;
+    // O painel antigo do Início mudou para #/visao-geral: link velho com filtros (#/?periodo=...) vai para lá.
+    if (caminho === "/" && params.toString()) {
+        history.replaceState(null, "", `#/visao-geral?${params}`);
+        return rotear(opcoes);
+    }
     const rotaOp = caminho.match(/^\/op\/([^/]+)/);
-    const rotas = { "/": "inicio", "/busca": "busca", "/maquinas": "maquinas", "/perdas": "perdas", "/perdas/etapas": "perdas_etapas", "/setup": "setup", "/paradas": "paradas", "/performance": "performance", "/performance/conta": "performance_conta", "/oee": "oee", "/entregas": "entregas", "/entregas/sem-nf": "entregas_sem_nf", "/atendimento": "atendimento", "/tintas": "tintas", "/turno": "turno", "/resumo": "resumo", "/rastreio": "rastreio", "/ajuda": "ajuda", "/manutencao": "manutencao", "/comparar": "comparar", "/configuracoes": "configuracoes" };
+    const rotas = { "/": "hub", "/visao-geral": "inicio", "/busca": "busca", "/maquinas": "maquinas", "/perdas": "perdas", "/perdas/etapas": "perdas_etapas", "/setup": "setup", "/paradas": "paradas", "/performance": "performance", "/performance/conta": "performance_conta", "/oee": "oee", "/entregas": "entregas", "/entregas/sem-nf": "entregas_sem_nf", "/atendimento": "atendimento", "/tintas": "tintas", "/turno": "turno", "/resumo": "resumo", "/rastreio": "rastreio", "/ajuda": "ajuda", "/manutencao": "manutencao", "/comparar": "comparar", "/configuracoes": "configuracoes" };
     const tipo = rotaOp ? "op" : rotas[caminho] || "nao_encontrada";
     if (guardaDaSessao(tipo)) return;   // sem entrar, só o Agora na fábrica; senha provisória e aguardando também
     if (!podeVerTela(rotaOp ? "busca" : tipo)) {
@@ -309,7 +314,7 @@ async function rotear(opcoes = {}) {
     desenharLateral();
     if (!contagensLateral && tipo !== "inicio" && document.body.dataset.sessao === "dentro") carregarContagensLateral();
     opAtual = null;
-    const esqueletos = { busca: "busca", inicio: "dashboard", perdas: "dashboard", perdas_etapas: "dashboard", setup: "dashboard", paradas: "dashboard", performance: "dashboard", oee: "dashboard", entregas: "dashboard", entregas_sem_nf: "dashboard", atendimento: "dashboard", tintas: "dashboard", manutencao: "maquinas", comparar: "busca", configuracoes: "busca" };
+    const esqueletos = { busca: "busca", hub: "dashboard", inicio: "dashboard", perdas: "dashboard", perdas_etapas: "dashboard", setup: "dashboard", paradas: "dashboard", performance: "dashboard", oee: "dashboard", entregas: "dashboard", entregas_sem_nf: "dashboard", atendimento: "dashboard", tintas: "dashboard", manutencao: "maquinas", comparar: "busca", configuracoes: "busca" };
     // O esqueleto (blocos cinza) só aparece se a tela demorar: com a resposta já guardada no servidor, ela chega
     // em poucos milissegundos e trocar duas vezes só faria a tela piscar. Até lá, a antiga fica apagada e sem cliques.
     const esqueleto = esqueletos[tipo] || tipo;
@@ -320,7 +325,7 @@ async function rotear(opcoes = {}) {
         conteudo.innerHTML = html;
         if (!opcoes.manterScroll) window.scrollTo(0, 0);
         const tela = conteudo.firstElementChild;
-        if (tela && tipo !== "inicio") {
+        if (tela && tipo !== "hub") {
             // Trilha "Início › Análises › Perdas" no topo (sem frase embaixo do título: requisito, "mais clean").
             // A OP fica embaixo de "OPs": Início › OPs › OP 900001.
             tela.insertAdjacentHTML("afterbegin", rotaOp ? htmlTrilha("busca", `OP ${decodeURIComponent(rotaOp[1])}`) : htmlTrilha(tipo));
@@ -528,6 +533,10 @@ async function rotear(opcoes = {}) {
                 preencherBancosDoFaq();
                 document.getElementById(`faq-${params.get("grupo")}`)?.scrollIntoView({ block: "start" });
             };
+        } else if (tipo === "hub") {
+            html = htmlEsqueletoInicio();
+            document.title = TITULO_BASE;
+            aoFinal = carregarInicio;
         } else if (tipo === "turno") {
             html = htmlTurnoEsqueleto();
             document.title = `Agora na fábrica | ${TITULO_BASE}`;
@@ -1539,6 +1548,7 @@ function itemAtivoDaLateral() {
     if (caminho === "/configuracoes") return "configuracoes";
     if (caminho === "/ajuda") return "ajuda";
     if (caminho === "/manutencao") return "";
+    if (caminho === "/") return "hub";
     if (caminho !== "/busca") return "inicio";
     const outrosFiltros = ["q", "planta", "maquina", "setor", "cliente", "faca", "material", "lote", "perda_min", "divergencia", "situacao", "periodo", "periodo_de", "periodo_ate"].some((k) => params.get(k));
     const statusUrl = params.get("status");

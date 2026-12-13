@@ -23,9 +23,16 @@ Cada máquina na cor do estado atual. Dá para girar, aproximar, rever o dia e a
 ![Fábrica em 3D](docs/mockups/3d.jpg)
 
 ### Início
-O achado principal em uma frase, os atalhos para investigar e a perda etapa por etapa.
+Abre no que importa: o OEE do setor mais abaixo da meta, contado em horas (produção boa, paradas, setup,
+velocidade baixa e peças perdidas), e os três fatores com a máquina mais longe da meta em cada um, com o
+link direto para a tela que explica o problema.
 
 ![Início](docs/mockups/inicio.jpg)
+
+### Painel do período
+Os filtros completos para quem quer investigar: perda etapa por etapa, ranking e lista de OPs.
+
+![Painel do período](docs/mockups/painel.jpg)
 
 ### Agora na fábrica
 ![Agora na fábrica](docs/mockups/agora.jpg)
