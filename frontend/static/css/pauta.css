@@ -144,7 +144,7 @@
     .tela-resumo::after { top: 0; right: 0; border-top-width: .3mm; border-right-width: .3mm; }
 }
 
-/* ------------------------------------------------------------------ menos texto, mais visual (2026-12-02) */
+/* ------------------------------------------------------------------ menos texto, mais visual */
 /* Placar da leitura: os números do dia em tamanho grande (o que antes era uma frase longa). */
 .leitura-contexto { font-size: var(--t-corpo, 15px); margin: 4px 0 12px; }
 .placar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }

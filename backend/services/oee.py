@@ -1,10 +1,10 @@
-"""OEE (tela "OEE"): as duas planilhas de OEE enviadas por e-mail, com os mesmos números, calculadas pelo sistema.
+"""OEE (tela "OEE"): as duas bases de OEE enviadas por e-mail, com os mesmos números, calculadas pelo sistema.
 
 Design em docs/superpowers/specs/2026-10-21-oee-design.md (o que é cada coluna, conferências e o que foi corrigido);
-setores, máquinas, Standard e metas em oee_cadastro.py. Duas bases, uma por planilha, cada uma com as regras dela:
+setores, máquinas, Standard e metas em oee_cadastro.py. Duas bases, uma por base, cada uma com as regras dela:
 
 - Base Produção (fonte "oee_producao"): linha = máquina × turma, dia = dia de produção da view. Horas tripuladas = todas − fora
-  de turno; carga = tripuladas − Parada Planejada I − ociosidade (classificação do Produção; chefia, 2026-11-23); improdutivo = todas − (planejada + fora de turno + ociosidade +
+  de turno; carga = tripuladas − Parada Planejada I − ociosidade (classificação do sistema de produção; chefia, 2026-11-23); improdutivo = todas − (planejada + fora de turno + ociosidade +
   setup + produtivo); Disponibilidade = produtivo ÷ carga; real = (GoodPieces + Scrap) ÷ horas produtivas;
   Performance = real ÷ Standard; Qualidade = GoodPieces ÷ (GoodPieces + Scrap).
 - Base Apontamentos (fonte "oee_apontamentos"): linha = máquina × turno. As horas dos códigos fora do OEE não entram (vão para o
@@ -77,8 +77,7 @@ def _rotulo_turno(serie):
 
 
 def _turma(serie):
-    """Turma da linha: "EA", "EB", "EC", "ED" contam como A, B, C, D (decisão do usuário, 2026-10-21: "deve mesclar
-    todas: EA = A, EB = B"); vazio -> SEM_LINHA."""
+    """Turma da linha: "EA", "EB", "EC", "ED" contam como A, B, C, D; vazio -> SEM_LINHA."""
     texto = _texto(serie).str.upper().str.replace(r"^E([A-D])$", r"\1", regex=True)
     return texto.where(texto != "", SEM_LINHA)
 
@@ -165,7 +164,7 @@ def preparar_producao(tabela):
     m_ocio = tipo.isin({c.upper() for c in fora_da_carga})
     m_setup = grupo == cad.GRUPO_SETUP
     # Cada hora numa categoria só, na ordem da estratificação abaixo: um grupo forçado (PRODUCAO -> SETUP) contava a
-    # hora em setup E em produção, e o improdutivo ficava negativo (auditoria de 2026-11-10). Sem regra não há sobreposição.
+    # hora em setup E em produção, e o improdutivo ficava negativo. Sem regra não há sobreposição.
     m_plan = m_plan & ~m_fora
     m_ocio = m_ocio & ~(m_fora | m_plan)
     m_setup = m_setup & ~(m_fora | m_plan | m_ocio)
@@ -194,7 +193,7 @@ def preparar_producao(tabela):
 
 
 def _codigo_curto(serie):
-    """"0044" e 44 são o mesmo código para a planilha (o SUMIFS compara número com número): sem os zeros à esquerda."""
+    """"0044" e 44 são o mesmo código para a base (o SUMIFS compara número com número): sem os zeros à esquerda."""
     return _texto(serie).str.upper().str.lstrip("0")
 
 
@@ -298,7 +297,7 @@ def _r(valor, casas=4):
 
 
 def _farol(real, meta, limite, base_apontamentos, menor_melhor=False):
-    """bom / atencao / ruim / None. Base Apontamentos (o ☺ 😐 ☹ da planilha): acima da meta = bom, abaixo do limite = ruim,
+    """bom / atencao / ruim / None. Base Apontamentos (o ☺ 😐 ☹ da base): acima da meta = bom, abaixo do limite = ruim,
     entre os dois = atenção. Base Produção (sem limite): na meta ou acima = bom, abaixo = ruim."""
     if real is None:
         return None
@@ -418,7 +417,7 @@ def _metas(m):
 # ------------------------------------------------------------------ recorte e tela
 
 def _maquinas_do_recorte(indice, modelo, f):
-    """Chaves das máquinas do cadastro que passam nos filtros planta / máquina / setor (os nomes do Produção dos filtros
+    """Chaves das máquinas do cadastro que passam nos filtros planta / máquina / setor (os nomes do sistema de produção dos filtros
     valem para a base Apontamentos pelo par de maquinas.py)."""
     planta = chave_da_planta(f.planta) if f.planta else None
     escolhidas = maquinas_do_filtro(indice, f)
@@ -445,7 +444,7 @@ def _celulas(base, chaves, inicio, fim):
 
 
 def _linhas_da_tabela(celulas, modelo, setor_de, metas):
-    """As linhas de turma/turno (as fixas da planilha, mais "Sem turma" se houver) e o total."""
+    """As linhas de turma/turno (as fixas da base, mais "Sem turma" se houver) e o total."""
     rotulos = list(ROTULOS_LINHA[modelo.linha])
     rotulos += sorted(set(celulas["linha"]) - set(rotulos))
     linhas = []
@@ -525,7 +524,7 @@ def _tendencia(base, chaves, inicio, fim):
 
 def _estratificacao(base, chaves, inicio, fim, carga_total):
     """As horas que não produzem, por código (setup, paradas planejadas, improdutivo, ociosidade...), com as máquinas
-    em que mais pesaram: o que as abas "Impr" e "Estr" da planilha mostravam (aqui com todos os códigos)."""
+    em que mais pesaram: o que as abas "Impr" e "Estr" da base mostravam (aqui com todos os códigos)."""
     c = base.codigos[base.codigos["maquina"].isin(chaves)]
     if inicio is not None:
         c = c[(c["_dia"] >= pd.Timestamp(inicio)) & (c["_dia"] <= pd.Timestamp(fim))]

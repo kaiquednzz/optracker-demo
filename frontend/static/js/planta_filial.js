@@ -364,26 +364,6 @@ const PLANTA_FILIAL = {
             "h": 846
         }
     ],
-    "liderCorte": {
-        "de": [
-            2875,
-            2600
-        ],
-        "ate": [
-            2875,
-            3160
-        ]
-    },
-    "liderColagem": {
-        "de": [
-            2250,
-            3650
-        ],
-        "ate": [
-            2250,
-            4350
-        ]
-    },
     "areas": [
         {
             "nome": "Estoque",

@@ -1,9 +1,8 @@
 /*
  * views_resumo.js - tela "Resumo do dia" (#/resumo?dia=2026-10-12&setor=Colagem): como foi um dia de produção (ontem,
- * por padrão), por setor ou de todos, com links para ver os detalhes em cada tela. Pedido do usuário (2026-10-28):
+ * por padrão), por setor ou de todos, com links para ver os detalhes em cada tela. Requisito:
  * "apenas mostrar o resumo do dia de ontem, com links para ver detalhes: quantidade produzida, boa, perda, por setor
  * ou todos, horas paradas, setup total, maiores motivos de perda... com as informações mais claras e relevantes".
- * O fato do dia do GGD (Programa Impressora 24) saiu daqui ("tira de vez, depois revemos"); o código está no Git (commit e0de54e).
  *
  * Redesenho no Prelo (2026-11-21, "compreender rapidamente a situação do dia e decidir onde prestar atenção"):
  *   1. Leitura do dia: o dia numa frase + "Onde olhar" (o que saiu do normal, o motivo que mais pesou, a máquina
@@ -144,7 +143,7 @@ function htmlPlacarResumo(rotulo, valor, sub = "", { classe = "", href = "", dic
 }
 
 /**
- * O dia em números grandes (pedido do usuário, 2026-12-02: "menos texto, mais direto, mais visual"): o que era uma
+ * O dia em números grandes: o que era uma
  * frase longa virou um placar; só fatos da resposta. Ao lado/embaixo, os destaques do dia. Nível 1 (marcas de corte).
  */
 function htmlLeituraDoDia(r, links) {
@@ -284,10 +283,10 @@ function htmlPerdasDoDia(r, links) {
     const hrefMotivo = (m) => doDia("perdas", `&motivo=${encodeURIComponent(m.motivo || m.nome)}${porSetor && m.setor ? `&setor=${encodeURIComponent(m.setor)}` : ""}`);
     // Um setor: os motivos somam a perda dele, então cabem numa rosca. Vários: % de setores diferentes = barras.
     const motivos = !r.motivos.length ? '<p class="indisponivel">Sem perda registrada neste dia.</p>' : !porSetor
-        ? `${subtitulo("Maiores motivos de perda", "O motivo é o que o operador lançou no Produção, não a causa.")}
+        ? `${subtitulo("Maiores motivos de perda", "O motivo é o que o operador lançou no sistema de produção, não a causa.")}
         ${htmlRoscaResumo(r.motivos.map((m) => ({ nome: m.nome, valor: m.perda, href: hrefMotivo(m),
             texto: `${formatarNumero(m.perda)} ${unidadeDe(m)} · ${formatarPercentual(m.pct || 0)}` })), p.perda, compactoDia(p.perda), "perdidas")}`
-        : `${subtitulo("Maior motivo lançado de cada setor", "O motivo é o que o operador lançou no Produção, não a causa.")}
+        : `${subtitulo("Maior motivo lançado de cada setor", "O motivo é o que o operador lançou no sistema de produção, não a causa.")}
         ${htmlBarrasResumo(r.motivos.map((m) => ({ ...m, nome: porSetor ? `${m.setor} · ${m.nome}` : m.nome, motivo: m.nome })), {
             valor: (m) => (porSetor ? m.pct || 0 : m.perda),
             texto: (m) => `${formatarNumero(m.perda)} ${unidadeDe(m)} · ${formatarPercentual(m.pct || 0)}${porSetor ? " do setor" : ""}`,
@@ -328,7 +327,7 @@ function htmlResumo(r) {
     const aviso = r.ultimo_dia_com_dados < r.dia
         ? `<div class="aviso-erro" role="status">O Produção ainda não tem dados de ${escapar(dataBr(r.dia))}: vai até ${escapar(dataBr(r.ultimo_dia_com_dados))}. Escolha outro dia nas setas.</div>`
         : !p.producao ? '<div class="aviso-erro" role="status">Nenhuma produção lançada neste dia (sem dados, ou o dia ainda não foi apontado). Escolha outro dia nas setas.</div>' : "";
-    // A ordem da reunião diária (pauta do Anderson, 2026-11-30): geral → potencial → onde olhar → detalhe. Cada bloco
+    // A ordem da reunião diária (pauta): geral → potencial → onde olhar → detalhe. Cada bloco
     // com data-pauta-bloco pode ficar fora do papel (Imprimir pauta, views_pauta.js).
     const bloco = (nome, html) => `<div class="pauta-bloco" data-pauta-bloco="${nome}">${html}</div>`;
     if (!p.producao) return `${aviso}${htmlLeituraDoDia(r, links)}${htmlTempoDoDia(r, links)}`;

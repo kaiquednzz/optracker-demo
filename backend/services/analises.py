@@ -1,15 +1,15 @@
-"""Análises do painel (estilo Power BI): filtros, período, rankings, motivos de perda e comparação.
+"""Análises do painel: filtros, período, rankings, motivos de perda e comparação.
 
 Regras (combinadas com o usuário):
-- Desempenho = perda % (perda ÷ produzida do Produção). "Melhor" = menor perda; "pior" = maior.
+- Desempenho = perda % (perda ÷ produzida do sistema de produção). "Melhor" = menor perda; "pior" = maior.
 - Rankings de perda % só consideram quem produziu pelo menos `ranking_producao_minima` (configuração),
   para 3 peças com 100% de perda não liderarem.
-- O PERÍODO corta as LINHAS do Produção pela data (produção e perda). A SITUAÇÃO
+- O PERÍODO corta as LINHAS do sistema de produção pela data (produção e perda). A SITUAÇÃO
   (Excedida/Quebra/Dentro da margem) continua sendo a da OP inteira: o planejado é do total, e cortar
   a produção ao meio criaria Quebras falsas. Entram as OPs com alguma linha no período.
 - O STATUS (Aberta/Encerrada/Cancelada, do ERP) é o que a tela usa para filtrar e contar OPs; a situação
   continua disponível na API, mas sem destaque.
-- O Apontamentos (apontamento) não entra aqui: tudo vem do Produção.
+- O Apontamentos (apontamento) não entra aqui: tudo vem do sistema de produção.
 """
 import re
 from dataclasses import dataclass, replace
@@ -27,8 +27,8 @@ from backend.utils.numeros import normalizar_op
 from backend.utils.texto import normalizar_texto
 
 
-# O dia da empresa = o dia de produção, das 06:00 às 06:00 (decisão do usuário, 2026-11-10): o `_dia` de toda tela.
-# As linhas do Produção já vêm com ele do banco (dia/mes/ano da view, consultas.Produção); aqui é para quem só tem o instante.
+# O dia da empresa = o dia de produção, das 06:00 às 06:00: o `_dia` de toda tela.
+# As linhas do sistema de produção já vêm com ele do banco (dia/mes/ano da view, consultas.Produção); aqui é para quem só tem o instante.
 INICIO_DO_DIA = timedelta(hours=6)
 
 
@@ -60,12 +60,12 @@ class ItemNaoEncontrado(LookupError):
     """Item pedido para comparar não existe (vira 404)."""
 
 
-# Sem "operador": no Produção a perda e as peças boas vêm lançadas por operadores diferentes (no banco, 99,99% da perda com
+# Sem "operador": no sistema de produção a perda e as peças boas vêm lançadas por operadores diferentes (no banco, 99,99% da perda com
 # um operador sem nenhuma GoodPieces na mesma OP × máquina × dia × turno; auditoria de 2026-11-10). O filtro operador=
 # continua (só corta linhas); a quantidade de perda lançada por operador fica na tela Perdas.
 DIMENSOES = {"faca": "Faca", "op": "OP", "maquina": "Máquina", "cliente": "Cliente", "produto": "Produto",
              "turno": "Turno", "turma": "Turma"}
-SEM_RANKING_POR_OPERADOR = ("Não há ranking por operador: no Produção a perda e as peças boas vêm lançadas por "
+SEM_RANKING_POR_OPERADOR = ("Não há ranking por operador: no sistema de produção a perda e as peças boas vêm lançadas por "
                             "operadores diferentes.")
 
 # medida -> (rótulo, "menor é melhor"?)
@@ -91,7 +91,7 @@ def _mes_passado(hoje):
 
 
 # Períodos pelo calendário de hoje (e não pelo último dia com dados, como os "últimos N dias"):
-# "ontem" é ontem mesmo, ainda que o Produção não tenha nada nesse dia. Semana = segunda a domingo.
+# "ontem" é ontem mesmo, ainda que o sistema de produção não tenha nada nesse dia. Semana = segunda a domingo.
 PERIODOS_DO_CALENDARIO = {
     "hoje": lambda hoje: (hoje, hoje),
     "ontem": lambda hoje: (hoje - timedelta(days=1),) * 2,
@@ -130,7 +130,7 @@ class Filtros:
     lote: str = ""            # a OP produziu ou consumiu o lote
 
 
-# Filtros que aceitam vários valores (como no Power BI), separados por "|": maquina=Impressora 02|Impressora 01|Impressora 03.
+# Filtros que aceitam vários valores, separados por "|": maquina=Impressora 02|Impressora 01|Impressora 03.
 SEPARADOR = "|"
 
 
@@ -163,7 +163,7 @@ def _data(texto, nome):
     return valor
 
 
-# Operador genérico dos monitores do Produção: não é uma pessoa (o mesmo critério dos Registros da OP).
+# Operador genérico dos monitores do sistema de produção: não é uma pessoa (o mesmo critério dos Registros da OP).
 _USUARIOS_GENERICOS = ("usuario padrao", "usuário padrão")
 NAO_IDENTIFICADO = "Não identificado"
 
@@ -218,7 +218,7 @@ def _datas_do_producao(indice):
 
 
 def referencia(indice):
-    """Último dia com linhas no Produção (pode ser o de hoje, ainda pela metade: a tela Agora na fábrica e o Resumo usam)."""
+    """Último dia com linhas no sistema de produção (pode ser o de hoje, ainda pela metade: a tela Agora na fábrica e o Resumo usam)."""
     ultimo = _datas_do_producao(indice).max()
     return ultimo.date() if pd.notna(ultimo) else date.today()
 
@@ -232,7 +232,7 @@ def dia_em_andamento():
 def ultimo_dia_completo(indice):
     """Onde terminam os "últimos N dias" e o "este mês": o último dia com dados, sem o dia em andamento. Com a leitura
     das 7h, 12h e 15h o último dia com dados é o de hoje pela metade, e comparado com dias inteiros dava queda falsa
-    (auditoria de 2026-11-10)."""
+."""
     return min(referencia(indice), dia_em_andamento() - timedelta(days=1))
 
 
@@ -348,7 +348,7 @@ def _algum_texto(serie, lista):
 def aplicar_filtros(indice, f, periodo=None, linhas=None):
     """Linhas que passam nos filtros (o período vem já resolvido).
 
-    Por padrão, as do Produção. `linhas` pode ser outra tabela com as mesmas colunas (op, maquina, cliente,
+    Por padrão, as do sistema de produção. `linhas` pode ser outra tabela com as mesmas colunas (op, maquina, cliente,
     faca, produto, _dia, _turno, _operador), como a tabela de perdas por motivo (perdas.py).
     """
     linhas = preparar_producao(indice) if linhas is None else linhas
@@ -367,7 +367,7 @@ def aplicar_filtros(indice, f, periodo=None, linhas=None):
     for campo in ("cliente", "faca", "produto"):
         if getattr(f, campo):
             casa = _algum_texto(linhas[campo], valores(getattr(f, campo)))
-            if campo == "cliente" and "cliente_producao" in linhas:      # o grupo do Produção também vale ("JBS")
+            if campo == "cliente" and "cliente_producao" in linhas:      # o grupo do sistema de produção também vale ("Grupo Alfa")
                 casa |= _algum_texto(linhas["cliente_producao"], valores(f.cliente))
             mascara &= casa
     if f.turno:
@@ -414,7 +414,7 @@ def ops_das_maquinas(indice, f):
 def ops_dos_materiais(indice, f):
     """OPs do filtro de material (tinta, verniz, cartão...: na arte OU consumiu) e de lote (produziu OU consumiu),
     as mesmas regras da lista de OPs (analisador). Vários valores = qualquer um deles; material e lote juntos =
-    os dois. Sem a fonte de materiais (planilhas, banco fora do ar): nenhuma OP, nunca "todas"."""
+    os dois. Sem a fonte de materiais (bases, banco fora do ar): nenhuma OP, nunca "todas"."""
     m = materiais.de_indice(indice)
     conjuntos = []
     if f.material:
@@ -433,8 +433,7 @@ def chave_da_planta(valor):
 
 
 def _mascara_planta(indice, linhas, valor):
-    """Só as linhas das máquinas da planta (decisão do usuário, 2026-10-09: escolhida uma planta, nenhum número,
-    gráfico ou ranking traz máquina da outra). Uma OP que rodou nas duas entra só com a parte desta planta;
+    """Só as linhas das máquinas da planta. Uma OP que rodou nas duas entra só com a parte desta planta;
     máquina sem planta cadastrada fica fora (só aparece em "Ambas")."""
     planta = chave_da_planta(valor)
     if planta is None:
@@ -473,7 +472,7 @@ def kpis(indice, linhas):
     }
 
 
-# Dimensão -> coluna das linhas do Produção. Turno como as outras telas o mostram (preparar_producao).
+# Dimensão -> coluna das linhas do sistema de produção. Turno como as outras telas o mostram (preparar_producao).
 _COLUNA_DA_DIMENSAO = {"turno": "_turno"}
 
 
@@ -556,7 +555,7 @@ def lista_ops(indice, linhas, todas_as_plantas=None, limite=LIMITE_LISTA_OPS):
     """As OPs dos filtros (as que mais produziram primeiro): produção e perda do recorte, situação da OP inteira.
 
     `todas_as_plantas` = as mesmas linhas sem o filtro de planta: as OPs são as que passaram pela planta, mas os
-    números de cada uma somam as duas plantas (decisão do usuário, 2026-10-09: na lista, o total da OP)."""
+    números de cada uma somam as duas plantas."""
     if linhas.empty:
         return {"total": 0, "itens": []}
     if todas_as_plantas is not None:
@@ -643,7 +642,7 @@ def lista_op_maquina(indice, linhas, limite=LIMITE_LISTA_OPS):
 
 
 def motivos_perda(linhas, tabela=None, limite=LIMITE_MOTIVOS):
-    """De onde vem a perda (Pareto): os motivos do Produção (SETUP, VIRANDO...), do maior para o menor.
+    """De onde vem a perda (Pareto): os motivos do sistema de produção (SETUP, VIRANDO...), do maior para o menor.
 
     `tabela` = a tabela de perdas por motivo da tela Perdas (perdas.montar_tabela), com os mesmos filtros. A
     perda é a soma dos motivos (ver indice.py), então os itens fecham com o total. Sem `tabela`, ela é montada
@@ -765,7 +764,7 @@ LIMITE_MATERIAIS_NA_LISTA = 2000
 
 
 def opcoes_do_inicio(indice):
-    """Listas dos filtros a mais do Início: turnos, operadores e turmas do Produção (operadores e turmas de quem mais
+    """Listas dos filtros a mais do Início: turnos, operadores e turmas do sistema de produção (operadores e turmas de quem mais
     produziu) e os materiais das OPs (tinta, verniz, cartão...; os mais usados, com a descrição). Lote se digita:
     são dezenas de milhares. `materiais_indisponivel` = por que não há materiais (a tela esconde o campo)."""
     producao = preparar_producao(indice)
@@ -830,7 +829,7 @@ def comparar(indice, tipo, itens, planta=""):
     for item in itens:
         nome, linhas = _linhas_do_item(indice, tipo, item)
         if linhas.empty:
-            raise ItemNaoEncontrado(f"{TIPOS_COMPMATRIZO[tipo]} {item} não encontrada no Produção.")
+            raise ItemNaoEncontrado(f"{TIPOS_COMPMATRIZO[tipo]} {item} não encontrada no sistema de produção.")
         if por_planta and tipo != "op":
             linhas = linhas[_mascara_planta(indice, linhas, por_planta)]
             if linhas.empty:

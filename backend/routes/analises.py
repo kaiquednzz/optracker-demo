@@ -112,7 +112,7 @@ def opcoes_paradas():
 @bp.get("/analise/performance")
 @respostas.guardada
 def analise_performance():
-    """Performance: peças boas ÷ velocidade planejada do Produção (RunSpeed) × horas em produção, com os filtros da tela."""
+    """Performance: peças boas ÷ velocidade planejada do sistema de produção (RunSpeed) × horas em produção, com os filtros da tela."""
     a = request.args
     return jsonify(performance.analise(
         dados.obter_indice(), analises.filtros_de(a), turma=a.get("turma", ""),
@@ -160,7 +160,7 @@ def opcoes_performance():
 @bp.get("/analise/oee")
 @respostas.guardada
 def analise_oee():
-    """OEE de uma base (modelo=producao|apontamentos): as planilhas de OEE, por setor, máquina e turma/turno, no período."""
+    """OEE de uma base (modelo=producao|apontamentos): as bases de OEE, por setor, máquina e turma/turno, no período."""
     a = request.args
     return jsonify(oee.analise(dados.obter_indice(), analises.filtros_de(a), modelo=a.get("modelo", "producao")))
 

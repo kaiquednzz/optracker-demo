@@ -1,12 +1,12 @@
 /*
- * views_oee.js - tela "OEE": as duas planilhas de OEE que iam por e-mail, calculadas pelo sistema.
+ * views_oee.js - tela "OEE": as duas bases de OEE que iam por e-mail, calculadas pelo sistema.
  *
  * Usa o motor de telas de análise do app.js (TELAS_ANALISE): filtros e base na URL (#/oee?modelo=apontamentos&periodo=mes),
  * o menu "⋯" de cada visual e o Exportar para Excel. A resposta vem de /api/analise/oee.
  *
  * Regra dos números (backend/services/oee.py; design em docs/superpowers/specs/2026-10-21-oee-design.md): as contas de
- * cada planilha, linha a linha. OEE = Disponibilidade × Performance × Qualidade. Cada base é uma aba, com as máquinas,
- * as linhas (turma na base Produção, turno na base Apontamentos) e as metas da planilha dela.
+ * cada base, linha a linha. OEE = Disponibilidade × Performance × Qualidade. Cada base é uma aba, com as máquinas,
+ * as linhas (turma na base Produção, turno na base Apontamentos) e as metas da base dela.
  */
 
 const OEE_PADRAO = { planta: "", periodo: "mes", periodo_de: "", periodo_ate: "", maquina: "", setor: "", modelo: "producao" };
@@ -27,7 +27,7 @@ function pctOee(v, casas = 1) {
     return v === null || v === undefined ? "–" : `${numeroBr(v * 100, casas)}%`;
 }
 
-/** Horas em decimal (só no OEE, pedido do usuário, 2026-11-23: como nas planilhas de OEE). */
+/** Horas em decimal (só no OEE, requisito, 2026-11-23: como nas bases de OEE). */
 function horasDecimaisOee(h, casas = 1) {
     return h === null || h === undefined ? "–" : numeroBr(h, casas);
 }
@@ -128,7 +128,7 @@ function htmlCartaoSetorOee(s, d, i) {
         <p class="oee-conta">
             ${htmlFatorOee("Disponibilidade", t.disponibilidade, s.metas.disponibilidade, t.farol.disponibilidade, "Horas produtivas ÷ tempo de carga.")}
             <span class="oee-sinal" aria-hidden="true">×</span>
-            ${htmlFatorOee("Performance", t.performance, s.metas.performance, t.farol.performance, "Velocidade real ÷ velocidade padrão (Standard) da planilha de OEE. Não é o mesmo número da tela Performance, que usa a velocidade do Produção × o fator da diretoria e as horas em produção.")}
+            ${htmlFatorOee("Performance", t.performance, s.metas.performance, t.farol.performance, "Velocidade real ÷ velocidade padrão (Standard) da base de OEE. Não é o mesmo número da tela Performance, que usa a velocidade do sistema de produção × o fator de ajuste e as horas em produção.")}
             <span class="oee-sinal" aria-hidden="true">×</span>
             ${htmlFatorOee("Qualidade", t.qualidade, s.metas.qualidade, t.farol.qualidade, d.modelo === "producao" ? "Peças boas ÷ (peças boas + Scrap)." : "1 − (acerto + virando) ÷ (produção + acerto + virando).")}
         </p>
@@ -163,8 +163,8 @@ function gruposOee(d) {
 
 function colunasOee(d, paraExcel = false) {
     const apontamentos = d.modelo === "apontamentos";
-    // Horas em decimal só no OEE (pedido do usuário, 2026-11-23: como nas planilhas de OEE); o setup médio fica em h:mm,
-    // como as metas da planilha ("1:21").
+    // Horas em decimal só no OEE; o setup médio fica em h:mm,
+    // como as metas da base ("1:21").
     const hora = (h) => horasDecimaisOee(h, paraExcel ? 2 : 1);
     const minuto = (m) => (m === null || m === undefined ? "–" : horasMinutos(m / 60));
     const vazio = (v) => v === null || v === undefined;
@@ -338,7 +338,7 @@ function htmlEstratificacaoOee(d) {
     }));
     const categorias = e.categorias.map((c) => `${c.nome} ${horasOee(c.horas)}`).join(" · ");
     return htmlVisual("estratificacao", "Horas não produtivas por código",
-        `Setup, paradas planejadas, horas improdutivas e ociosidade, por código ${d.modelo === "producao" ? "de status do Produção" : "de apontamento"}. Passe o mouse sobre uma barra para ver as máquinas.`,
+        `Setup, paradas planejadas, horas improdutivas e ociosidade, por código ${d.modelo === "producao" ? "de status do sistema de produção" : "de apontamento"}. Passe o mouse sobre uma barra para ver as máquinas.`,
         `${grafBarras(itens, { classe: "perda", vazio: "Nenhuma hora não produtiva no período." })}
         ${categorias ? `<p class="grafico-dica texto-suave">${escapar(`Total: ${categorias}.`)}${e.total > e.itens.length ? escapar(` ${e.itens.length} de ${e.total} códigos.`) : ""}</p>` : ""}`,
         { dados: dadosDoVisualOee });
@@ -350,12 +350,12 @@ function htmlContaOee(d) {
     const producao = d.modelo === "producao";
     const passos = producao ? [
         ["Horas tripuladas", "Horas de todos os códigos de status, menos Fora de turno."],
-        ["Tempo de carga", `Horas tripuladas menos a Parada Planejada I (classificação do código no Produção, ex.: manutenção preventiva) e a ociosidade (${(d.regras && d.regras.codigos_fora_da_carga || []).join(", ") || "nenhum código"}). A Parada Planejada II (setup, refeição) continua na carga.`],
+        ["Tempo de carga", `Horas tripuladas menos a Parada Planejada I (classificação do código no sistema de produção, ex.: manutenção preventiva) e a ociosidade (${(d.regras && d.regras.codigos_fora_da_carga || []).join(", ") || "nenhum código"}). A Parada Planejada II (setup, refeição) continua na carga.`],
         ["Improdutivo", "Horas que não são parada planejada, fora de turno, ociosidade, setup nem produção."],
         ["Disponibilidade", "Horas produtivas (classificação Produção) ÷ tempo de carga."],
         ["Performance", "(GoodPieces + Scrap) ÷ horas produtivas ÷ velocidade padrão da máquina. Máquinas de colagem: não calculada (padrão em m/min)."],
         ["Qualidade", "GoodPieces ÷ (GoodPieces + Scrap)."],
-        ["Cumprimento de parâmetros", "Velocidade real ÷ média da velocidade planejada (RunSpeed) do Produção."],
+        ["Cumprimento de parâmetros", "Velocidade real ÷ média da velocidade planejada (RunSpeed) do sistema de produção."],
     ] : [
         ["Horas tripuladas", `Horas apontadas, menos as dos códigos fora do OEE (${d.regras.codigos_fora_do_oee.join(", ")}), que vão só para o total do fechamento de custos.`],
         ["Tempo de carga", "Horas tripuladas menos as paradas planejadas (classificação do código de apontamento)."],
@@ -369,20 +369,20 @@ function htmlContaOee(d) {
         "O período é o do filtro; não há data digitada manualmente.",
         "Máquinas desativadas (Impressora 25, Máquina 04) não aparecem.",
         ...(producao ? [
-            "Grupos dos códigos conforme o cadastro atual do Produção (ex.: 0232 MANUTENCAO PREVENTIVA é do grupo Manutenção).",
-            "Meta de Qualidade das impressoras corrigida (a planilha exibia a meta de Disponibilidade).",
-            "Dia de produção do Produção: a turma da noite conta no dia em que começou.",
+            "Grupos dos códigos conforme o cadastro atual do sistema de produção (ex.: 0232 MANUTENCAO PREVENTIVA é do grupo Manutenção).",
+            "Meta de Qualidade das impressoras corrigida (a base exibia a meta de Disponibilidade).",
+            "Dia de produção do sistema de produção: a turma da noite conta no dia em que começou.",
         ] : [
             "Apenas as máquinas que não estão na Base Produção.",
             "Códigos fora do OEE (refeição etc.) também ficam fora das horas improdutivas.",
         ]),
     ];
     return htmlVisual("conta", "Metodologia de cálculo",
-        "Fórmulas aplicadas e diferenças em relação às planilhas de OEE.",
+        "Fórmulas aplicadas e diferenças em relação às bases de OEE.",
         `<div class="oee-conta-texto">
             <dl>${passos.map(([t, txt]) => `<dt>${escapar(t)}</dt><dd>${escapar(txt)}</dd>`).join("")}
                 <dt>OEE</dt><dd>Disponibilidade × Performance × Qualidade.</dd></dl>
-            <h4>Diferenças em relação às planilhas</h4>
+            <h4>Diferenças em relação às bases</h4>
             <ul>${diferencas.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>
         </div>`, { classe: "visual-largo", dados: dadosDoVisualOee });
 }

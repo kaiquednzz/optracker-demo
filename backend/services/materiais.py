@@ -25,7 +25,7 @@ from backend.utils.texto import normalizar_texto
 GRUPOS_TINTA = {"TIN", "TIN_INT"}      # TIN = tinta comprada; TIN_INT = formulada na casa
 GRUPOS_VERNIZ = {"VERN"}
 NAO_E_LOTE = {"UNICO"}                 # palete retornável e outros itens sem controle de lote
-SEM_FONTE = "Arte, tintas e lotes vêm só do banco (as planilhas não têm)."
+SEM_FONTE = "Arte, tintas e lotes vêm só do banco (as bases não têm)."
 # As imagens da pasta das artes (conferido em 2026-10-15): quase todas .jpg/.JPG, algumas .png e .bmp.
 EXTENSOES_ARTE = (".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG", ".bmp", ".BMP")
 # O código da estrutura vira nome de arquivo: só letras, números, ponto, hífen e sublinhado (nada de "..", "\").
@@ -132,7 +132,7 @@ def _tabelas_de_sugestao(m, ops_do_indice):
 
 
 def de_indice(indice):
-    """O preparo do índice carregado (guardado nele); None quando a fonte não veio (planilhas, banco fora do ar)."""
+    """O preparo do índice carregado (guardado nele); None quando a fonte não veio (bases, banco fora do ar)."""
     if getattr(indice, "materiais", None) is None:
         return None
     m = indice.derivados.get("materiais")
@@ -150,7 +150,7 @@ def indisponivel(indice):
 
 
 def nome_do_material(m, codigo):
-    """Descrição do item no estoque ("Form Azul IBR PMS 280..."); None se o sistema não conhece o código."""
+    """Descrição do item no estoque ("Form Azul PMS 280..."); None se o sistema não conhece o código."""
     if not m or not _codigo(codigo):
         return None
     linhas = m["linhas"]

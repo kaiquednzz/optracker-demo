@@ -3,12 +3,12 @@
 Regras (design em docs/superpowers/specs/2026-10-09-perdas-por-etapa-design.md):
 - Fonte opcional "perdas_etapa": um lançamento de perda por linha, com o código de status que a MÁQUINA estava
   rodando no instante do lançamento (o operador lança a perda em cima da etapa atual). Só o banco tem esse
-  horário; nas planilhas, só o demo.
-- Etapa (nível de cima): Setup = grupo SETUP ou código SETUP (decisão do usuário); Produção = classificação
-  "Produção" do Produção; Paradas = o resto (o grupo do Produção fica como detalhe); Não identificada = sem código.
-- O total sem filtro de etapa/código é o mesmo Scrap da aba Motivos (conferido no banco: peças = ABS(Qty)).
+  horário; nas bases, só o demo.
+- Etapa (nível de cima): Setup = grupo SETUP ou código SETUP; Produção = classificação
+  "Produção" do sistema de produção; Paradas = o resto (o grupo do sistema de produção fica como detalhe); Não identificada = sem código.
+- O total sem filtro de etapa/código é o mesmo Scrap da aba Motivos (Conferido: peças = ABS(Qty)).
   A perda é a soma dos motivos (indice.py): `limitar_a_perda` corta o Scrap sem motivo dos lançamentos.
-- O motivo não entra aqui (decisão do usuário): a etapa é o que importa.
+- O motivo não entra aqui: a etapa é o que importa.
 """
 from datetime import timedelta
 
@@ -50,7 +50,7 @@ def _chave(serie):
 
 
 def etapas_de(codigo, grupo, classificacao):
-    """Séries (código, grupo e classificação do Produção) -> etapa de cada linha. Função pura."""
+    """Séries (código, grupo e classificação do sistema de produção) -> etapa de cada linha. Função pura."""
     cod, grp, cls = _chave(codigo), _chave(grupo), _chave(classificacao)
     grupos = {normalizar_texto(g) for g in config.GRUPOS_DE_TEMPO}
     codigos = {normalizar_texto(c) for c in config.CODIGOS_DE_SETUP}
@@ -68,7 +68,7 @@ def preparar(tabela, ops=None):
     """Fonte "perdas_etapa" padronizada -> lançamentos com etapa e as colunas dos filtros. Função pura.
 
     `ops` (o resumo por OP do índice, indexado pela OP) troca o cliente pelo principal (o do Apontamentos), como
-    no resto das telas; o do Produção fica em "cliente_producao". Faca e produto vazios vêm da OP.
+    no resto das telas; o do sistema de produção fica em "cliente_producao". Faca e produto vazios vêm da OP.
     """
     t = tabela.reset_index(drop=True).copy()
     for coluna in _TEXTOS:
@@ -76,7 +76,7 @@ def preparar(tabela, ops=None):
     t["perda"] = pd.to_numeric(t["perda"], errors="coerce").abs()
     t["lancado_em"] = pd.to_datetime(t["lancado_em"], errors="coerce")
     t = t[t["lancado_em"].notna() & (t["perda"] > 0)].reset_index(drop=True)
-    # Dia = o dia de produção (06:00–06:00) do lançamento, o mesmo das linhas do Produção.
+    # Dia = o dia de produção (06:00–06:00) do lançamento, o mesmo das linhas do sistema de produção.
     dia = pd.to_datetime(t["data"], errors="coerce").dt.normalize() if "data" in t else None
     pelo_horario = dia_de_producao(t["lancado_em"])
     t["_dia"] = dia.fillna(pelo_horario) if dia is not None else pelo_horario
@@ -149,7 +149,7 @@ def _int(valor):
 
 
 def _num(valor):
-    """Peças de um lançamento: inteiro quando é inteiro (o Produção às vezes tem frações)."""
+    """Peças de um lançamento: inteiro quando é inteiro (o sistema de produção às vezes tem frações)."""
     valor = float(valor)
     return int(valor) if valor.is_integer() else round(valor, 2)
 

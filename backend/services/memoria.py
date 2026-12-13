@@ -1,7 +1,6 @@
 """Quanto cada parte do índice ocupa na memória (Área técnica: GET /api/diagnostico/memoria).
 
-Serve para decidir o que cortar com número, não com chute (pedido do usuário, 2026-10-21: "o optracker precisa ser
-leve"). Cada objeto Python é contado UMA vez, mesmo que apareça em várias tabelas: os textos repetidos são
+Serve para decidir o que cortar com número, não com chute. Cada objeto Python é contado UMA vez, mesmo que apareça em várias tabelas: os textos repetidos são
 compartilhados (contrato.compartilhar_textos, sys.intern na leitura), e a conta do pandas (memory_usage(deep=True))
 contaria o mesmo "Impressora 03" 40 mil vezes. Só lê; leva alguns segundos com os dados reais (não fica guardado).
 """

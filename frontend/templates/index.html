@@ -14,7 +14,7 @@
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.svg') }}">
     <!-- Aplicativo instalável (PWA): manifesto, cor da barra e ícones (inclusive iPhone/iPad) -->
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#014e96">
+    <meta name="theme-color" content="#3b3fb6">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="OPTracker">
@@ -36,7 +36,7 @@
 </head>
 
 <body data-tela="inicio" data-sessao="verificando">
-    <!-- Abertura (2026-11-24): uma vez por sessão; some sozinha em ~2,4 s, com clique/tecla, com "menos movimento" (CSS) -->
+    <!-- Abertura: uma vez por sessão; some sozinha em ~2,4 s, com clique/tecla, com "menos movimento" (CSS) -->
     <div id="abertura" class="abertura" aria-hidden="true">
         <div class="abertura-centro">
             <svg class="abertura-registro" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" pathLength="1"/><circle cx="50" cy="50" r="16" pathLength="1"/><path d="M50 4v92M4 50h92" pathLength="1"/></svg>
@@ -169,7 +169,7 @@
     <script src="{{ url_for('static', filename='js/views_regras.js') }}"></script>
     <script src="{{ url_for('static', filename='js/views_ajuda.js') }}"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-    <div style="position:fixed;right:10px;bottom:8px;z-index:9999;background:#014e96;color:#fff;font:12px Arial,sans-serif;padding:4px 10px;border-radius:999px;opacity:.92">demonstração · dados fictícios</div>
+    <div style="position:fixed;right:10px;bottom:8px;z-index:9999;background:#3b3fb6;color:#fff;font:12px Arial,sans-serif;padding:4px 10px;border-radius:999px;opacity:.92">demonstração · dados fictícios</div>
 </body>
 
 </html>

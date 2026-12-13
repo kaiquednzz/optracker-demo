@@ -5,7 +5,7 @@
  * (#/paradas?periodo=30d&maquina=Impressora 03...), filtro cruzado por clique (Ctrl+clique soma) e o menu "⋯"
  * de cada visual. Aqui só se monta o HTML; a resposta vem de /api/analise/paradas.
  *
- * Regra dos números (backend/services/paradas.py): cada parada é um código de status lançado no Produção que não é
+ * Regra dos números (backend/services/paradas.py): cada parada é um código de status lançado no sistema de produção que não é
  * produção nem setup (o setup tem a tela dele), com início e fim. Por padrão, só as paradas dentro do turno:
  * "fora do turno" (máquina sem turno programado) aparece só quando escolhido no filtro "Classe".
  * Duração, minutos e horas usam as funções da tela Setup (duracao, contagem, dataHoraCurta).
@@ -21,7 +21,7 @@ const PARADAS_FILTROS = ["planta", "periodo", "periodo_de", "periodo_ate", "op",
     "cliente", "produto", "turno", "operador", "status"];
 const CAMPOS_PARADAS = ["maquina", "setor", "faca", "cliente", "produto", "op", "turno", "operador", "parada", "grupo", "classe"];
 
-/** Classe da parada (Classificacao do Produção). "" = as paradas dentro do turno (o padrão). */
+/** Classe da parada (Classificacao do sistema de produção). "" = as paradas dentro do turno (o padrão). */
 const CLASSES_PARADA = [["", "Paradas no turno"], ["nao_planejada", "Não planejadas"], ["planejada", "Planejadas"],
     ["fora_turno", "Fora do turno"], ["todas", "Tudo (com fora do turno)"]];
 const NOME_CLASSE = { nao_planejada: "Não planejada", planejada: "Planejada", fora_turno: "Fora do turno", outra: "Sem classificação" };
@@ -71,7 +71,7 @@ function htmlVereditoParadas(d, p, cor) {
     const seletor = htmlSeletorNaAnalise(p, todos, { campo: "parada", excluir: "parada_excluir", singular: "tipo de parada", titulo: "Paradas na análise" });
     if (!a.minutos || !itens.length) {
         return `<section class="cartao veredito" aria-label="Resumo">
-            <p class="veredito-frase">Nenhuma parada registrada no Produção com estes filtros.</p>
+            <p class="veredito-frase">Nenhuma parada registrada no sistema de produção com estes filtros.</p>
             <p class="texto-suave">Amplie o período ou tire algum filtro.</p><div class="veredito-rodape">${seletor}</div></section>`;
     }
     const principal = itens[0];
@@ -108,16 +108,16 @@ function htmlKpisParadas(d, p) {
         ${grafKpi({ rotulo: `Tempo parado ${logoMini("producao")}`, valor: horas(a), anterior: b.minutos === undefined ? null : horas(b),
             formato: "horas", menorMelhor: true, classe: "tem-perda",
             observacao: `em ${contagem(a.dias, "dia", "dias")} e ${contagem(a.maquinas, "máquina", "máquinas")}`,
-            ajuda: "Soma do tempo de todas as paradas lançadas no Produção (não conta produção nem setup)." })}
+            ajuda: "Soma do tempo de todas as paradas lançadas no sistema de produção (não conta produção nem setup)." })}
         ${grafKpi({ rotulo: "Paradas", valor: a.paradas, anterior: b.paradas, menorMelhor: true,
-            ajuda: "Quantas vezes uma máquina parou e a parada foi lançada no Produção." })}
+            ajuda: "Quantas vezes uma máquina parou e a parada foi lançada no sistema de produção." })}
         ${grafKpi({ rotulo: "Tempo médio de cada parada", valor: a.media_parada, anterior: b.media_parada, formato: "minutos", menorMelhor: true,
             ajuda: "Tempo parado dividido pelo número de paradas." })}
         ${grafKpi({ rotulo: "Parado sem motivo", valor: ni.minutos ? ni.minutos / 60 : 0,
             anterior: niAnterior ? niAnterior.minutos / 60 : null, formato: "horas", menorMelhor: true, classe: "tem-perda",
             observacao: ni.minutos ? `${formatarPercentual(ni.pct)} do tempo parado` : "nenhuma",
             filtro: codigoNi ? { campo: "parada", valor: codigoNi, ativo: filtroTem(p.parada, codigoNi) } : null,
-            ajuda: `A máquina parou e ninguém informou o motivo no Produção (código ${codigoNi || "de parada não identificada"}). Clique para ver só essas paradas.` })}
+            ajuda: `A máquina parou e ninguém informou o motivo no sistema de produção (código ${codigoNi || "de parada não identificada"}). Clique para ver só essas paradas.` })}
     </div>`;
 }
 
@@ -234,9 +234,9 @@ function htmlTendenciaParadas(d, p, cor) {
 
 function marcasDaParada(i) {
     const marcas = [];
-    if (i.nao_identificada) marcas.push('<span class="chip chip-pequeno chip-alerta" title="A máquina parou e ninguém informou o motivo no Produção">sem motivo</span>');
-    if (i.classe === "fora_turno") marcas.push('<span class="chip chip-pequeno" title="Máquina sem turno programado (Tempo fora Turno no Produção)">fora do turno</span>');
-    if (i.suspeito) marcas.push('<span class="chip chip-pequeno chip-alerta" title="Parada muito longa: confira no Produção">longa demais?</span>');
+    if (i.nao_identificada) marcas.push('<span class="chip chip-pequeno chip-alerta" title="A máquina parou e ninguém informou o motivo no sistema de produção">sem motivo</span>');
+    if (i.classe === "fora_turno") marcas.push('<span class="chip chip-pequeno" title="Máquina sem turno programado (Tempo fora Turno no sistema de produção)">fora do turno</span>');
+    if (i.suspeito) marcas.push('<span class="chip chip-pequeno chip-alerta" title="Parada muito longa: confira no sistema de produção">longa demais?</span>');
     return marcas.join(" ");
 }
 
@@ -257,7 +257,7 @@ function htmlListaParadas(d, p, cor) {
     if (l.total > l.itens.length) avisos.push(`Mostrando as ${formatarNumero(l.itens.length)} paradas mais recentes de ${formatarNumero(l.total)}. Use os filtros para afunilar.`);
     const q = d.qualidade;
     if (q.minutos_sem_op > 0) avisos.push(`${duracao(q.minutos_sem_op)} de parada foram lançados com a máquina sem OP: contam no tempo da máquina.`);
-    if (q.paradas_suspeitas > 0) avisos.push(`${q.paradas_suspeitas === 1 ? "1 parada passou" : `${formatarNumero(q.paradas_suspeitas)} paradas passaram`} de ${duracao(q.limite_suspeito)} (marcadas como "longa demais?"): entram na conta, mas vale conferir no Produção.`);
+    if (q.paradas_suspeitas > 0) avisos.push(`${q.paradas_suspeitas === 1 ? "1 parada passou" : `${formatarNumero(q.paradas_suspeitas)} paradas passaram`} de ${duracao(q.limite_suspeito)} (marcadas como "longa demais?"): entram na conta, mas vale conferir no sistema de produção.`);
     if (q.sem_fim || q.duracao_invalida) avisos.push(`${formatarNumero(q.sem_fim + q.duracao_invalida)} códigos ficaram fora por estarem em andamento ou com fim antes do início.`);
     return htmlVisual("lista", `Paradas lançadas <span class="contagem-titulo">${formatarNumero(l.total)}</span>`,
         "Cada parada lançada, da mais recente para a mais antiga. Clique no título de uma coluna para ordenar (pela duração, por exemplo).",
@@ -274,7 +274,7 @@ function htmlParadasVisuais(d, p) {
     if (d.indisponivel) {
         return `<section class="cartao secao setup-indisponivel" role="status">
             <h2>As paradas não estão disponíveis agora</h2>
-            <p>A leitura dos códigos de status do Produção falhou na última atualização; o resto do sistema continua normal. Para tentar de novo, clique em "Atualizar", no rodapé.</p>
+            <p>A leitura dos códigos de status do sistema de produção falhou na última atualização; o resto do sistema continua normal. Para tentar de novo, clique em "Atualizar", no rodapé.</p>
             <p class="texto-suave">Motivo: ${escapar(d.indisponivel)}</p>
         </section>`;
     }

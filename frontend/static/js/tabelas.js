@@ -1,5 +1,5 @@
 /*
- * tabelas.js - ordenar e filtrar qualquer tabela, como no Excel / Power BI.
+ * tabelas.js - ordenar e filtrar qualquer tabela, como no Excel.
  *
  * Como usar: basta a tabela ter o atributo data-tabela="nome-unico". Ao aparecer na tela ela ganha:
  *   - clique no título da coluna: ordena (crescente -> decrescente -> ordem original);
@@ -7,7 +7,7 @@
  *     seleção ("Selecionar tudo") e, em colunas de números, uma faixa "de ... até";
  *   - uma linha "Mostrando X de Y · Limpar filtros" quando há filtro.
  * Ordem e filtros de cada tabela ficam guardados enquanto a página estiver aberta (o mesmo
- * data-tabela redesenhado volta com eles), igual a uma planilha.
+ * data-tabela redesenhado volta com eles), igual a uma base.
  *
  * Opções por atributo:
  *   <th data-sem-filtro>     coluna sem ordenar/filtrar (ex.: botões de ação)

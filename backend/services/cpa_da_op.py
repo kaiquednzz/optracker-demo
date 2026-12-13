@@ -61,7 +61,7 @@ def _textos(bruto, manter, coluna):
 
 
 def preparar(bruto, ops_validas=None):
-    """O 2º resultado do TRAFEGO -> Entregas. None (origem sem esse dado: planilhas) continua None.
+    """O 2º resultado do TRAFEGO -> Entregas. None (origem sem esse dado: bases) continua None.
 
     `ops_validas`: só as OPs que o sistema conhece (as outras nunca seriam abertas: não ocupam memória)."""
     if bruto is None:
@@ -96,12 +96,12 @@ def preparar(bruto, ops_validas=None):
 
 
 def da_op(indice, op):
-    """Os lançamentos de CPA da OP (DataFrame com COLUNAS), ou None quando a origem não tem esse dado (planilhas)."""
+    """Os lançamentos de CPA da OP (DataFrame com COLUNAS), ou None quando a origem não tem esse dado (bases)."""
     entregas = getattr(indice, "entregas_cpa", None)
     return None if entregas is None else entregas.da_op(op)
 
 
 def do_palete(indice, palete):
-    """As entradas do palete (DataFrame com COLUNAS_DO_PALETE), ou None quando a origem não tem esse dado (planilhas)."""
+    """As entradas do palete (DataFrame com COLUNAS_DO_PALETE), ou None quando a origem não tem esse dado (bases)."""
     entregas = getattr(indice, "entregas_cpa", None)
     return None if entregas is None else entregas.do_palete(palete)

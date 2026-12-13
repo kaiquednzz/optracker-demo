@@ -1,16 +1,16 @@
 """Setor de cada máquina (Impressoras, Corte e vinco, Colagem...), para filtrar várias máquinas de uma vez.
 
-Pedido do usuário, 2026-10-19: "no lugar de selecionar máquina por máquina, poder filtrar por setor".
-- O setor vem do Produção (CodSetor da view dos trechos de status, fonte `tempos`): nada é deduzido do nome da máquina.
+Requisito: "no lugar de selecionar máquina por máquina, poder filtrar por setor".
+- O setor vem do sistema de produção (CodSetor da view dos trechos de status, fonte `tempos`): nada é deduzido do nome da máquina.
   Uma máquina que aparece em mais de um setor fica com o que mais aparece nos trechos dela.
-- Os trechos só têm 3 meses e o Produção tem 6: a máquina sem trecho na janela (parada há mais tempo) fica com o CodSetor
-  das linhas do Produção dela (`indice.setor_producao`, a mesma view). Máquina do Produção sem setor nenhum: área técnica (`sem_setor`).
+- Os trechos só têm 3 meses e o sistema de produção tem 6: a máquina sem trecho na janela (parada há mais tempo) fica com o CodSetor
+  das linhas do sistema de produção dela (`indice.setor_producao`, a mesma view). Máquina do sistema de produção sem setor nenhum: área técnica (`sem_setor`).
 - No Produção, o "2" no fim é o setor em Planta Matriz (OFFSET2, COLAGEM2...). A planta já é escolhida no cabeçalho,
   então os dois viram um setor só ("Impressoras" + Planta Matriz = as antigas OFFSET2).
-- Nomes como a fábrica fala (NOMES); setor que não está lá aparece com o nome do Produção. O administrador pode trocar um
+- Nomes como a fábrica fala (NOMES); setor que não está lá aparece com o nome do sistema de produção. O administrador pode trocar um
   nome na tela de regras (`maquinas.setores_nomes`): vale na PRÓXIMA carga, pela foto tirada no começo dela (`aplicar_regras`,
   `usando`, `publicar`: as telas leem sempre os nomes do índice que está no ar).
-- Sem a fonte `tempos`: valem os setores das linhas do Produção. Sem nenhum dos dois: nenhum setor (o filtro some da tela;
+- Sem a fonte `tempos`: valem os setores das linhas do sistema de produção. Sem nenhum dos dois: nenhum setor (o filtro some da tela;
   um link com setor= não traz nada, nunca tudo).
 """
 import re
@@ -20,7 +20,7 @@ import pandas as pd
 
 from backend.utils.vigente import Vigente
 
-# Nome no Produção (sem o "2") -> nome na tela. É o PADRÃO do código; o que vale é o da foto da carga (nomes()).
+# Nome no sistema de produção (sem o "2") -> nome na tela. É o PADRÃO do código; o que vale é o da foto da carga (nomes()).
 NOMES = {"OFFSET": "Impressoras", "CORTE E VINCO": "Corte e vinco", "COLAGEM": "Colagem", "Destaque 01 02": "Destaque 01"}
 _vigente = Vigente(MappingProxyType(dict(NOMES)))
 
@@ -58,7 +58,7 @@ def codigo_base(codigo):
 
 
 def nome_do_setor(codigo):
-    """CodSetor do Produção -> nome na tela ("OFFSET2" -> "Impressoras"; "GUILHOTINA2" -> "Guilhotina")."""
+    """CodSetor do sistema de produção -> nome na tela ("OFFSET2" -> "Impressoras"; "GUILHOTINA2" -> "Guilhotina")."""
     base = codigo_base(codigo)
     if base is None:
         return None
@@ -86,7 +86,7 @@ def _o_que_mais_aparece(t):
 
 
 def setor_no_producao(maquina, setor):
-    """{máquina: CodSetor} das linhas do Produção (o código como veio; o nome na tela é dado em _montar, com as regras)."""
+    """{máquina: CodSetor} das linhas do sistema de produção (o código como veio; o nome na tela é dado em _montar, com as regras)."""
     t = pd.DataFrame({"maquina": maquina, "setor": setor}).dropna()
     t = t.assign(setor=t["setor"].astype(str).str.strip())
     return _o_que_mais_aparece(t[t["setor"] != ""])
@@ -97,7 +97,7 @@ def _montar(indice):
     codigos = {}
     for maquina, codigo in (getattr(indice, "setor_producao", None) or {}).items():
         nome = nome_do_setor(codigo)
-        if nome and maquina not in mapa:     # sem trecho na janela dos tempos: vale o setor das linhas do Produção
+        if nome and maquina not in mapa:     # sem trecho na janela dos tempos: vale o setor das linhas do sistema de produção
             mapa[maquina] = nome
             codigos.setdefault(nome, set()).add(codigo)
     for tabela in (getattr(indice, "tempos", None), getattr(indice, "producao", None)):
@@ -126,14 +126,14 @@ def preparar(indice):
 
 
 def maquinas_dos_setores(indice, nomes):
-    """As máquinas dos setores pedidos (pelo nome na tela; também aceita o código do Produção, "OFFSET2")."""
+    """As máquinas dos setores pedidos (pelo nome na tela; também aceita o código do sistema de produção, "OFFSET2")."""
     s = de_indice(indice)
     procurados = {nome_do_setor(n) for n in nomes} | set(nomes)
     return {m for setor, lista in s["maquinas"].items() if setor in procurados for m in lista}
 
 
 def lista(indice, planta_da_maquina=None, planta=None):
-    """Setores para o filtro: [{"nome", "detalhe" (os códigos do Produção), "maquinas"}], do que tem mais máquinas ao que
+    """Setores para o filtro: [{"nome", "detalhe" (os códigos do sistema de produção), "maquinas"}], do que tem mais máquinas ao que
     tem menos. Com planta, só as máquinas dela (e só os setores com alguma)."""
     s = de_indice(indice)
     itens = []
@@ -144,5 +144,5 @@ def lista(indice, planta_da_maquina=None, planta=None):
             continue
         n = len(maquinas)
         itens.append({"nome": setor, "maquinas": maquinas,
-                      "detalhe": f"{n} máquina{'s' if n != 1 else ''} · no Produção: {', '.join(s['codigos'].get(setor, []))}"})
+                      "detalhe": f"{n} máquina{'s' if n != 1 else ''} · no sistema de produção: {', '.join(s['codigos'].get(setor, []))}"})
     return sorted(itens, key=lambda i: (-len(i["maquinas"]), i["nome"]))

@@ -1,12 +1,12 @@
 """Carregamento das três fontes e do índice em memória.
 
-De ONDE os dados vêm (planilhas hoje, SQL no futuro) é decidido em `fontes.py`; este arquivo não
+De ONDE os dados vêm (bases hoje, SQL no futuro) é decidido em `fontes.py`; este arquivo não
 muda quando a origem mudar.
 
 Comportamento:
 - O carregamento acontece em segundo plano. Enquanto a primeira leitura não termina, a API
   responde 503 "carregando" e a tela mostra o andamento (em vez de ficar travada).
-- Atualizar as planilhas (botão "Atualizar dados" ou POST /api/recarregar) também roda em
+- Atualizar as bases (botão "Atualizar dados" ou POST /api/recarregar) também roda em
   segundo plano: o sistema continua respondendo com os dados antigos e troca de uma vez,
   só quando os novos estiverem prontos.
 - Se um arquivo de origem mudou desde a última leitura, o status avisa (`desatualizado`).
@@ -42,7 +42,7 @@ FONTES = ("trafego", "producao", "apontamentos")
 NOMES = {"trafego": "Dados Tráfego", "producao": "Base Produção", "apontamentos": "SQL Apontamentos"}
 # Fontes OPCIONAIS: se a leitura falhar, o resto do sistema sobe normalmente e só a tela que depende dela
 # fica indisponível, com o motivo (indice.erro_<fonte>).
-#   tempos       = trechos de status do Produção: setup, paradas e produção (telas "Setup", "Paradas" e "Performance")
+#   tempos       = trechos de status do sistema de produção: setup, paradas e produção (telas "Setup", "Paradas" e "Performance")
 #   perdas_etapa = cada perda com o código em que foi lançada (aba "Etapas" da tela Perdas; só o banco tem)
 #   materiais    = arte, tintas e lotes de cada OP (página da OP e filtros material/lote; só o banco tem)
 #   lotes        = entradas (NF de compra), requisições para máquina e NF de venda de cada lote (Rastreabilidade)
@@ -253,7 +253,7 @@ def _preparar_telas(indice):
 # Tabela lida (fonte opcional) -> as tabelas das telas que a substituem por inteiro. Com todas prontas, nenhuma tela usa
 # mais a lida: ela sai da memória (medido em 16/10/2026 na base de teste grande: ~70 MB a menos com os dados prontos).
 SUBSTITUIDA_POR = {"tempos": ("setup", "paradas", "performance", "turno_trechos", "setores"),
-                   "trechos_producao": ("performance", "setores"),
+                   "trechos_producao": ("performance", "setores", "turno_trechos"),
                    "perdas_etapa": ("perdas_etapa",), "materiais": ("materiais",), "atendimento": ("atendimento",),
                    "oee_producao": ("oee",), "oee_apontamentos": ("oee",),
                    "usuarios_windows": ("usuarios_windows",)}
@@ -535,7 +535,7 @@ def iniciar_carregamento(forcar=False, retrato=None, depois=None):
         _estado["mensagem"] = "Iniciando..."
         _estado["erro"] = None
         _estado["erro_em"] = None
-    threading.Thread(target=_em_segundo_plano, args=(forcar, retrato, depois), daemon=True, name="carga-planilhas").start()
+    threading.Thread(target=_em_segundo_plano, args=(forcar, retrato, depois), daemon=True, name="carga-dados").start()
     return True
 
 
@@ -550,7 +550,7 @@ def obter_indice():
     if erro and not carregando:
         raise FileNotFoundError(erro)
     iniciar_carregamento()
-    raise DadosCarregando("Carregando as planilhas...")
+    raise DadosCarregando("Carregando as bases...")
 
 
 def fontes_desatualizadas(max_idade=30):
@@ -692,12 +692,12 @@ def _laco_agendador():
 def _laco_partida():
     """Enquanto o sistema estiver SEM dados e a última leitura tiver falhado, tenta de novo a cada REPETIR_DEPOIS.
 
-    Caso real (2026-10-16): o servidor da rede subiu perto das 8h com o banco do Tráfego em restauração (erro 4060,
+    Caso real: o servidor da rede subiu perto das 8h com o banco do Tráfego em restauração (erro 4060,
     "Cannot open database") e ficou sem dados até alguém clicar em Atualizar. Com dados (mesmo antigos), quem
     cuida das novas leituras é o agendador; aqui só se trata o "sem nada".
     """
     # Sem dados e o banco não respondeu: abre com a cópia da última leitura (retrato local, de qualquer idade) e
-    # continua tentando o banco até uma leitura dar certo (pedido do usuário, 2026-11-30). No modo equipe, quem
+    # continua tentando o banco até uma leitura dar certo. No modo equipe, quem
     # decide quando sair do retrato é a partida_da_equipe.
     tentou_retrato = False
     while True:
@@ -749,7 +749,7 @@ def liberado_para_atualizar(agora=None):
 
 
 def recarregar_dados(aguardar=False):
-    """Relê as planilhas ignorando o cache. Em segundo plano, a menos que `aguardar`."""
+    """Relê as bases ignorando o cache. Em segundo plano, a menos que `aguardar`."""
     if aguardar:
         carregar_dados(forcar=True)
         return True
@@ -757,7 +757,7 @@ def recarregar_dados(aguardar=False):
 
 
 def colunas_lidas():
-    """Quais colunas de cada planilha o sistema leu e quais ignorou (para conferência)."""
+    """Quais colunas de cada base o sistema leu e quais ignorou (para conferência)."""
     with _trava:
         colunas = dict(_estado["colunas"])
     nomes = {**NOMES, **OPCIONAIS}

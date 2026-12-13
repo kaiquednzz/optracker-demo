@@ -4,16 +4,16 @@ Regras (design em docs/superpowers/specs/2026-10-13-turno-design.md):
 - Dia de produção = começa às 06:00 (o mesmo do resto do sistema). "Hoje" = o dia de produção em andamento.
 - AO VIVO só com o banco: a consulta TURNO (Produção, dois dias de linhas) roda quando alguém abre a tela e o
   resultado vale a regra sistema.turno_minutos_cache (min) para todos (TVs e celulares abertos não multiplicam a
-  consulta; ninguém com a tela aberta = nenhuma consulta). Sem banco (planilhas, demo) a tela mostra o último
+  consulta; ninguém com a tela aberta = nenhuma consulta). Sem banco (bases, demo) a tela mostra o último
   dia com dados do índice, com o aviso de que não é ao vivo.
 - Status agora = o código de status aberto (sem fim) mais recente da máquina; sem código aberto, o último que
   terminou. Classe: produzindo (Classificacao "Produção"), setup (grupo SETUP ou código SETUP), parada (não
   planejada / planejada), fora do turno.
-- Produção e perda do dia = as linhas do Produção (GoodPieces, Scrap, motivos) com data do dia (e do dia seguinte,
+- Produção e perda do dia = as linhas do sistema de produção (GoodPieces, Scrap, motivos) com data do dia (e do dia seguinte,
   entre 00:00 e 06:00), pela regra do sistema de produção (indice.colunas_de_perda).
 - Tempo do dia em setup/parada/produção = os trechos de status cortados na janela [06:00, agora]; o trecho aberto
   vai até agora.
-- O turno é o que o Produção grava em cada linha (1, 2, 3): o sistema não deduz horário de turno.
+- O turno é o que o sistema de produção grava em cada linha (1, 2, 3): o sistema não deduz horário de turno.
 """
 import threading
 import time
@@ -34,9 +34,9 @@ PRODUZINDO, SETUP, PARADA, FORA, SEM_REGISTRO = "produzindo", "setup", "parada",
 _cache = {"quando": 0.0, "dados": None, "erro": None, "lendo": None}   # lendo = Event da leitura em andamento
 _respostas = {}                    # (planta, leitura do banco, erro) -> resposta pronta da tela
 _trava = threading.Lock()
-LENDO = "Lendo o banco do Produção... a tela aparece assim que a leitura terminar."
-SEM_AO_VIVO_LENDO = "O banco do Produção ainda não respondeu: mostrando os dados da última carga. A tela troca sozinha quando a consulta ao Produção terminar."
-SEM_AO_VIVO_FALHOU = "O banco do Produção não respondeu: mostrando os dados da última carga. Nova tentativa em {min} min. Detalhe: {erro}"
+LENDO = "Lendo o banco do sistema de produção... a tela aparece assim que a leitura terminar."
+SEM_AO_VIVO_LENDO = "O banco do sistema de produção ainda não respondeu: mostrando os dados da última carga. A tela troca sozinha quando a consulta ao sistema de produção terminar."
+SEM_AO_VIVO_FALHOU = "O banco do sistema de produção não respondeu: mostrando os dados da última carga. Nova tentativa em {min} min. Detalhe: {erro}"
 
 
 def dia_de_producao(agora):
@@ -76,8 +76,12 @@ def trechos_do_dia_de_referencia(indice):
     if "turno_trechos" not in indice.derivados:
         ini = datetime.combine(analises.referencia(indice), datetime.min.time()) + INICIO_DO_DIA
         if indice.tempos is not None:
-            trechos = indice.tempos[(indice.tempos["inicio"] >= ini)
-                                    & (indice.tempos["inicio"] < ini + timedelta(days=1))].copy()
+            # Sem consulta ao vivo, os trechos de produção também entram (ficam numa tabela à parte): sem eles a
+            # tela nunca mostraria uma máquina produzindo.
+            todos = indice.tempos
+            if indice.trechos_producao is not None and len(indice.trechos_producao):
+                todos = pd.concat([todos, indice.trechos_producao], ignore_index=True)
+            trechos = todos[(todos["inicio"] >= ini) & (todos["inicio"] < ini + timedelta(days=1))].copy()
         else:
             trechos = pd.DataFrame(columns=["op", "maquina", "inicio", "fim", "tipo", "grupo", "classificacao", "turno",
                                             "operador", "cliente", "produto"])
@@ -87,7 +91,7 @@ def trechos_do_dia_de_referencia(indice):
 
 
 def _do_indice(indice):
-    """Demonstração/planilhas: o último dia com dados, do índice (linhas do Produção e trechos de setup e parada)."""
+    """Demonstração: o último dia com dados, do índice (linhas do sistema de produção e trechos de setup e parada)."""
     dia = analises.referencia(indice)
     producao = analises.preparar_producao(indice)
     linhas = producao[producao["_dia"] == pd.Timestamp(dia)].copy()
@@ -172,7 +176,7 @@ def montar(linhas, trechos, dia, agora, ao_vivo, planta=""):
             "ops": int(lm["op"].nunique()),
             "minutos": {c: _minutos(por_classe.get(c, 0)) for c in (PRODUZINDO, SETUP, PARADA)},
             "maiores_paradas": [{"tipo": str(n), "minutos": _minutos(v)} for n, v in paradas.items()],
-            # Fita do dia (views_dia.js): [de, até, classe, tipo, op, turno do Produção] em minutos desde as 06:00, os mesmos trechos cortados.
+            # Fita do dia (views_dia.js): [de, até, classe, tipo, op, turno do sistema de produção] em minutos desde as 06:00, os mesmos trechos cortados.
             "fita": [[round(float(a), 1), round(float(b), 1), "manutencao" if m else _NA_FITA.get(c, c), tipo if isinstance(tipo, str) else None,
                       op if isinstance(op, str) else None, tn if isinstance(tn, str) else None]
                      for a, b, c, tipo, op, tn, m in zip((tm["inicio"].clip(lower=pd.Timestamp(ini)) - pd.Timestamp(ini)).dt.total_seconds() / 60,
@@ -245,7 +249,7 @@ def agora_na_fabrica(indice, planta="", agora=None):
     agora = agora or datetime.now().replace(microsecond=0)
     with _trava:
         # Leitura que falhou também espera o prazo antes da próxima: tentar de novo na hora só empilhava consultas
-        # no banco lento (2026-11-11: a view do Produção levava de 4 a 12 min e falhava, uma atrás da outra).
+        # no banco lento (2026-11-11: a view do sistema de produção levava de 4 a 12 min e falhava, uma atrás da outra).
         vencido = time.time() - _cache["quando"] > regras.valor("sistema.turno_minutos_cache") * 60
         if vencido and _cache["lendo"] is None:
             _cache["lendo"] = threading.Event()
@@ -280,7 +284,7 @@ def agora_na_fabrica(indice, planta="", agora=None):
     else:
         linhas, trechos = lido
         resposta = _com_etapas(indice, montar(linhas, trechos, dia_de_producao(lido_em), lido_em, ao_vivo=True, planta=planta))
-        resposta["lido_em"] = lido_em.isoformat(timespec="minutes")   # quando a consulta ao Produção foi feita
+        resposta["lido_em"] = lido_em.isoformat(timespec="minutes")   # quando a consulta ao sistema de produção foi feita
         # Validade da consulta guardada (compartilhada por todas as telas). NÃO é o horário da próxima leitura:
         # depois desse prazo, a próxima tela que pedir dispara outra consulta (e o banco pode demorar).
         resposta["cache_valido_min"] = regras.valor("sistema.turno_minutos_cache")

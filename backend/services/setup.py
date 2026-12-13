@@ -1,13 +1,13 @@
 """Análise do tempo de setup (tela "Setup"): quanto tempo vai em setup, onde, em que tipo e quando.
 
 Regras (design em docs/superpowers/specs/2026-10-08-tempo-de-setup-design.md):
-- Trecho = uma linha de status do Produção (fonte "tempos") de setup: grupo SETUP ou código SETUP (a fonte também
+- Trecho = uma linha de status do sistema de produção (fonte "tempos") de setup: grupo SETUP ou código SETUP (a fonte também
   traz as paradas, que são da tela Paradas). Minutos = fim − início; trecho sem
   fim (em andamento) ou com duração ≤ 0 fica fora da conta e é contado em `qualidade`.
 - Tipo = DescStatus (TROCA DE CHAPAS, ACERTO DE COR E REGISTRO...): faz o papel do motivo das Perdas.
-- Troca = OP × máquina (decisão do usuário): a soma dos trechos daquela OP naquela máquina, dentro do
+- Troca = OP × máquina: a soma dos trechos daquela OP naquela máquina, dentro do
   recorte. As médias são POR TROCA. Trecho sem OP conta no tempo total, mas não forma troca.
-  Na TELA a troca se chama "Bloco de Setup" e o trecho, "código lançado" (decisão do usuário); no código
+  Na TELA a troca se chama "Bloco de Setup" e o trecho, "código lançado"; no código
   e na API continuam "trocas" e "trechos".
 - Fora do turno (Classificacao "Tempo fora Turno") conta e é marcado (filtro `turno_producao`).
 - Dia = dia de produção (começa às 06:00) em que o trecho começa.
@@ -59,7 +59,7 @@ def preparar_trechos(tempos, ops=None):
     """Fonte "tempos" padronizada -> (trechos válidos com as colunas dos filtros, qualidade). Função pura.
 
     `ops` (o resumo por OP do índice, indexado pela OP) completa cliente/faca/produto: o cliente principal
-    do sistema é o do Apontamentos, como no resto das telas; o do Produção fica em "cliente_producao".
+    do sistema é o do Apontamentos, como no resto das telas; o do sistema de produção fica em "cliente_producao".
     """
     t = tempos.reset_index(drop=True).copy()
     for coluna in _TEXTOS:
@@ -156,7 +156,7 @@ def _pct(parte, todo, casas=1):
 
 
 def _num(valor):
-    """Peças: inteiro quando é inteiro (o Produção às vezes tem frações)."""
+    """Peças: inteiro quando é inteiro (o sistema de produção às vezes tem frações)."""
     valor = round(float(valor), 2)
     return int(valor) if valor.is_integer() else valor
 
@@ -430,7 +430,7 @@ def _validar(opcao, permitidas, nome):
 def analise(indice, f, tipo="", tipo_excluir="", turno_producao="", pareto_medida="minutos", tendencia_agrupar="auto",
             matriz_dimensao="maquina", ranking_dimensao="maquina", ranking_medida="media", ranking_ordem="pior",
             ranking_limite=None, bloco_op="", bloco_maquina=""):
-    """Tudo o que a tela "Setup" mostra, para os filtros dados (os do painel + tipo/turno do Produção).
+    """Tudo o que a tela "Setup" mostra, para os filtros dados (os do painel + tipo/turno do sistema de produção).
 
     `tipo` = só estes tipos; `tipo_excluir` = tirar estes tipos da análise (vários com "|");
     `turno_producao` = "dentro" / "fora" do horário do turno (vazio = todos).
@@ -442,7 +442,7 @@ def analise(indice, f, tipo="", tipo_excluir="", turno_producao="", pareto_medid
     _validar(ranking_dimensao, tuple(DIMENSOES), "Dimensão do ranking")
     _validar(ranking_medida, MEDIDAS_RANKING, "Medida do ranking")
     _validar(ranking_ordem, ("pior", "melhor"), "Ordem do ranking")
-    _validar(turno_producao, TURNO_PRODUCAO, "Turno do Produção")
+    _validar(turno_producao, TURNO_PRODUCAO, "Turno do sistema de produção")
 
     try:
         _preparados(indice)

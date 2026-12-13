@@ -325,7 +325,7 @@ function htmlTintasVisuais(d, p) {
     const requisitado = textoRequisitado(k.requisitado);
     const kpis = `<div class="kpis-painel kpis-perdas" aria-label="Indicadores">
         ${grafKpi({ rotulo: "OPs", valor: k.ops, neutro: true, observacao: comPeriodo ? "que rodaram no período" : "do filtro (rodaram ou não)",
-            ajuda: "Com um período, as OPs que rodaram nele (produção no Produção). Em \"Tudo\", as OPs do filtro, inclusive as que ainda não rodaram (use Status = Abertas para ver o que vai rodar)." })}
+            ajuda: "Com um período, as OPs que rodaram nele (produção no sistema de produção). Em \"Tudo\", as OPs do filtro, inclusive as que ainda não rodaram (use Status = Abertas para ver o que vai rodar)." })}
         ${grafKpi({ rotulo: `Artes ${logoMini("apontamentos")}`, valor: k.artes, neutro: true, observacao: k.artes_novas ? `${contagem(k.artes_novas, "arte nova", "artes novas")}` : "nenhuma arte nova",
             ajuda: `Artes (estruturas) diferentes das OPs do recorte. ${k.ops_sem_arte ? `${contagem(k.ops_sem_arte, "OP não tem", "OPs não têm")} arte lida (OP antiga ou sem estrutura no ERP).` : ""}` })}
         ${grafKpi({ rotulo: `Tintas e vernizes ${logoMini("apontamentos")}`, valor: k.tintas, neutro: true, observacao: "nas artes do recorte", ajuda: AJUDA_NA_ARTE })}

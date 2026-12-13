@@ -1,24 +1,13 @@
-"""Cadastro do OEE (tela "OEE"): setores, máquinas, Standard e metas de cada base, copiados das duas planilhas que a tela
-substitui (outubro/2026). Design em docs/superpowers/specs/2026-10-21-oee-design.md.
+"""Cadastro do OEE (tela "OEE"): setores, máquinas, Standard e metas de cada base.
 
-- Base Produção  = "10-26_OEE Matriz_Mensal (Produção).xlsm" (abas OEE mensal/diário e METAS) e, para Planta Filial, "11.2026_OEE Mensal
-  (Produção).xlsm" (mesmas abas; 2026-11-24). Linha = máquina × turma. Os setores de Planta Filial levam " · Planta Filial" no nome
-  (os de Planta Matriz têm o mesmo nome: sem o sufixo, "Ambas" misturava os dois).
-- Base Apontamentos = "OEE - Overall Equipment Effectiveness - mensal_10.2026.xlsb" (abas OEE-MÊS, OEE-Diário e Meta).
-  Linha = máquina × turno.
-
-O que foi corrigido em relação às planilhas está marcado com "Corrigido:" (decisão do usuário, 2026-10-21: "pode corrigir
-os erros"). Máquina que saiu da fábrica (Impressora 25, Máquina 04; usuário, 2026-10-21) não entra. Meta vazia = a planilha não tem.
-
-Mudar uma meta ou um Standard = mudar aqui (e reiniciar o servidor). A chave da máquina é o nome na base (Produção ou
-apontamento), comparado sem diferenciar maiúsculas, como o SUMIFS da planilha.
+Todos os valores deste arquivo são FICTÍCIOS (demonstração). A chave da máquina é o nome na base.
 """
 from dataclasses import dataclass, field, replace
 
 
 @dataclass(frozen=True)
 class Metas:
-    """Metas de uma linha da planilha. Proporções (0,646 = 64,6%); setup em minutos. `*_limite` = o limite inferior do
+    """Metas de uma linha da base. Proporções (0,646 = 64,6%); setup em minutos. `*_limite` = o limite inferior do
     farol da base Apontamentos (abaixo dele, ☹); a base Produção não tem limite (abaixo da meta = abaixo)."""
     setup_min: float = None                # tempo médio de setup (meta)
     disponibilidade: float = None
@@ -34,8 +23,8 @@ class Metas:
 
 @dataclass(frozen=True)
 class Maquina:
-    chave: str                             # nome na base (CodRecurso do Produção ou do apontamento)
-    nome: str                              # como a planilha chama a máquina
+    chave: str                             # nome na base (CodRecurso do sistema de produção ou do apontamento)
+    nome: str                              # como a base chama a máquina
     standard: float = None                 # velocidade nominal (peças/h; m/min na colagem do Apontamentos)
     metas: Metas = field(default_factory=Metas)
 
@@ -45,7 +34,7 @@ class Setor:
     nome: str
     maquinas: tuple
     metas: Metas = field(default_factory=Metas)
-    standard: float = None                 # o Standard do setor que a planilha mostra (referência)
+    standard: float = None                 # o Standard do setor que a base mostra (referência)
     sem_performance: bool = False          # base Produção, colagem: Standard em m/min sem os metros na base = "—"
     em_metros: bool = False                # base Apontamentos, colagem: performance em metros por minuto
 
@@ -54,7 +43,7 @@ class Setor:
 class Modelo:
     chave: str                             # "producao" / "apontamentos"
     nome: str                              # nome da aba na tela
-    planilha: str                          # a planilha que ele substitui
+    planilha: str                          # o modelo de OEE
     fonte: str                             # fonte de dados (dados.OPCIONAIS)
     linha: str                             # "turma" / "turno"
     setores: tuple
@@ -72,107 +61,86 @@ def _hm(texto):
 
 
 # ------------------------------------------------------------------ base Produção
-# Standard, Meta Ger. e Performance (meta) = os da planilha; Disponibilidade, Qualidade e OEE = aba METAS (offsets) ou
-# os números da linha (corte e vinco, colagem). Corrigido: a meta de Qualidade das offsets é a da coluna Qualidade da
-# aba METAS (a planilha puxava a coluna da Disponibilidade, VLOOKUP(...;7)); o total do OFFSET VLF usa a linha
-# "OFFSET VLF" da aba METAS (a planilha puxava a do OFFSET 3B).
 
 def _producao(chave, std, ger, perf, setup, disp, qual, oee):
     return Maquina(chave, chave, std, _m(setup=_hm(setup), disp=disp, ger=ger, perf=perf, qual=qual, oee=oee))
 
 
-Produção = Modelo("producao", "Base Produção", "10-26_OEE Matriz_Mensal (Produção).xlsm + 11.2026_OEE Mensal (Produção).xlsm (Planta Filial)", "oee_producao",
+Produção = Modelo("producao", "Base Produção", "base de OEE (fictícia)", "oee_producao",
              "turma", (
     Setor("IMPRESSÃO OFFSET 3B", (
-        _producao("Impressora 03", 16000, 7000, 0.6667, "1:20", 0.646, 0.98, 0.372),
-        _producao("Impressora 04", 16000, 8600, 0.5929, "1:45", 0.598, 0.975, 0.27),
-        _producao("Impressora 05", 16000, 8700, 0.56, "1:22", 0.743, 0.977, 0.278),
-    ), _m(setup=_hm("1:21"), disp=0.5449, ger=8100, perf=0.6315, qual=0.979, oee=0.315), standard=16000),
+        _producao("Impressora 03", 15000, 7110, 0.6, "0:15", 0.73, 0.99, 0.38),
+        _producao("Impressora 04", 15000, 9100, 0.61, "2:45", 0.64, 0.97, 0.39),
+        _producao("Impressora 05", 15000, 7080, 0.66, "2:15", 0.71, 0.99, 0.37),
+    ), _m(setup=_hm("1:30"), disp=0.71, ger=7690, perf=0.58, qual=0.99, oee=0.38), standard=15000),
     Setor("IMPRESSÃO OFFSET VLF", (
-        _producao("Impressora 01", 18000, 12500, 0.8, "1:00", 0.6806, 0.983, 0.469),
-        _producao("Impressora 02", 18000, 14000, 0.6944, "1:00", 0.6806, 0.983, 0.469),
-    ), _m(setup=_hm("1:04:05"), disp=0.6978, ger=12100, perf=0.7437, qual=0.983, oee=0.469), standard=18000),
+        _producao("Impressora 01", 15000, 6980, 0.57, "1:30", 0.64, 0.99, 0.41),
+        _producao("Impressora 02", 15000, 8480, 0.5, "1:30", 0.64, 0.97, 0.36),
+    ), _m(setup=_hm("0:30"), disp=0.65, ger=8510, perf=0.6, qual=0.99, oee=0.43), standard=15000),
     Setor("CORTE E VINCO 3B", (
-        _producao("Corte e Vinco 18", 8000, 4500, 0.575, "1:35", 0.6544, 0.9989, 0.39),
-        _producao("Corte e Vinco 12", 8000, 4650, 0.575, "1:55", 0.714, 0.9989, 0.404),
-        _producao("Impressora 10", 7000, 4600, 0.5625, "1:55", 0.5716, 0.9989, 0.364),
-        _producao("Corte e Vinco 21", 9000, 4650, 0.575, "1:55", 0.714, 0.9989, 0.404),
-        _producao("Impressora 24", 7000, 4600, 0.5625, "1:55", 0.5716, 0.9989, 0.364),
-        _producao("Corte e Vinco 17", 8000, 4600, 0.5625, "1:55", 0.5716, 0.9989, 0.364),
-        _producao("Corte e Vinco 15", 8000, 4600, 0.575, "1:45", 0.6196, 0.9978, 0.344),
-        # Novacut 13, Impressora 07 e Speria 3: a planilha tem 0% de meta de disponibilidade (meta não preenchida).
-        _producao("Corte e Vinco 16", 8000, 3650, 0.5, "1:55", None, 0.9978, 0.409),
-        _producao("Impressora 07", 7000, 3650, 0.5, "1:55", None, 0.9978, 0.409),
-        _producao("Impressora 08", 7000, 3650, 0.5, "1:55", None, 0.9978, 0.409),
-    ), _m(setup=_hm("1:46"), disp=0.6439, ger=4408, perf=0.6088, qual=0.9989, oee=0.3841), standard=7800),
+        _producao("Corte e Vinco 18", 8000, 4240, 0.6, "2:45", 0.74, 0.98, 0.38),
+        _producao("Corte e Vinco 12", 8000, 4890, 0.62, "1:15", 0.74, 0.99, 0.43),
+        _producao("Impressora 10", 8000, 3760, 0.62, "2:15", 0.65, 0.97, 0.43),
+        _producao("Corte e Vinco 21", 8000, 3800, 0.64, "2:45", 0.74, 0.99, 0.34),
+        _producao("Impressora 24", 8000, 4240, 0.7, "2:30", 0.64, 0.98, 0.42),
+        _producao("Corte e Vinco 17", 8000, 3610, 0.53, "2:45", 0.74, 0.98, 0.44),
+        _producao("Corte e Vinco 15", 8000, 4020, 0.6, "2:30", 0.66, 0.97, 0.42),
+        _producao("Corte e Vinco 16", 8000, 4110, 0.68, "0:30", 0.69, 0.99, 0.34),
+        _producao("Impressora 07", 8000, 5080, 0.54, "2:45", 0.65, 0.97, 0.4),
+        _producao("Impressora 08", 8000, 5050, 0.57, "1:45", 0.72, 0.97, 0.37),
+    ), _m(setup=_hm("0:45"), disp=0.71, ger=3620, perf=0.5, qual=0.97, oee=0.32), standard=8000),
     Setor("COLAGEM 300 M/MIN", (
-        _producao("Colagem 08", 300, 81, 0.27, "2:10", 0.833, 0.992, 0.222),
-        _producao("Colagem 09", 300, 96, 0.32, "1:39", 0.811, 0.994, 0.259),
-        _producao("Colagem 01", 300, 157, 0.5233, "1:37", 0.798, 0.995, 0.415),
-        _producao("Corte e Vinco 13", 300, 218, 0.7267, "1:11", 0.872, 0.994, 0.631),
-    ), _m(setup=_hm("1:51"), disp=0.803, ger=150, perf=0.5, qual=0.993, oee=0.4), standard=300, sem_performance=True),
+        _producao("Colagem 08", 300, 138, 0.61, "1:45", 0.7, 0.98, 0.32),
+        _producao("Colagem 09", 300, 154, 0.62, "2:45", 0.69, 0.97, 0.38),
+        _producao("Colagem 01", 300, 163, 0.53, "1:15", 0.63, 0.97, 0.44),
+        _producao("Corte e Vinco 13", 300, 182, 0.68, "1:45", 0.63, 0.97, 0.38),
+    ), _m(setup=_hm("0:30"), disp=0.73, ger=147, perf=0.5, qual=0.97, oee=0.43), standard=300, sem_performance=True),
     Setor("COLAGEM 450 M/MIN", (
-        _producao("Colagem 04", 450, 201, 0.4467, "2:06", 0.8, 0.999, 0.385),
-        _producao("Colagem 05", 450, 201, 0.4467, "2:06", 0.8, 0.999, 0.385),
-        _producao("Colagem 02", 450, 350, 0.7778, "2:25", 0.776, 0.991, 0.279),
-        _producao("Colagem 03", 450, 350, 0.7778, "2:25", 0.776, 0.991, 0.279),
-    ), _m(setup=_hm("2:25"), disp=0.788, ger=300, perf=0.6667, qual=0.995, oee=0.332), standard=450, sem_performance=True),
-    # ---- Planta Filial (planilha "11.2026_OEE Mensal (Produção).xlsm", aba OEE mensal; conferida em 2026-11-24). Standard e Meta Ger.
-    # = os da linha da planilha; setup = o que a coluna mostra (nas Bobst 142 V, 145 1 e 145 2 ele é digitado na linha,
-    # não vem da aba METAS); disponibilidade, performance, qualidade e OEE = aba METAS (a colagem traz os números na
-    # linha). Impressora 26 e Bobst E estão na planilha sem CodRecurso (#N/A) e não entram. "Fora do OEE" não existe aqui.
+        _producao("Colagem 04", 400, 232, 0.69, "0:15", 0.65, 0.98, 0.4),
+        _producao("Colagem 05", 400, 216, 0.68, "2:30", 0.66, 0.97, 0.32),
+        _producao("Colagem 02", 400, 222, 0.59, "1:30", 0.67, 0.99, 0.41),
+        _producao("Colagem 03", 400, 224, 0.51, "1:15", 0.68, 0.97, 0.37),
+    ), _m(setup=_hm("0:15"), disp=0.68, ger=240, perf=0.54, qual=0.97, oee=0.42), standard=400, sem_performance=True),
     Setor("IMPRESSÃO OFFSET 3B · Planta Filial", (
-        _producao("Impressora 16", 10500, 7900, 0.752, "1:30", 0.421, 0.98, 0.31),
-        _producao("Impressora 17", 14000, 8900, 0.636, "1:40", 0.4, 0.975, 0.267),
-        _producao("Impressora 18", 15000, 8700, 0.627, "1:30", 0.361, 0.977, 0.235),
-    ), _m(setup=_hm("1:32"), disp=0.394, ger=8733, perf=0.692, qual=0.978, oee=0.267), standard=13166.67),
+        _producao("Impressora 16", 15000, 8300, 0.69, "1:45", 0.72, 0.98, 0.34),
+        _producao("Impressora 17", 15000, 8350, 0.67, "2:30", 0.59, 0.97, 0.34),
+        _producao("Impressora 18", 15000, 8240, 0.66, "2:30", 0.64, 0.98, 0.38),
+    ), _m(setup=_hm("1:15"), disp=0.72, ger=8080, perf=0.61, qual=0.97, oee=0.3), standard=15000),
     Setor("IMPRESSÃO OFFSET VLF · Planta Filial", (
-        _producao("Impressora 12", 15000, 12000, 0.8, "1:00", 0.536, 0.983, 0.451),
-        _producao("Impressora 13", 18000, 12500, 0.694, "0:50", 0.556, 0.982, 0.39),
-        _producao("Impressora 11", 18000, 13500, 0.75, "0:40", 0.573, 0.982, 0.425),
-    ), _m(setup=_hm("0:46"), disp=0.555, ger=12667, perf=0.771, qual=0.983, oee=0.42), standard=17000),
+        _producao("Impressora 12", 15000, 7030, 0.59, "1:30", 0.66, 0.99, 0.33),
+        _producao("Impressora 13", 15000, 6830, 0.67, "1:45", 0.69, 0.99, 0.33),
+        _producao("Impressora 11", 15000, 8610, 0.56, "1:45", 0.61, 0.98, 0.4),
+    ), _m(setup=_hm("0:30"), disp=0.58, ger=7150, perf=0.66, qual=0.99, oee=0.31), standard=15000),
     Setor("CORTE E VINCO 3B · Planta Filial", (
-        _producao("Impressora 27", 8000, 4500, 0.575, "1:35", 0.6544, 0.9989, 0.39),
-        _producao("Impressora 14", 8000, 4100, 0.51, "2:35", 0.63, 0.9989, 0.314),
-        _producao("Corte e Vinco 09", 8000, 4200, 0.53, "2:10", 0.56, 0.999, 0.288),
-        _producao("Corte e Vinco 10", 8000, 4700, 0.59, "2:10", 0.58, 0.999, 0.329),
-    ), _m(setup=_hm("2:16"), disp=0.59, ger=4343, perf=0.54, qual=0.999, oee=0.32), standard=8000),
+        _producao("Impressora 27", 8000, 4170, 0.66, "0:45", 0.61, 0.99, 0.43),
+        _producao("Impressora 14", 8000, 4070, 0.56, "1:30", 0.56, 0.98, 0.43),
+        _producao("Corte e Vinco 09", 8000, 5050, 0.55, "0:15", 0.57, 0.97, 0.35),
+        _producao("Corte e Vinco 10", 8000, 3750, 0.61, "1:30", 0.71, 0.99, 0.39),
+    ), _m(setup=_hm("2:30"), disp=0.67, ger=4740, perf=0.51, qual=0.99, oee=0.37), standard=8000),
     Setor("CORTE E VINCO VLF · Planta Filial", (
-        _producao("Corte e Vinco 07", 6000, 3500, 0.58, "3:30", 0.69, 1.0, 0.419),
-        _producao("Corte e Vinco 08", 8000, 4100, 0.51, "2:25", 0.71, 1.0, 0.362),
-        _producao("Máquina 01", 8500, 4300, 0.47, "3:10", 0.75, 1.0, 0.312),
-        _producao("Impressora 21", 9500, 4000, 0.45, "2:30", 0.69, 1.0, 0.349),
-        _producao("Impressora 22", 9500, 4500, 0.53, "2:45", 0.66, 0.9999, 0.355),
-        _producao("Impressora 23", 9500, 4500, 0.47, "3:30", 0.68, 1.0, 0.321),
-    ), _m(setup=_hm("2:55"), disp=0.7, ger=4180, perf=0.5, qual=0.9997, oee=0.351), standard=8500),
+        _producao("Corte e Vinco 07", 8000, 5170, 0.68, "1:45", 0.69, 0.98, 0.36),
+        _producao("Corte e Vinco 08", 8000, 5120, 0.57, "2:15", 0.61, 0.98, 0.34),
+        _producao("Máquina 01", 8000, 5130, 0.66, "0:30", 0.7, 0.98, 0.39),
+        _producao("Impressora 21", 8000, 3630, 0.69, "1:45", 0.56, 0.97, 0.32),
+        _producao("Impressora 22", 8000, 3800, 0.51, "1:45", 0.68, 0.99, 0.35),
+        _producao("Impressora 23", 8000, 4280, 0.53, "2:30", 0.63, 0.98, 0.4),
+    ), _m(setup=_hm("0:45"), disp=0.69, ger=4840, perf=0.54, qual=0.99, oee=0.4), standard=8000),
     Setor("COLAGEM 300 M/MIN · Planta Filial", (
-        _producao("Corte e Vinco 04", 300, 81, 0.27, "2:10", 0.833, 0.992, 0.222),
-        _producao("Corte e Vinco 14", 300, 96, 0.32, "1:39", 0.811, 0.994, 0.259),
-        _producao("Corte e Vinco 05", 300, 157, 0.5233, "1:37", 0.798, 0.995, 0.415),
-        _producao("Corte e Vinco 06", 300, 218, 0.7267, "1:11", 0.872, 0.994, 0.631),
-        _producao("Colagem 11", 300, 69, 0.23, "2:25", 0.745, 0.989, 0.171),
-        _producao("Colagem 12", 300, 109, 0.3633, "2:06", 0.776, 0.991, 0.279),
-        _producao("Colagem 10", 300, 69, 0.23, "2:25", 0.745, 0.989, 0.171),
-    ), _m(setup=_hm("1:51"), disp=0.803, ger=150, perf=0.5, qual=0.993, oee=0.4), standard=300, sem_performance=True),
+        _producao("Corte e Vinco 04", 300, 159, 0.55, "1:15", 0.55, 0.98, 0.38),
+        _producao("Corte e Vinco 14", 300, 160, 0.69, "1:45", 0.67, 0.97, 0.38),
+        _producao("Corte e Vinco 05", 300, 174, 0.69, "1:30", 0.68, 0.99, 0.35),
+        _producao("Corte e Vinco 06", 300, 174, 0.5, "1:30", 0.56, 0.97, 0.4),
+        _producao("Colagem 11", 300, 187, 0.69, "2:45", 0.75, 0.97, 0.38),
+        _producao("Colagem 12", 300, 152, 0.67, "1:30", 0.64, 0.98, 0.38),
+        _producao("Colagem 10", 300, 163, 0.66, "1:15", 0.58, 0.98, 0.32),
+    ), _m(setup=_hm("2:15"), disp=0.68, ger=189, perf=0.69, qual=0.97, oee=0.34), standard=300, sem_performance=True),
     Setor("COLAGEM 450 M/MIN · Planta Filial", (
-        # A Expertfold 13 também está na planilha de Planta Filial (_producao("Colagem 06", 450, 201, 0.4467, "2:06", 0.8, 0.999,
-        # 0.385)), mas já é a única máquina da colagem da base Apontamentos (em metros): uma máquina aparece numa base só
-        # (usuário, 2026-10-21). Quem decidir levá-la para o Produção tira "COL 06-A" da Apontamentos e põe esta linha aqui.
-        _producao("Colagem 07", 450, 201, 0.4467, "2:06", 0.8, 0.999, 0.385),
-        _producao("Colagem 13", 450, 201, 0.4467, "2:06", 0.8, 0.999, 0.385),
-        _producao("Máquina 05", 450, 350, 0.7778, "2:25", 0.776, 0.991, 0.279),
-    ), _m(setup=_hm("2:25"), disp=0.788, ger=300, perf=0.6667, qual=0.995, oee=0.332), standard=450, sem_performance=True),
+        _producao("Colagem 07", 400, 224, 0.55, "0:15", 0.66, 0.99, 0.39),
+        _producao("Colagem 13", 400, 226, 0.69, "2:45", 0.74, 0.99, 0.42),
+        _producao("Máquina 05", 400, 233, 0.69, "0:15", 0.58, 0.98, 0.35),
+    ), _m(setup=_hm("1:15"), disp=0.73, ger=201, perf=0.51, qual=0.98, oee=0.38), standard=400, sem_performance=True),
 ))
 
-# ------------------------------------------------------------------ base Apontamentos
-# Só as máquinas que estão SÓ nesta planilha (decisão do usuário, 2026-10-21: "no Base Apontamentos deve mostrar só as
-# máquinas que estão na planilha, sem as que estão no Base Produção"): impressoras, Impressora 01, Ambitions, Amazon 15 e
-# Expertfold 16/19 ficam só na base Produção. As de corte e vinco que estavam na planilha sem nenhuma fórmula (Novacut 3 e 4,
-# Bobst 102 E2, Visioncut, Bobst 102 E) também.
-# Metas = as da aba OEE-MÊS (corte e vinco) e da OEE-Diário (colagem); meta de OEE = aba "Meta" (coluna OEE) quando ela
-# tem a máquina, senão o número da linha. Meta de performance = Meta Ger. ÷ Standard (como a planilha); limite da
-# performance = o fator do "limite" da velocidade (AF × fator). Acopladora 01, abastecimento, destaque e codificadora:
-# só disponibilidade e qualidade (sem Standard nem metas na planilha).
 
 def _met(chave, nome, std=None, ger=None, perf_lim=None, setup=None, disp=None, disp_lim=None, qual=None, qual_lim=None,
          oee=None, oee_lim=None):
@@ -188,41 +156,39 @@ def _met_setor(std, ger, perf_lim, setup, disp, disp_lim, qual, qual_lim, oee, o
               oee=oee, oee_lim=oee_lim)
 
 
-APONTAMENTOS = Modelo("apontamentos", "Base Apontamentos", "OEE - Overall Equipment Effectiveness - mensal_10.2026.xlsb", "oee_apontamentos",
+APONTAMENTOS = Modelo("apontamentos", "Base Apontamentos", "base de OEE (fictícia)", "oee_apontamentos",
                  "turno", (
     Setor("CORTE E VINCO", (
-        _met("IMP 15-A", "IMP 15-A", 7000, 4106, 0.608, "2:36", 0.703, 0.663, 0.999, 0.999, None, 0.403),
-        _met("IMP 06-A", "IMP 06-A", 9000, 5659, 0.577, "1:29", 0.794, 0.728, 0.999, 0.999, None, 0.42),
-    ), _met_setor(8143, 5037, 0.549, "2:10", 0.707, 0.636, 0.999, 0.999, 0.337, 0.349), standard=8143),
+        _met("IMP 15-A", "IMP 15-A", 8000, 4170, 0.55, "1:45", 0.68, 0.6, 0.99, 0.99, None, 0.4),
+        _met("IMP 06-A", "IMP 06-A", 8000, 5100, 0.55, "1:45", 0.65, 0.6, 0.97, 0.97, None, 0.35),
+    ), _met_setor(8000, 4500, 0.55, "1:45", 0.68, 0.6, 0.98, 0.98, 0.36, 0.34), standard=8000),
     Setor("ACABAMENTO", (_met("Acopladora 01", "Acopladora 01"),)),
     Setor("ABASTECIMENTO", (
         _met("LAM 01-A", "Laminadora 1"), _met("LAM 02-A", "Laminadora 2"),
-        _met("CV 02-A", "Corte e Vinco 02"), _met("CV 03-A", "Marquip"),
+        _met("CV 02-A", "Corte e Vinco 02"), _met("CV 03-A", "Cortadeira 01"),
     )),
     Setor("Destaque 01 02", (_met("Destaque 01 01-A", "Destaque 01 Fil"),)),
     Setor("CODIFICADORA", (_met("Codificadora 01", "Codificadora"),)),
-    # Uma máquina só no setor: as metas do setor são as dela.
     Setor("COLAGEM 450 M/MIN", (
-        _met("COL 06-A", "Expertfold 13", 450, 272, 0.488, "0:55", 0.84, 0.806, 0.998, 0.999, 0.57, 0.393),
-    ), _met_setor(450, 272, 0.488, "0:55", 0.84, 0.806, 0.998, 0.999, 0.57, 0.393), standard=450, em_metros=True),
+        _met("COL 06-A", "Colagem 06", 400, 240, 0.5, "1:00", 0.8, 0.75, 0.98, 0.98, 0.45, 0.4),
+    ), _met_setor(400, 240, 0.5, "1:00", 0.8, 0.75, 0.98, 0.98, 0.45, 0.4), standard=400, em_metros=True),
 ))
 
 MODELOS = {"producao": Produção, "apontamentos": APONTAMENTOS}
 
 # ------------------------------------------------------------------ regras das bases
 # Base Produção: o grupo de cada código é o GrupoStatus da view com o NOME trocado pelo CÓDIGO do grupo, como na aba "Códigos"
-# da planilha (a view traz o nome; a planilha comparava o código).
+# da base (a view traz o nome; a base comparava o código).
 CODIGO_DO_GRUPO = {"PARADA PLANEJADA": "PARADA PLAN", "PARADA NAO PLANEJADA": "PARADA NAO PLAN"}
 GRUPO_GENERICO = "GRUPO DE STATUS DE RECURSO"     # o código é o próprio grupo (FORA DE TURNO, SETUP, PRODUCAO...)
-# Forçar o grupo de um código (DescStatus -> grupo), se a produção quiser contar diferente do cadastro do Produção. Vazio =
-# o cadastro do Produção de hoje vale. Ex.: a planilha (cópia antiga do cadastro) contava 0232 MANUTENCAO PREVENTIVA como
-# parada planejada; no Produção de hoje ela é do grupo MANUTENCAO: {"MANUTENCAO PREVENTIVA": "PARADA PLAN"}.
+# Forçar o grupo de um código (DescStatus -> grupo), se a produção quiser contar diferente do cadastro do sistema de produção. Vazio =
+# o cadastro do sistema de produção de hoje vale. Ex.: a base (cópia antiga do cadastro) contava 0232 MANUTENCAO PREVENTIVA como
+# parada planejada; no sistema de produção de hoje ela é do grupo MANUTENCAO: {"MANUTENCAO PREVENTIVA": "PARADA PLAN"}.
 GRUPO_DO_CODIGO = {}
 GRUPO_FORA_DE_TURNO = "FORA DE TURNO"
 GRUPO_PARADA_PLANEJADA = "PARADA PLAN"
 GRUPO_SETUP = "SETUP"
-# Tempo de carga = horas − Fora de Turno − Parada Planejada I, pela CLASSIFICAÇÃO do código no Produção (pedido da chefia,
-# 2026-11-23; antes era só o grupo PARADA PLANEJADA, que deixava a MANUTENCAO PREVENTIVA dentro da carga). A Parada
+# Tempo de carga = horas − Fora de Turno − Parada Planejada I, pela CLASSIFICAÇÃO do código no sistema de produção. A Parada
 # Planejada II (setup, refeição) continua na carga.
 CLASSIFICACAO_FORA_DE_TURNO = "Tempo fora Turno"
 CLASSIFICACAO_PLANEJADA_I = "Parada Planejada I"
@@ -232,16 +198,15 @@ CODIGOS_FORA_DA_CARGA = ("OCIOSIDADE",)
 CODIGO_SETUP = "SETUP"                 # a quantidade de setups conta os trechos com este código
 CLASSIFICACAO_PRODUTIVA = "Produção"  # = Classificacao3 PRODUTIVO em todos os trechos de status (conferido)
 
-# Base Apontamentos: horas destes códigos ficam fora do OEE (mas no total para o fechamento de custos): 0025 PROBLEMA COM O
-# CARTAO, 0044 REFEICAO/CAFE, 0045 FALTA SERVICO, 0350 (não existe mais no cadastro), 0500 ESCOLHA/REVISAO EM MÁQUINA.
+# Base Apontamentos: horas destes códigos ficam fora do OEE.
 CODIGOS_FORA_DO_OEE = ("0025", "0044", "0045", "0350", "0500")
 CODIGO_QTD_SETUP = "QA"                # a quantidade de setups conta os apontamentos com este código
 CODIGO_SEM_VIRANDO = "AG"              # o desperdício virando deste código não entra
-# classificacao3 -> classe da planilha (sem diferenciar maiúsculas, como o SUMIFS)
+# classificacao3 -> classe da base (sem diferenciar maiúsculas, como o SUMIFS)
 CLASSES_APONTAMENTOS = {"produtivo": "produtivo", "setup": "setup", "improdutivo": "improdutivo",
                    "parada planejada": "planejada", "ociosidade": "ociosidade"}
 
-# Grupo das horas improdutivas da base Apontamentos (aba "Aux." da planilha: classificação do código -> grupo dos gráficos).
+# Grupo das horas improdutivas da base Apontamentos (aba "Aux." da base: classificação do código -> grupo dos gráficos).
 GRUPO_DA_CLASSIFICACAO = {
     "acerto": "-", "acerto de cor": "-", "ag preparação": "DEMAIS", "ag. atend. manut": "MANUTENÇÃO",
     "ag. codigos inkjet": "DEMAIS", "ag. hot stamping": "AG. CV", "aguardando bobina": "DEMAIS",
@@ -296,7 +261,7 @@ _CAMPOS = {
     "oee": (*_PROPORCAO, "OEE"), "oee_lim": (*_PROPORCAO, "OEE (limite)"),
 }
 # A base Produção não tem limite (abaixo da meta = abaixo); na base Apontamentos a Performance é DERIVADA (Meta Ger. ÷ Standard,
-# como a planilha), então só o limite dela é editável.
+# como a base), então só o limite dela é editável.
 CAMPOS_DA_BASE = {
     "producao": ("standard", "setup", "disp", "ger", "perf", "qual", "oee"),
     "apontamentos": ("standard", "setup", "disp", "disp_lim", "ger", "perf_lim", "qual", "qual_lim", "oee", "oee_lim"),
@@ -350,7 +315,7 @@ def todas_as_chaves():
 
 def _metas_da_linha(linha, chave_base, standard):
     valores = {atributo: linha.get(campo) for campo, atributo in CAMPO_DA_META.items()}
-    if chave_base == "apontamentos":     # derivada, como na planilha: Meta Ger. ÷ Standard
+    if chave_base == "apontamentos":     # derivada, como na base: Meta Ger. ÷ Standard
         ger = valores["meta_gerencial"]
         valores["performance"] = round(ger / standard, 4) if ger and standard else None
     return Metas(**valores)
@@ -405,6 +370,6 @@ def montar_modelo(chave, lista, tabelas):
 
 
 def grupos_conhecidos():
-    """Os grupos que o OEE conhece (os fixos da conta, os da aba Códigos e os da aba Aux. da planilha)."""
+    """Os grupos que o OEE conhece (os fixos da conta, os da aba Códigos e os da aba Aux. da base)."""
     return tuple(sorted({GRUPO_FORA_DE_TURNO, GRUPO_PARADA_PLANEJADA, GRUPO_SETUP, "PARADA NAO PLAN", "MANUTENCAO",
                          "PRODUCAO", *CODIGO_DO_GRUPO.values(), *GRUPO_DA_CLASSIFICACAO.values()}))

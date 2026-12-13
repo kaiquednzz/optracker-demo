@@ -61,7 +61,7 @@ def checagem():
                           "resolver": None if erro is None else "Conferir a rede, o usuário do banco e o "
                                                                 ".local\\conexao_sql.bat."})
     else:
-        itens.append({"nome": "Bancos", "ok": None, "detalhe": "Este servidor lê as planilhas "
+        itens.append({"nome": "Bancos", "ok": None, "detalhe": "Este servidor lê as bases "
                       + ("de demonstração." if config.MODO_DEMO else "(sem banco)."), "resolver": None})
     pasta = Path(config.PASTA_ARTES)
     try:

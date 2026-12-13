@@ -1,11 +1,11 @@
 /*
- * views_perdas.js - tela "Perdas": análise de perdas por motivo, no estilo Power BI.
+ * views_perdas.js - tela "Perdas": análise de perdas por motivo.
  *
  * Usa o mesmo motor do painel do início (app.js, TELAS_ANALISE): filtros e visuais na URL
  * (#/perdas?periodo=30d&motivo=SETUP...), filtro cruzado por clique (Ctrl+clique soma) e o menu "⋯"
  * de cada visual. Aqui só se monta o HTML; a resposta vem de /api/analise/perdas.
  *
- * Regra dos números (backend/services/perdas.py): a perda é a soma dos motivos lançados no Produção (SETUP,
+ * Regra dos números (backend/services/perdas.py): a perda é a soma dos motivos lançados no sistema de produção (SETUP,
  * VIRANDO...), como no sistema de produção; o Scrap sem motivo não é perda (só desconta das peças boas).
  */
 
@@ -92,7 +92,7 @@ function htmlVeredito(d, p, cor) {
     const seletor = htmlSeletorMotivos(p);
     if (!a.perda || !itens.length) {
         return `<section class="cartao veredito" aria-label="Resumo">
-            <p class="veredito-frase">Nenhuma perda registrada no Produção com estes filtros.</p>
+            <p class="veredito-frase">Nenhuma perda registrada no sistema de produção com estes filtros.</p>
             <p class="texto-suave">Amplie o período ou tire algum filtro.</p><div class="veredito-rodape">${seletor}</div></section>`;
     }
     const principal = itens.find((m) => m.nome !== SEM_MOTIVO) || itens[0];
@@ -205,7 +205,7 @@ function htmlSucataPerdas(perda, semMotivo, mala) {
     const pctCom = (perda / total) * 100;
     return `<div class="sucata-barra" aria-label="Descarte com e sem motivo">
         <div class="sucata-texto"><b>${formatarPercentual(pctCom)}</b> do descarte tem motivo lançado
-            ${htmlAjuda("Descarte = perda (as linhas de motivo do Produção) + Scrap lançado sem motivo. Só a parte com motivo é perda, como no sistema de produção; a sem motivo só desconta das peças boas e não aparece no Pareto. Quanto maior a parte sem motivo, menos o Pareto explica.")}</div>
+            ${htmlAjuda("Descarte = perda (as linhas de motivo do sistema de produção) + Scrap lançado sem motivo. Só a parte com motivo é perda, como no sistema de produção; a sem motivo só desconta das peças boas e não aparece no Pareto. Quanto maior a parte sem motivo, menos o Pareto explica.")}</div>
         <div class="sucata-trilho" role="img" aria-label="${formatarNumero(perda)} com motivo, ${formatarNumero(semMotivo)} sem motivo">
             <span class="sucata-com" style="width:${pctCom.toFixed(2)}%"></span><span class="sucata-sem" style="width:${(100 - pctCom).toFixed(2)}%"></span></div>
         <div class="sucata-legenda"><span><i class="sucata-com"></i>Com motivo (perda): ${formatarNumero(perda)}</span>
@@ -230,7 +230,7 @@ function htmlParetoPerdas(d, p, cor) {
     const principais = d.pareto.itens.filter((m) => m.acumulado <= 80.05).length;
     if (!porOps && principais && d.pareto.itens.length > 2) notas.unshift(`${principais === 1 ? "1 motivo concentra" : `${principais} motivos concentram`} ${formatarPercentual(d.pareto.itens[principais - 1].acumulado)} da perda.`);
     return htmlVisual("pareto", "Perda por motivo (Pareto)",
-        "Cada motivo registrado no Produção, do maior para o menor. A linha é o acumulado: onde ela cruza os 80% estão os poucos motivos que explicam quase toda a perda. Clique numa coluna para filtrar.",
+        "Cada motivo registrado no sistema de produção, do maior para o menor. A linha é o acumulado: onde ela cruza os 80% estão os poucos motivos que explicam quase toda a perda. Clique numa coluna para filtrar.",
         `${grafico}${notas.length ? `<p class="grafico-dica texto-suave">${notas.map(escapar).join(" ")}</p>` : ""}`,
         { classe: "visual-largo", origem: "producao", dados: dadosDoVisualPerdas,
             controles: htmlSegmentosPainel("pareto_medida", [["perda", "Peças"], ["ops", "OPs afetadas"]], p.pareto_medida) });
@@ -307,7 +307,7 @@ function htmlRankingPerdas(d, p) {
         : total > itens.length
             ? `<button type="button" class="botao-link" data-painel-param="ranking_limite" data-valor="${RANKING_EXPANDIDO}">Ver mais (${formatarNumero(Math.min(total, Number(RANKING_EXPANDIDO)))} ${dim.plural})</button>`
             : "";
-    const minimo = semProducao ? " Por operador, só as peças perdidas que ele lançou: as peças boas vêm lançadas por outro operador no Produção."
+    const minimo = semProducao ? " Por operador, só as peças perdidas que ele lançou: as peças boas vêm lançadas por outro operador no sistema de produção."
         : p.ranking_medida === "perda_pct" || p.ranking_ordem === "melhor"
         ? ` Na perda % e nos "melhores", só entra quem produziu pelo menos ${formatarNumero(d.ranking_producao_minima)} peças.` : "";
     return htmlVisual("ranking", "Onde a perda acontece",
@@ -333,7 +333,7 @@ function htmlLancamentosPerdas(d, cor) {
     const aviso = l.total > l.itens.length
         ? `<p class="grafico-dica texto-suave">Mostrando os ${formatarNumero(l.itens.length)} lançamentos mais recentes de ${formatarNumero(l.total)}. Use os filtros para afunilar.</p>` : "";
     return htmlVisual("lancamentos", `Lançamentos de perda <span class="contagem-titulo">${formatarNumero(l.total)}</span>`,
-        "Cada perda registrada no Produção, já separada por motivo, da mais recente para a mais antiga. Clique no título de uma coluna para ordenar; o funil filtra, como no Excel. O número da OP abre a OP.",
+        "Cada perda registrada no sistema de produção, já separada por motivo, da mais recente para a mais antiga. Clique no título de uma coluna para ordenar; o funil filtra, como no Excel. O número da OP abre a OP.",
         `${htmlTabelaExpansivel(colunas, linhas, "Nenhuma perda com estes filtros.", LANCAMENTOS_VISIVEIS, "perdas-lancamentos")}${aviso}`,
         { classe: "visual-largo visual-lista-ops", origem: "producao", dados: dadosDoVisualPerdas });
 }

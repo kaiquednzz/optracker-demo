@@ -5,7 +5,7 @@ Item 4 da auditoria de 2026-11-10 (docs/ideias/2026-11-10-dia-unidades-e-ideias.
   Laminadoras em KG. Destaque 01 = AINDA INDECISO: fica sem unidade (aparece separado, nunca somado a outro).
 - A unidade da máquina é a principal. NUNCA somar unidades diferentes: onde o recorte mistura, o total sai por
   unidade (`por_unidade`). "Em cartuchos" é uma segunda leitura, só onde existe o fator de conversão.
-- O setor é o do Produção (services/setores.py), nunca deduzido do nome da máquina. Setor que não está em
+- O setor é o do sistema de produção (services/setores.py), nunca deduzido do nome da máquina. Setor que não está em
   UNIDADE_DO_SETOR (ou máquina sem setor: sem a fonte `tempos`) = unidade None. Não invente unidade: pergunte.
 - Folha -> cartucho = o fator "embalagens por folha" que o Cartão atendido já escolhe pela estrutura
   (atendimento.fatores; conferido com o relatório do Apontamentos). Sem a fonte `atendimento`, ou OP sem fator único =
@@ -20,7 +20,7 @@ from backend.services import setores
 
 FOLHAS, CARTUCHOS, KG = "folhas", "cartuchos", "kg"
 UNIDADES = (FOLHAS, CARTUCHOS, KG)          # a ordem em que aparecem; a indefinida (None) vem por último
-# Setor no Produção (sem o "2" da planta: setores.codigo_base) -> unidade. Pelo código, não pelo nome da tela (o
+# Setor no sistema de produção (sem o "2" da planta: setores.codigo_base) -> unidade. Pelo código, não pelo nome da tela (o
 # administrador pode trocar o nome). Só o que o usuário confirmou; Destaque 01 02 fica de fora de propósito.
 UNIDADE_DO_SETOR = {"OFFSET": FOLHAS, "CORTE E VINCO": FOLHAS, "GUILHOTINA": FOLHAS, "CORTADEIRA": FOLHAS,
                     "COLAGEM": CARTUCHOS, "LAMINADORA": KG}
@@ -35,14 +35,14 @@ def do_setor(indice, setor):
 
 
 def das_maquinas(indice):
-    """{máquina (nome do Produção): unidade} só das máquinas com unidade confirmada."""
+    """{máquina (nome do sistema de produção): unidade} só das máquinas com unidade confirmada."""
     s = setores.de_indice(indice)
     por_setor = {nome: do_setor(indice, nome) for nome in s["maquinas"]}
     return {m: por_setor[setor] for m, setor in s["mapa"].items() if por_setor.get(setor)}
 
 
 # Guilhotina e Cortadeira contam em folhas, mas a folha delas pode ter outro formato: ficam FORA da conversão em
-# cartuchos e de qualquer ligação com a etapa vizinha (decisão do usuário, 2026-11-11).
+# cartuchos e de qualquer ligação com a etapa vizinha.
 FORA_DA_CONVERSAO = {"GUILHOTINA", "CORTADEIRA"}
 
 
@@ -66,7 +66,7 @@ def coluna(indice, maquinas):
 def por_unidade(indice, linhas, producao="_producao", perda="_perda"):
     """Total de um recorte por unidade: [{"unidade" (None = não definida), "producao", "pecas_boas", "perda",
     "perda_pct" (2 casas) e "maquinas"}], na ordem de UNIDADES, a não definida por último; só unidades com alguma
-    quantidade. `linhas` = qualquer tabela com `maquina` e as colunas de produção e perda (padrão: as do Produção)."""
+    quantidade. `linhas` = qualquer tabela com `maquina` e as colunas de produção e perda (padrão: as do sistema de produção)."""
     if linhas is None or linhas.empty:
         return []
     unidade = coluna(indice, linhas["maquina"]).fillna("").to_numpy()
@@ -84,7 +84,7 @@ def por_unidade(indice, linhas, producao="_producao", perda="_perda"):
     return itens
 
 
-# Ordem das etapas na fábrica (a mesma do Rendimento da OP, analisador.PROCESSO; dita pelo usuário, 2026-11-11).
+# Ordem das etapas na fábrica (a mesma do Rendimento da OP, analisador.PROCESSO; definida).
 PROCESSO = ("LAMINADORA", "CORTADEIRA", "GUILHOTINA", "OFFSET", "CORTE E VINCO", "Destaque 01 02", "COLAGEM")
 
 
@@ -95,7 +95,7 @@ def _ordem_da_etapa(indice, setor):
 
 
 def por_etapa(indice, linhas, producao="_producao", perda="_perda"):
-    """Total de um recorte por ETAPA (setor do Produção), na ordem do processo (R1 da evolução estratégica).
+    """Total de um recorte por ETAPA (setor do sistema de produção), na ordem do processo (R1 da evolução estratégica).
 
     Por unidade não basta: dentro de "folhas" a mesma folha passa pela Guilhotina, pela Impressora e pelo Corte e vinco,
     e somar as etapas conta a folha várias vezes. Então o total honesto é por etapa, cada uma na sua unidade:

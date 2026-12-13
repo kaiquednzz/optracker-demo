@@ -3,10 +3,10 @@ Excel para filtrar, ordenar e montar tabela dinâmica (design em
 docs/superpowers/specs/2026-11-09-exportar-detalhado-e-filtros-que-viajam-design.md).
 
 Diferente do exportar.py (que escreve o que a tela já desenhou), aqui o servidor lê o recorte do índice em memória, o
-MESMO que a tela usa (setup._recorte): a soma da planilha é a da tela (a aba Filtros traz a conferência). Nunca vai ao
+MESMO que a tela usa (setup._recorte): a soma da base é a da tela (a aba Filtros traz a conferência). Nunca vai ao
 banco. Nunca sai arquivo pela metade: acima do limite do Excel, erro com o número de linhas.
 
-Todas as telas usam as mesmas colunas-chave (CHAVES), com os mesmos nomes: o Excel liga planilhas de telas diferentes.
+Todas as telas usam as mesmas colunas-chave (CHAVES), com os mesmos nomes: o Excel liga bases de telas diferentes.
 Tela nova = uma função em TELAS (e `detalhado: true` na entrada dela em TELAS_ANALISE, app.js).
 """
 import re
@@ -210,7 +210,7 @@ def _setup(indice, args):
     """Setup: um código lançado por linha (os trechos do recorte da tela, com os mesmos filtros)."""
     turno_producao = (args.get("turno_producao") or "").strip()
     if turno_producao not in setup.TURNO_PRODUCAO:
-        raise analises.ErroAnalise("Turno do Produção inválido. Use: dentro, fora ou vazio.")
+        raise analises.ErroAnalise("Turno do sistema de produção inválido. Use: dentro, fora ou vazio.")
     try:
         setup.trechos_de_setup(indice)
     except setup.SetupIndisponivel as exc:
@@ -228,12 +228,12 @@ def _setup(indice, args):
         *_chaves(t),
         _coluna("Início", t["inicio"], "datahora"), _coluna("Fim", t["fim"], "datahora"),
         _coluna("Duração (h:mm)", t["minutos"], "minutos"), _coluna("Código lançado", t["tipo"]),
-        _coluna("Detalhe", t["detalhe"]), _coluna("Grupo no Produção", t["grupo"]),
-        _coluna("Classificação no Produção", t["classificacao"]), _coluna("Fora do turno", t["fora_turno"], "simnao"),
+        _coluna("Detalhe", t["detalhe"]), _coluna("Grupo no sistema de produção", t["grupo"]),
+        _coluna("Classificação no sistema de produção", t["classificacao"]), _coluna("Fora do turno", t["fora_turno"], "simnao"),
         _coluna(f"Código acima de {limite} min", t["suspeito"], "simnao"),
         _coluna("Sem OP", t["sem_op"], "simnao"), _coluna("Turma", t["turma"]), _coluna("Operador", t["_operador"]),
         *_onde(indice, t["maquina"]),
-        _coluna("Faca", t["faca"]), _coluna("Cliente", t["cliente"]), _coluna("Grupo do cliente no Produção", t["cliente_producao"]),
+        _coluna("Faca", t["faca"]), _coluna("Cliente", t["cliente"]), _coluna("Grupo do cliente no sistema de produção", t["cliente_producao"]),
         _coluna("Produto", t["produto"]),
         *_da_op(indice, t["op"]), *_da_op_na_maquina(indice, t["op"], t["maquina"]), *da_materia,
     ]

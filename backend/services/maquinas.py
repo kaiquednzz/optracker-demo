@@ -1,4 +1,4 @@
-"""Equivalências entre os nomes de máquina do Produção e do SQL Apontamentos.
+"""Equivalências entre os nomes de máquina do sistema de produção e do SQL Apontamentos.
 
 COMO FUNCIONA
     O Produção e o Apontamentos chamam a mesma máquina de nomes diferentes. Este arquivo é o único lugar
@@ -10,16 +10,16 @@ COMO FUNCIONA
     - Nome SEM equivalência é comparado como está (ex.: Corte e Vinco 12 se chama Corte e Vinco 12 nas duas
       fontes). Se mesmo assim não casar, o sistema AVISA na tela em vez de trocar um recurso
       por outro em silêncio.
-    - Ao procurar o nome do Produção no mapa, maiúsculas/minúsculas e espaços sobrando são ignorados
+    - Ao procurar o nome do sistema de produção no mapa, maiúsculas/minúsculas e espaços sobrando são ignorados
       ("imp-03 " é o mesmo que "Impressora 03"). Nada além disso é "adivinhado". O nome do Apontamentos
-      escrito no mapa precisa ser igual ao da planilha.
+      escrito no mapa precisa ser igual ao da base.
 
 COMO ADICIONAR UMA MÁQUINA NOVA
     1. Rode o sistema e abra Máquinas > "Manutenção" (ou /api/diagnostico/maquinas).
     2. Confirme com a produção que os dois nomes são o mesmo equipamento.
     3. Acrescente a linha em MAPA_PRODUCAO_APONTAMENTOS e reinicie o sistema, ou, sem mexer no código, ligue o par na tela de
        regras (Configurações > Máquinas, só o administrador): vale na próxima atualização dos dados.
-    O teste de consistência (tests/) falha se um nome do Apontamentos ficar ligado a duas máquinas do Produção.
+    O teste de consistência (tests/) falha se um nome do Apontamentos ficar ligado a duas máquinas do sistema de produção.
 
 ORIGEM DAS EQUIVALÊNCIAS
     - GRUPO 1 (cadastradas anteriormente): já estavam em uso no projeto.
@@ -31,7 +31,7 @@ ORIGEM DAS EQUIVALÊNCIAS
       confirmar com a produção. Para desativar um deles, comente a linha.
 
 PLANTAS (Planta Matriz × Planta Filial)
-    PLANTA_DA_MAQUINA diz onde cada máquina fica (respostas do usuário, máquina por máquina). Máquina nova:
+    PLANTA_DA_MAQUINA diz onde cada máquina fica. Máquina nova:
     além da equivalência, acrescente a planta dela; enquanto não tiver, as OPs dela só aparecem em "Ambas".
 """
 from dataclasses import dataclass
@@ -89,9 +89,9 @@ MAPA_PRODUCAO_APONTAMENTOS = {
     "Impressora 18": "IMP 18-A",
 }
 
-# Máquinas que existem SÓ no Apontamentos: o levantamento não achou par no Produção (nenhuma OP delas tem
-# quantidade igual a de uma máquina do Produção). Ficam registradas aqui para o diagnóstico não tratá-las
-# como "esquecidas". Se o Produção passar a registrá-las, mova para MAPA_PRODUCAO_APONTAMENTOS.
+# Máquinas que existem SÓ no Apontamentos: o levantamento não achou par no sistema de produção (nenhuma OP delas tem
+# quantidade igual a de uma máquina do sistema de produção). Ficam registradas aqui para o diagnóstico não tratá-las
+# como "esquecidas". Se o sistema de produção passar a registrá-las, mova para MAPA_PRODUCAO_APONTAMENTOS.
 SO_NO_APONTAMENTO = {
     "Destaque 01 02",
     "Destaque 01 05",
@@ -106,8 +106,8 @@ SO_NO_APONTAMENTO = {
 
 # ---- PLANTAS: onde cada máquina fica ------------------------------------------------------
 # A empresa tem duas plantas; uma OP pode rodar nas duas. Respostas do usuário, máquina por máquina
-# (out/2026). A chave é o nome do Produção (ou o do apontamento, para as que só existem lá); o nome do
-# apontamento de uma máquina do mapa acha a planta pelo nome do Produção. Máquina fora desta lista não tem
+# (out/2026). A chave é o nome do sistema de produção (ou o do apontamento, para as que só existem lá); o nome do
+# apontamento de uma máquina do mapa acha a planta pelo nome do sistema de produção. Máquina fora desta lista não tem
 # planta: as OPs dela aparecem só em "Ambas" e a área técnica (Ctrl+Shift+M) a lista para cadastrar.
 PLANTAS = {"matriz": "Planta Matriz", "filial": "Planta Filial"}
 
@@ -137,7 +137,7 @@ PLANTA_DA_MAQUINA = {
     "Destaque 01 01": "matriz",
     "Codificadora 01": "matriz",       # só no apontamento
     "Prep. Tintas 01": "matriz",         # só no apontamento
-    # 2026-10-13 (respostas do usuário)
+    # 2026-10-13
     "Colagem 08": "matriz",
     "Colagem 09": "matriz",
     "Corte e Vinco 13": "matriz",
@@ -178,7 +178,7 @@ PLANTA_DA_MAQUINA = {
     "Codificadora 02": "filial",            # só no apontamento
     "Acabamento 01": "filial",                  # só no apontamento
     "Revisão 03": "filial",               # só no apontamento
-    # 2026-10-13 (respostas do usuário: "as demais são de Planta Filial")
+    # 2026-10-13
     "Impressora 25": "filial",
     "Máquina 02": "filial",                 # nome no apontamento
     "Impressora 26": "filial",
@@ -275,7 +275,7 @@ def publicar(foto):
 
 
 def destinos_repetidos(mapa):
-    """[(nome do Apontamentos, [nomes do Produção])] dos nomes do Apontamentos ligados a mais de uma máquina do Produção."""
+    """[(nome do Apontamentos, [nomes do sistema de produção])] dos nomes do Apontamentos ligados a mais de uma máquina do sistema de produção."""
     destinos = {}
     for producao, apontamentos in mapa.items():
         destinos.setdefault(_chave(apontamentos), []).append(producao)
@@ -289,23 +289,23 @@ def obter_nome_apontamentos(nome_producao):
 
 
 def obter_nome_producao(nome_apontamentos):
-    """Nome da máquina no Produção. Sem equivalência conhecida, devolve o próprio nome."""
+    """Nome da máquina no sistema de produção. Sem equivalência conhecida, devolve o próprio nome."""
     nome = " ".join(str(nome_apontamentos).split())
     return cadastro().apontamentos_para_producao.get(_chave(nome), nome)
 
 
 def tem_mapeamento(nome_producao):
-    """True se o nome do Produção tem equivalência cadastrada (e diferente do próprio nome)."""
+    """True se o nome do sistema de produção tem equivalência cadastrada (e diferente do próprio nome)."""
     return _chave(nome_producao) in cadastro().producao_para_apontamentos
 
 
 def so_no_apontamentos(nome_apontamentos):
-    """True se a máquina é conhecida por existir só no Apontamentos (sem par no Produção)."""
+    """True se a máquina é conhecida por existir só no Apontamentos (sem par no sistema de produção)."""
     return _chave(nome_apontamentos) in cadastro().so_no_apontamentos_chaves
 
 
 def planta_da_maquina(nome):
-    """Chave da planta da máquina ("matriz"/"filial"), pelo nome do Produção ou do apontamento; None se
+    """Chave da planta da máquina ("matriz"/"filial"), pelo nome do sistema de produção ou do apontamento; None se
     a máquina não tem planta no cadastro que vale (PLANTA_DA_MAQUINA + regras da tela)."""
     if not isinstance(nome, str):         # None / NaN (OP sem máquina)
         return None
@@ -343,19 +343,19 @@ def planta_do_filtro(valor):
 # ------------------------------------------------------------------ verificação de consistência
 
 def validar_mapa(nomes_producao=(), nomes_apontamentos=()):
-    """Confere o mapa contra as máquinas que realmente existem nas planilhas.
+    """Confere o mapa contra as máquinas que realmente existem nas bases.
 
     Devolve uma lista de problemas (vazia = tudo certo):
-      - dois nomes do Produção apontando para o MESMO nome do Apontamentos (provável erro de digitação);
-      - nome do mapa que não existe mais nas planilhas (só checa se as listas forem informadas);
-      - máquina do Produção sem par no Apontamentos e que não é idêntica a nenhuma do Apontamentos;
-      - máquina do Apontamentos sem nenhuma máquina do Produção ligada a ela e fora de SO_NO_APONTAMENTO.
+      - dois nomes do sistema de produção apontando para o MESMO nome do Apontamentos (provável erro de digitação);
+      - nome do mapa que não existe mais nas bases (só checa se as listas forem informadas);
+      - máquina do sistema de produção sem par no Apontamentos e que não é idêntica a nenhuma do Apontamentos;
+      - máquina do Apontamentos sem nenhuma máquina do sistema de produção ligada a ela e fora de SO_NO_APONTAMENTO.
     """
     problemas = []
     mapa = cadastro().mapa
 
     for apontamentos, origens in destinos_repetidos(mapa):
-        problemas.append(f"Apontamentos «{apontamentos}» está ligado a mais de uma máquina do Produção: {', '.join(origens)}")
+        problemas.append(f"Apontamentos «{apontamentos}» está ligado a mais de uma máquina do sistema de produção: {', '.join(origens)}")
 
     if nomes_producao and nomes_apontamentos:
         producao_existentes = {_chave(n) for n in nomes_producao}
@@ -363,7 +363,7 @@ def validar_mapa(nomes_producao=(), nomes_apontamentos=()):
 
         for producao, apontamentos in mapa.items():
             if _chave(producao) not in producao_existentes:
-                problemas.append(f"Mapa: «{producao}» não aparece mais no Produção")
+                problemas.append(f"Mapa: «{producao}» não aparece mais no sistema de produção")
             if _chave(apontamentos) not in apontamentos_existentes:
                 problemas.append(f"Mapa: «{apontamentos}» (de «{producao}») não aparece no Apontamentos")
 
@@ -374,6 +374,6 @@ def validar_mapa(nomes_producao=(), nomes_apontamentos=()):
         alvos = {_chave(obter_nome_apontamentos(n)) for n in nomes_producao}
         for nome in sorted(nomes_apontamentos):
             if _chave(nome) not in alvos and not so_no_apontamentos(nome):
-                problemas.append(f"Apontamentos «{nome}» sem máquina do Produção ligada a ele")
+                problemas.append(f"Apontamentos «{nome}» sem máquina do sistema de produção ligada a ele")
 
     return problemas

@@ -217,13 +217,13 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Planilhas de dados (podem ter informacao interna; para testes use scripts/gerar_planilhas_demo.py)
+# Bases de dados (nunca versionar)
 data/*.xlsx
 data/*.xls
 data/*.csv
 
 
-# Planilhas de demonstração (geradas por scripts/gerar_planilhas_demo.py) FICAM no repositório:
+# Bases de demonstração (geradas pelo script)
 # o deploy da Vercel precisa delas, e são dados sintéticos (sem informação da empresa).
 
 # Aplicativo gerado (PyInstaller) e dados locais
@@ -240,7 +240,7 @@ compmatrizo/
 # Modelos do companheiro visual (brainstorming)
 .superpowers/
 
-# Arquivos de referência da empresa (layouts, planilhas, BI): nunca no Git (repositório público)
+# Material de referência: nunca no Git
 referencias/
 .playwright-mcp/
 .cache/

@@ -1,5 +1,5 @@
 /*
- * views_painel.js - painel do Início, no estilo Power BI.
+ * views_painel.js - painel do Início.
  *
  * - Filtros (período, máquina, faca, cliente, produto, OP, status da OP) valem para todos os visuais. A planta é a
  *   do cabeçalho (ou a do link, planta=, que o cabeçalho mostra): não há um segundo seletor de planta na tela.
@@ -30,7 +30,7 @@ const RANKING_EXPANDIDO = "50";
 const PAINEL_FILTROS = ["planta", "periodo", "periodo_de", "periodo_ate", "maquina", "setor", "op", "cliente", "faca", "produto", "status",
     "turno", "operador", "turma", "material", "lote"];
 
-/** Filtros de vários valores (como no Power BI). Na URL e na API os valores vão separados por "|". */
+/** Filtros de vários valores. Na URL e na API os valores vão separados por "|". */
 const FILTROS_MULTIPLOS = {
     maquina: { rotulo: "Máquina", todos: "Todas", opcoes: "maquinas" },
     maquina_excluir: { rotulo: "Sem as máquinas", todos: "Nenhuma", opcoes: "maquinas" },
@@ -58,15 +58,15 @@ const FILTROS_MULTIPLOS = {
     material: { rotulo: "Material", todos: "Tinta, verniz, cartão...", opcoes: "materiais" },
     lote: { rotulo: "Lote", todos: "Digite o lote", opcoes: null },
 };
-/** Turno do Produção (tela Setup): trecho feito dentro ou fora do horário do turno. */
+/** Turno do sistema de produção (tela Setup): trecho feito dentro ou fora do horário do turno. */
 const TURNO_PRODUCAO = [["", "Todos"], ["dentro", "Dentro do turno"], ["fora", "Fora do turno"]];
 /**
  * Filtros múltiplos que o painel do início mostra (Perdas e Setup têm os seus). A ordem é a mesma nas três
  * telas: do que mais se usa ao mais específico (máquina, faca, cliente, produto, OP), depois os da tela.
  */
 const CAMPOS_PAINEL = ["maquina", "setor", "faca", "cliente", "produto", "op"];
-/** Os do "Mais filtros" do Início (pedido do usuário, 2026-10-16: "filtrar TUDO o que for possível"): turno,
- *  operador e turma cortam as linhas do Produção; material e lote escolhem as OPs (as regras da lista de OPs). */
+/** Os do "Mais filtros" do Início: turno,
+ *  operador e turma cortam as linhas do sistema de produção; material e lote escolhem as OPs (as regras da lista de OPs). */
 const CAMPOS_PAINEL_MAIS = ["turno", "operador", "turma", "material", "lote"];
 
 /** "Impressora 02|Impressora 01" -> ["Impressora 02", "Impressora 01"]. */
@@ -78,7 +78,7 @@ function filtroTem(texto, valor) {
     return listaDoFiltro(texto).includes(valor);
 }
 
-/** Liga/desliga um valor, como no BI (pedido do usuário, 2026-11-11: "clicou e seleciona, podendo selecionar vários"):
+/** Liga/desliga um valor:
  *  o 1º clique filtra só ele; com o campo já filtrado, o clique soma o valor ou tira o que já estava (o Ctrl+clique,
  *  "somar", faz o mesmo). Recomeçar do zero = "Limpar filtros", o × do chip ou o "Limpar" da barra de seleção. */
 function alternarNoFiltro(texto, valor, somar) {
@@ -123,7 +123,7 @@ function resolverValores(campo, texto, opcoes) {
         if (parecidos.length > MAXIMO_PARECIDOS) avisar(`${formatarNumero(parecidos.length)} opções de ${rotulo} com "${pedaco}": escolha na lista ou digite mais`);
         else if (parecidos.length) resultado.push(...parecidos);
         // Máquina sem par: o nome não existe. Nos outros, o texto vale como veio (ex.: o cliente pelo grupo
-        // do Produção, "JBS", que não está na lista mas a API aceita).
+        // do sistema de produção, "Grupo Alfa", que não está na lista mas a API aceita).
         else if (campo === "maquina") avisar(`Nenhuma máquina com "${pedaco}"`);
         else resultado.push(pedaco);
     });
@@ -136,7 +136,7 @@ function normalizarBusca(texto) {
 }
 
 /** Opções do filtro "Período", em grupos. Hoje/ontem/semana/mês passado contam pelo calendário; os
- * "últimos N dias" e "Este mês", a partir do último dia com dados no Produção. "dia" e "livre" usam as datas. */
+ * "últimos N dias" e "Este mês", a partir do último dia com dados no sistema de produção. "dia" e "livre" usam as datas. */
 const PERIODOS_GRUPOS = [
     ["Dia", [["hoje", "Hoje"], ["ontem", "Ontem"], ["anteontem", "Anteontem"], ["dia", "Dia específico..."]]],
     ["Semana e mês", [["semana", "Esta semana"], ["semana_passada", "Semana passada"], ["mes", "Este mês"], ["mes_passado", "Mês passado"]]],
@@ -172,7 +172,7 @@ const DIMENSOES_PAINEL = {
     faca: { plural: "facas", filtro: true }, op: { plural: "OPs", filtro: false },
     maquina: { plural: "máquinas", filtro: true }, cliente: { plural: "clientes", filtro: true },
     produto: { plural: "produtos", filtro: true },
-    // Sem operador: no Produção a perda e as peças boas vêm lançadas por operadores diferentes (analises.DIMENSOES).
+    // Sem operador: no sistema de produção a perda e as peças boas vêm lançadas por operadores diferentes (analises.DIMENSOES).
     turno: { plural: "turnos", filtro: false },
     turma: { plural: "turmas", filtro: false },
 };
@@ -296,7 +296,7 @@ function htmlFormFiltros(p, opcoes, campos = CAMPOS_PAINEL, aberta = false, mais
         const lista = listaDoFiltro(p[campo]);
         const nomes = def.opcoes ? (opcoes[def.opcoes] || []) : [];
         const dica = campo === "op" ? "Digite ou cole várias OPs" : campo === "maquina" ? 'Ex.: "Impressora 02; Impressora 01; 9006"'
-            : campo === "setor" ? "Todas as máquinas do setor (o setor de cada máquina no Produção). Vale com a planta do cabeçalho: Impressoras + Planta Filial = só as impressoras de Planta Filial"
+            : campo === "setor" ? "Todas as máquinas do setor (o setor de cada máquina no sistema de produção). Vale com a planta do cabeçalho: Impressoras + Planta Filial = só as impressoras de Planta Filial"
             : campo === "material" ? 'O código ou o nome: "PMS 280", "verniz", "AZUL044"' : campo === "lote" ? "Digite ou cole os lotes (com ou sem os zeros)"
             : "Escolha ou digite; Enter adiciona";
         // Material: o chip mostra o código e a descrição (o filtro guarda só o código).
@@ -312,13 +312,13 @@ function htmlFormFiltros(p, opcoes, campos = CAMPOS_PAINEL, aberta = false, mais
     const campoDoFiltro = (campo) => (campo === "turno_producao"
         ? `<label class="campo"><span>Horário${htmlAjuda("No Produção, o setup feito fora do horário do turno vem marcado como \"Tempo fora Turno\". Ele conta no tempo; aqui dá para ver só ele ou tirá-lo.")}</span><select data-painel-campo="turno_producao">${selecionar(TURNO_PRODUCAO, p.turno_producao)}</select></label>`
         : campo === "classe"
-        ? `<label class="campo"><span>Classe${htmlAjuda("A classificação do código no Produção. Por padrão, só as paradas dentro do turno (planejadas e não planejadas); \"Fora do turno\" é a máquina sem turno programado (noites, fins de semana).")}</span><select data-painel-campo="classe">${selecionar(CLASSES_PARADA, p.classe)}</select></label>`
+        ? `<label class="campo"><span>Classe${htmlAjuda("A classificação do código no sistema de produção. Por padrão, só as paradas dentro do turno (planejadas e não planejadas); \"Fora do turno\" é a máquina sem turno programado (noites, fins de semana).")}</span><select data-painel-campo="classe">${selecionar(CLASSES_PARADA, p.classe)}</select></label>`
         : campo === "extra"
         ? `<label class="campo"><span>Requisição extra${htmlAjuda(AJUDA_EXTRA + " Aqui escolhe as OPs com (ou sem) requisição extra no período, com todos os lançamentos delas.")}</span><select data-painel-campo="extra">${selecionar(FILTRO_EXTRA, p.extra)}</select></label>`
         : multiplo(campo));
-    // Material sem a fonte (planilhas, banco fora do ar): o campo some, a não ser que um link já traga o filtro.
+    // Material sem a fonte (bases, banco fora do ar): o campo some, a não ser que um link já traga o filtro.
     const extras = mais.filter((c) => c !== "material" || !opcoes.materiais_indisponivel || p.material);
-    // Setor sem os trechos do Produção (de onde ele vem): o campo some, a não ser que um link já traga o filtro.
+    // Setor sem os trechos do sistema de produção (de onde ele vem): o campo some, a não ser que um link já traga o filtro.
     campos = campos.filter((c) => c !== "setor" || (opcoes.setores || []).length || p.setor);
     const extrasAbertos = filtrosMaisAbertos || filtrosLigados(p, extras) > 0;
     const ligados = contarFiltrosDaBarra(p, [...campos, ...extras]);
@@ -396,8 +396,7 @@ function nomeDoPeriodo(p) {
 }
 
 /**
- * Cápsula no canto da tela com os filtros que valem agora (pedido do usuário, 2026-10-19: "pra não ficar subindo pra
- * cima da página toda hora pra ver o que está filtrado"). Só aparece quando a barra de filtros sai da tela (app.js
+ * Cápsula no canto da tela com os filtros que valem agora. Só aparece quando a barra de filtros sai da tela (app.js
  * vigiarFiltros), então nada se repete. `itens` = [[campo, rótulo, texto]]; cada chip tira o filtro com o atributo
  * `remover` (o mesmo clique dos chips da barra). `periodo` = [texto, título] ou null (lista de OPs). Até `limite`
  * filtros à vista; o resto fica no "+N", que abre a cápsula (`aberta`).
@@ -559,7 +558,7 @@ function htmlListaOpMaquina(d) {
 /** Explicação "?" da lista do Início, conforme a visão escolhida. */
 function ajudaListaOps(lista) {
     if (lista.por !== "maquina") return "As OPs com produção dentro dos filtros, as maiores primeiro. \"Saiu bom\" é o que saiu bom da última etapa por onde a OP passou, na unidade dela; a perda % vem etapa por etapa (somar as etapas contaria a mesma folha várias vezes). Com uma planta escolhida, aparecem as OPs que passaram por ela, com os números das duas plantas. Clique no número para abrir a OP.";
-    return `Uma linha para cada máquina das OPs do filtro: o planejado do Produção para ela e as peças boas da OP inteira nessa máquina (não só do período), os mesmos números da página da OP. Os filtros escolhem quais máquinas aparecem; com uma planta escolhida, só as máquinas dela. As que menos fizeram do planejado vêm primeiro: "Não produziu" é máquina com planejado e nenhuma peça boa. "Dentro do planejado" usa a margem de referência de ${textoMargem(lista.margem)}. Cada máquina tem a sua unidade (folhas, caixas), por isso não há total. Clique no título de uma coluna para ordenar ou filtrar.`;
+    return `Uma linha para cada máquina das OPs do filtro: o planejado do sistema de produção para ela e as peças boas da OP inteira nessa máquina (não só do período), os mesmos números da página da OP. Os filtros escolhem quais máquinas aparecem; com uma planta escolhida, só as máquinas dela. As que menos fizeram do planejado vêm primeiro: "Não produziu" é máquina com planejado e nenhuma peça boa. "Dentro do planejado" usa a margem de referência de ${textoMargem(lista.margem)}. Cada máquina tem a sua unidade (folhas, caixas), por isso não há total. Clique no título de uma coluna para ordenar ou filtrar.`;
 }
 
 /** Pareto da perda: cada motivo (SETUP, VIRANDO...) com a sua parte da perda e o acumulado. */
@@ -743,7 +742,7 @@ function htmlPainelVisuais(d, p) {
         ${htmlCompmatrizoEtapa(d.compmatrizo)}
         <div class="grade-visuais">
             ${htmlRankingPainel(d, p)}
-            ${htmlVisual("motivos", "Perda por motivo", "Cada motivo registrado no Produção (SETUP, VIRANDO...), do maior para o menor, com a parte da perda e o acumulado.", htmlMotivosPerda(d), { origem: "producao",
+            ${htmlVisual("motivos", "Perda por motivo", "Cada motivo registrado no sistema de produção (SETUP, VIRANDO...), do maior para o menor, com a parte da perda e o acumulado.", htmlMotivosPerda(d), { origem: "producao",
                 controles: `<a class="botao-link" href="${linkAnalisePerdas(p)}">Analisar perdas</a>` })}
             ${htmlVisual("dispersao", "Volume × perda", `Cada ponto é um item: mais à direita, mais produção; mais alto, mais perda. A linha tracejada é a perda média. Só entra quem produziu pelo menos ${formatarNumero(d.ranking_producao_minima)} peças. Clique para filtrar.`, dispersao,
                 { origem: "producao", controles: htmlSegmentosPainel("dispersao_dimensao", [["maquina", "Máquinas"], ["faca", "Facas"], ["cliente", "Clientes"]], dimDispersao) })}

@@ -1,7 +1,6 @@
 """Tintas (tela "Tintas"): quais tintas e artes as OPs usaram, com os filtros das telas de análise.
 
-Regras (pedido do usuário, 2026-10-16: "filtrar as OPs por período, faca, cliente... e puxar quais tintas e artes cada
-uma usou, com a imagem da arte, e exportar para Excel"):
+Regras:
 - Tudo vem da fonte opcional "materiais" (materiais.py; só o banco tem, o demo tem a sua):
   * a ARTE da OP = a estrutura (OrdensProducao.CodEstrutura), que é o nome da imagem na pasta das artes;
   * "NA ARTE" = as tintas e o verniz cadastrados na estrutura da arte (EstrMateriais, grupos TIN/TIN_INT/VERN), com a
@@ -9,7 +8,7 @@ uma usou, com a imagem da arte, e exportar para Excel"):
   * "REQUISITADA" = a OP tem requisição da tinta no ERP (RMP + RME − DMP, com a OP no documento), com a quantidade e os
     lotes. A maior parte da tinta sai para a máquina (centro de custo), sem dizer a OP: NÃO requisitada não quer dizer
     que a OP não usou (a tela diz isso). Tinta requisitada que não está na arte também aparece ("fora da arte").
-- QUAIS OPs: escolhido um período, as que RODARAM nele (linhas do Produção no período), com os filtros do painel aplicados
+- QUAIS OPs: escolhido um período, as que RODARAM nele (linhas do sistema de produção no período), com os filtros do painel aplicados
   às linhas (planta e máquina = as linhas das máquinas escolhidas); em "Tudo", as OPs inteiras (como a tela Entregas),
   inclusive as que ainda não rodaram (com o status Abertas: o que vai rodar). Filtro próprio: tinta (código do item).
 - É informação, não regra: não muda situação, perda, CPA nem status da OP.
@@ -83,7 +82,7 @@ def indisponivel(indice):
 def _ops_do_recorte(indice, f, inicio, fim):
     """As OPs que entram (DataFrame indexado pela OP: máquinas e 1º/último dia de produção no recorte).
 
-    Com período: as que rodaram nele, com os filtros aplicados às linhas do Produção. Sem período: as OPs inteiras."""
+    Com período: as que rodaram nele, com os filtros aplicados às linhas do sistema de produção. Sem período: as OPs inteiras."""
     if inicio is not None:
         linhas = aplicar_filtros(indice, f, (inicio, fim))
         g = linhas.groupby("op", sort=False)

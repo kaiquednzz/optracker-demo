@@ -1,4 +1,4 @@
-/* Planta em 3D com órbita livre (vista "3D" do Agora na fábrica; pedido do usuário, 2026-11-21: "não dá pra fazer
+/* Planta em 3D com órbita livre (vista "3D" do Agora na fábrica; requisito, 2026-11-21: "não dá pra fazer
  * de forma leve?").
  *
  * A mesma planta da vista em SVG, com câmera livre: girar (arrastar), aproximar (roda ou pinça), mover (botão
@@ -132,8 +132,7 @@ function prenderAoGalpaoPlanta3d() {
     t.z = z;
 }
 
-/* Andar pela fábrica em primeira pessoa (pedido do usuário, 2026-11-24: "andar pela fábrica com meu boneco em primeira
- * pessoa, com WASD"). Começa no corredor das impressoras (o do operador que manca), olhando para dentro da fábrica. W A S D andam,
+/* Andar pela fábrica em primeira pessoa. Começa no corredor das impressoras, olhando para dentro da fábrica. W A S D andam,
  * Shift corre, ← → viram; arrastar olha, e um clique prende o mouse (como num jogo; Esc solta e o 2º Esc sai). Esbarra nas
  * máquinas, no cenário, nos bolsões e nas paredes. Desenha só quando a pessoa se mexe (mais os bonecos, se ligados). */
 const PLANTA3D_OLHO = 1.7;          // m
@@ -152,7 +151,6 @@ function obstaculosPlanta3d() {
     const p = plantaDoDesenho(), c = p.cenario || {};
     return [
         ...p.maquinas, ...(c.paletes || []), ...(c.bobinas || []),
-        ...(c.sala ? [{ x: c.sala.x + 40, y: c.sala.y + 60, w: 590, h: 120 }] : []),
         ...p.areas.filter((a) => /^Bolsão/.test(a.nome)),
     ];
 }
@@ -163,7 +161,7 @@ function entrarAndarPlanta3d() {
     planta3d.animacao = null;
     planta3d.controles.enabled = false;
     fecharBalaoPlanta();
-    const inicio = p.manco ? [p.manco[1][0] / U, p.manco[1][1] / U] : [planta3d.centro.x, planta3d.centro.z];   // o corredor das impressoras: livre à frente
+    const inicio = [planta3d.centro.x, planta3d.centro.z];   // o corredor das impressoras: livre à frente
     const ouvir = new AbortController();
     planta3d.andando = {
         x: inicio[0], z: inicio[1], yaw: 0, pitch: -0.05, passo: 0, ultimo: performance.now(), mudou: true, ouvir,
@@ -282,15 +280,14 @@ function passoAndarPlanta3d(t) {
 
 /* ---------------------------------------------------------------- bonecos e empilhadeiras andando */
 
-/* Pedido do usuário, 2026-11-24 ("e os bonequinhos? e as empilhadeiras andando?"). As mesmas regras do SVG: um boneco por
+/* Requisito ("e os bonequinhos? e as empilhadeiras andando?"). As mesmas regras do SVG: um boneco por
  * máquina com código ABERTO (produzindo = no alimentador, mexendo o braço; setup = andando ao longo da máquina; parada =
- * parado ao lado), os do corredor, o rapaz das tintas e o operador que manca; uniforme azul, gola pelo setor, touca
+ * parado ao lado), os do corredor; uniforme azul, gola pelo setor, touca
  * branca; as empilhadeiras vão e voltam nos trechos do layout com a carga num sentido. Só com o botão Bonecos ligado, no
- * modo Agora, sem "menos movimento" nem o modo leve: aí (e só aí) a cena é redesenhada a 60 quadros/s (pedido do usuário,
- * 2026-11-24: "manter 60fps sempre"); com a aba
+ * modo Agora, sem "menos movimento" nem o modo leve: aí (e só aí) a cena é redesenhada a 60 quadros/s; com a aba
  * escondida o navegador para sozinho. Desligado, as empilhadeiras ficam paradas no meio do trecho e a cena volta a
  * desenhar só quando algo muda. Peças em malhas instanciadas (bonecos: cilindros e esferas, arredondados a pedido do
- * usuário, 2026-11-24: "não deixar tão quadrados"): três chamadas de desenho a mais. */
+ * requisito: "não deixar tão quadrados"): três chamadas de desenho a mais. */
 const PLANTA3D_FPS_VIDA = 60;
 const PLANTA3D_BONECO_ESCALA = 1.6;    // um pouco maior que uma pessoa, para ser visto de longe (como no SVG)
 // Peças do boneco: [forma, cor, membro, x, y, z do centro, raio x, altura/raio y, raio z] em metros, pés na origem,
@@ -304,20 +301,16 @@ const PLANTA3D_BONECO = [
     ]),
     ["esf", "calca", "", 0, PLANTA3D_QUADRIL, 0, .14, .1, .19],
     ["cil", "roupa", "tronco", 0, 1.18, 0, .15, .56, .2], ["esf", "roupa", "corpo", 0, 1.43, 0, .165, .11, .23],
-    ["esf", "roupa", "barriga", .13, 1.15, 0, .25, .23, .2],
-    ["tor", "oculos", "oculos", .12, 1.665, -.045, .027, .027, .027], ["tor", "oculos", "oculos", .12, 1.665, .045, .027, .027, .027],
-    ["box", "papel", "papel", .11, .79, -.25, .09, .13, .012],
     ...[["A", -.25], ["B", .25]].flatMap(([l, z]) => [
         ["esf", "roupa", "braco" + l, 0, PLANTA3D_OMBRO, z * .96, .07, .07, .07], ["cil", "roupa", "braco" + l, 0, 1.35, z, .064, .15, .064],
-        ["cil", "pele", "braco" + l, 0, 1.24, z, .05, .24, .05],   // manga curta em todos, jaleco também (pedido do usuário)
+        ["cil", "pele", "braco" + l, 0, 1.24, z, .05, .24, .05],   // manga curta
         ["esf", "pele", "braco" + l, 0, PLANTA3D_COTOVELO, z, .05, .05, .05], ["cil", "pele", "antebraco" + l, 0, .98, z, .047, .27, .047],
         ["esf", "pele", "antebraco" + l, 0, .82, z, .05, .055, .05],
     ]),
-    // Gola de camiseta na cor do setor (pedido do usuário, 2026-11-24): uma faixa em volta do pescoço, por cima dos
+    // Gola de camiseta na cor do setor: uma faixa em volta do pescoço, por cima dos
     // ombros (onde se vê); o pescoço é pele.
     ["cil", "pele", "cabeca", 0, 1.53, 0, .055, .07, .055], ["cil", "gola", "corpo", 0, 1.525, 0, .12, .035, .155],
     ["esf", "pele", "cabeca", 0, 1.63, 0, .115, .13, .115], ["esf", "touca", "cabeca", -.01, 1.71, 0, .125, .075, .125],
-    ["esf", "barba", "barba", .12, 1.57, 0, .075, .07, .095],
     // Rosto: olhos e boca (a barbeira, em quem usa, cobre a boca).
     ["esf", "rosto", "cabeca", .108, 1.665, -.045, .014, .02, .016], ["esf", "rosto", "cabeca", .108, 1.665, .045, .014, .02, .016],
     ["esf", "rosto", "cabeca", .11, 1.59, 0, .01, .009, .035],
@@ -339,7 +332,7 @@ function montarVidaPlanta3d(cena, p) {
     planta3d.parteBoneco = PLANTA3D_BONECO.map(([forma, cor, membro, x, y, z, rx, ry, rz]) => ({ forma, cor, membro,
         local: forma === "tor" ? mat.clone().makeRotationY(Math.PI / 2).scale(new T.Vector3(rx, ry, rz)).setPosition(x, y, z)
             : mat.clone().makeScale(rx, ry, rz).setPosition(x, y, z) }));
-    const pessoas = PLANTA_BONECOS_MAX + PLANTA_BONECOS_CORREDOR + 4 + (p.jalecos || []).length;
+    const pessoas = PLANTA_BONECOS_MAX + PLANTA_BONECOS_CORREDOR;
     planta3d.malhasBoneco = {};
     [["cil", new T.CylinderGeometry(1, 1, 1, 10)], ["esf", new T.SphereGeometry(1, 10, 7)], ["tor", new T.TorusGeometry(1, .16, 6, 16)], ["box", new T.BoxGeometry(1, 1, 1)]].forEach(([forma, geo]) => {
         const im = new T.InstancedMesh(geo, new T.MeshLambertMaterial(), pessoas * planta3d.parteBoneco.filter((q) => q.forma === forma).length);
@@ -395,13 +388,6 @@ function bonecosPlanta3d() {
         }
     }
     corredoresPlanta().forEach(([a, b], i) => lista.push({ a, b, classes: [" planta-gola-impressora", " planta-gola-corte", " planta-gola-colagem"][i % 3] + (i % 2 ? " planta-com-barbeira" : "") }));
-    const lab = p.maquinas.find((m) => m.producao === PLANTA_LAB_TINTAS);
-    if (lab) lista.push({ a: [lab.x + 240, lab.y + 125], olha: [0, -1], gesto: true, jaleco: true, classes: "planta-boneco-moreno planta-com-barbeira" });
-    if (p.manco) lista.push({ a: p.manco[0], b: p.manco[1], manco: true, classes: "planta-boneco-manco planta-gola-impressora planta-com-barbeira" });
-    if (p.liderCorte) lista.push({ a: p.liderCorte.de, b: p.liderCorte.ate, gordinho: true, devagar: true, classes: "planta-boneco-lider-corte planta-gola-corte" });
-    if (p.liderColagem) lista.push({ a: p.liderColagem.de, b: p.liderColagem.ate, barba: true, classes: "planta-boneco-lider-colagem planta-gola-colagem" });
-    (p.jalecos || []).forEach((j) => lista.push({ a: j.de, b: j.ate, jaleco: true, papel: !!j.rapido, tam: j.tam || 1, rapido: !!j.rapido, fase: j.rapido ? 1.7 : 3.1,
-        classes: `planta-boneco-de-jaleco planta-com-barbeira${j.moreno ? " planta-boneco-moreno" : ""}` }));
     return lista.map((b, i) => ({ ...b, fase: b.fase ?? i * 1.37, barbeira: /planta-com-barbeira/.test(b.classes), cores: coresBonecoPlanta3d(b.classes) }));
 }
 
@@ -471,9 +457,9 @@ function moverVidaPlanta3d(t) {
     const VIRA = .6;
     planta3d.bonecos.forEach((b) => {
         let x = b.a[0], y = b.a[1], yaw = b.olha ? yawDe(...b.olha) : 0, amp = 0;
-        const ritmo = (b.manco ? 1.75 : b.rapido ? .8 : 1.4) * (b.devagar ? 1.6 : 1), fi = 2 * Math.PI * (seg + b.fase) / ritmo;
+        const ritmo = 1.4, fi = 2 * Math.PI * (seg + b.fase) / ritmo;
         if (b.b) {
-            const len = Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]) || 1, v = PLANTA_BONECO_VELOCIDADE / (b.manco ? 1.25 : b.rapido ? .55 : b.devagar ? 1.6 : 1);
+            const len = Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]) || 1, v = PLANTA_BONECO_VELOCIDADE;
             const anda = len / v, ciclo = 2 * (anda + VIRA), tau = (seg + b.fase) % ciclo;
             const ida = yawDe(b.b[0] - b.a[0], b.b[1] - b.a[1]);
             let k;
@@ -485,15 +471,13 @@ function moverVidaPlanta3d(t) {
         }
         const passo = amp * Math.sin(fi);
         const sobe = amp ? .022 * Math.cos(2 * fi) - .02 : .004 * Math.sin(seg * 2 + b.fase);   // parado, só respira
-        const afunda = b.manco ? -.06 * Math.max(0, passo) : 0;
         const escala = (planta3d.andando ? 1 : PLANTA3D_BONECO_ESCALA) * (b.tam || 1);   // andando no meio deles: tamanho de gente
-        posicao(x, y, (sobe + afunda) * escala, yaw, escala);
+        posicao(x, y, sobe * escala, yaw, escala);
         const corpo = base.clone().multiply(giro("z", -(b.rapido ? .1 : .04) * amp, 0, PLANTA3D_QUADRIL, 0));   // inclina para a frente
         const perna = (l, s1) => {
             const fase = s1 * Math.sin(fi), dobra = Math.max(0, s1 * Math.cos(fi));
             const coxa = base.clone().multiply(giro("z", .42 * amp * fase, 0, PLANTA3D_QUADRIL, 0));
             const canela = coxa.clone().multiply(giro("z", -(.06 + .75 * dobra) * amp, 0, PLANTA3D_JOELHO, 0));
-            if (b.manco && l === "B") canela.multiply(giro("x", .32, 0, PLANTA3D_JOELHO, .09));   // a canela torta
             return { ["coxa" + l]: coxa, ["canela" + l]: canela };
         };
         const braco = (l, s1, z) => {
@@ -508,12 +492,6 @@ function moverVidaPlanta3d(t) {
         planta3d.parteBoneco.forEach((p) => {
             m.copy(membros[p.membro]).multiply(p.local);
             if (p.membro === "barbeira" && !b.barbeira) m.multiply(new T.Matrix4().makeScale(0, 0, 0));
-            if (p.membro === "barba" && !b.barba) m.multiply(new T.Matrix4().makeScale(0, 0, 0));
-            if (p.membro === "oculos" && !b.gordinho) m.multiply(new T.Matrix4().makeScale(0, 0, 0));
-            if (p.membro === "papel" && !b.papel) m.multiply(new T.Matrix4().makeScale(0, 0, 0));
-            if (p.membro === "barriga" && !b.gordinho) m.multiply(new T.Matrix4().makeScale(0, 0, 0));
-            if (b.gordinho && /^(coxa|canela)/.test(p.membro)) m.multiply(new T.Matrix4().makeScale(1.28, 1, 1.28));
-            if (b.jaleco && p.membro === "tronco") m.multiply(new T.Matrix4().makeTranslation(0, -.12, 0)).multiply(new T.Matrix4().makeScale(1.08, 1.45, 1.05));   // o jaleco desce
             contas[p.forma].setMatrixAt(nas[p.forma]++, m);
         });
     });
@@ -521,7 +499,7 @@ function moverVidaPlanta3d(t) {
     if (t === null) pedirQuadroPlanta3d();
 }
 
-/** O galpão (pedido do usuário, 2026-11-25: "bem fiel"): mureta em volta, pilares a cada ~10 m nas paredes e as vigas
+/** O galpão: mureta em volta, pilares a cada ~10 m nas paredes e as vigas
  * do telhado só por cima dos pilares (sem cobrir a fábrica: a câmera vê de cima). Só no 3D, no cenário estático. */
 function galpaoPlanta3d(p, F) {
     const g = p.galpao, e = 14, alto = 70 * 1.2, pilar = 70 * 8, passo = 700;
@@ -599,7 +577,7 @@ function montarPlanta3d(lugar, setorDe) {
     planta3d.tracos.computeLineDistances();
     cena.add(planta3d.tracos);
 
-    // Peças: a mesma geometria do SVG (pecasDoModeloPlanta, alturas pelo setor do Produção).
+    // Peças: a mesma geometria do SVG (pecasDoModeloPlanta, alturas pelo setor do sistema de produção).
     planta3d.maquinas = p.maquinas;
     planta3d.pecas = [];
     planta3d.rolos = [];
@@ -631,7 +609,7 @@ function montarPlanta3d(lugar, setorDe) {
     planta3d.malha = malha;
     cena.add(malha);
 
-    // Cenário (a mesma ilustração do SVG, pedido do usuário, 2026-11-24): paletes dos bolsões, estoque alto, sala sobre o
+    // Cenário (a mesma ilustração do SVG, requisito, 2026-11-24): paletes dos bolsões, estoque alto, sala sobre o
     // descarte (o andar de cima transparente), bobinas e as empilhadeiras paradas no meio do trecho. Tudo estático,
     // montado uma vez: três malhas instanciadas, nada a mais por quadro.
     const cen = { caixas: [], rolos: [], linhas: [] };
@@ -886,7 +864,7 @@ function prepararControlesPlanta3d(cx, cz) {
     ctl.minDistance = 5;
     ctl.maxDistance = 190;
     ctl.screenSpacePanning = false;       // mover = andar no chão
-    // Câmera livre (pedido do usuário, 2026-11-24: "ir para o local que eu quiser, sem a câmera presa ao centro"): como
+    // Câmera livre: como
     // num mapa, arrastar MOVE pelo chão e o botão direito (ou Shift + arrastar) gira; um dedo move, dois aproximam e giram.
     ctl.mouseButtons = { LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE };
     ctl.touches = { ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_ROTATE };

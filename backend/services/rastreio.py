@@ -1,12 +1,12 @@
 """Rastreabilidade (tela "Rastreabilidade"): o caminho de um lote, de uma NF, de um material e de uma OP.
 
-Tudo sai do catálogo de `lotes.py` (lançamentos do ERP) e do índice (OP, cliente, perda e máquinas do Produção). Regras
+Tudo sai do catálogo de `lotes.py` (lançamentos do ERP) e do índice (OP, cliente, perda e máquinas do sistema de produção). Regras
 (design em docs/superpowers/specs/2026-10-15-rastreabilidade-design.md):
 - Só dado lançado. A tela nunca afirma o que o ERP não registra: a cola que sai para a máquina (RMC) não diz a OP,
   então a "janela da máquina" lista quem RODOU na máquina enquanto o lote era o último requisitado para ela (fato),
   não quem o usou.
 - Balanço do lote = entrou (entrada ou produção) − para OPs (RMP + RME − DMP) − para máquinas (RMC − DMI). As NFs de
-  venda (REM) aparecem, mas NÃO entram na conta: a mesma caixa está em mais de uma NF (remessa e venda; OP 295681 no
+  venda (REM) aparecem, mas NÃO entram na conta: a mesma caixa está em mais de uma NF (remessa e venda; OP 900001 no
   banco: 316.200 produzidas em NFs que somam 632.400); o destino físico do produto acabado é o palete (NF do palete).
   Os "outros" lançamentos (código sem significado confirmado) aparecem, mas não entram na conta. Sem saldo por lote no
   ERP (sem permissão): a diferença é a conta dos lançamentos listados. Unidades diferentes = sem conta.
@@ -133,8 +133,8 @@ def _balanco(partes, indisponivel=None):
 
 
 def _maquinas_por_op(indice):
-    """OP -> as máquinas em que ela rodou no Produção (nome do Produção, planta, 1º e último dia), na ordem do 1º dia. Montado
-    uma vez por índice. É fato do Produção (a OP rodou ali), não o ERP dizendo em que máquina o lote entrou."""
+    """OP -> as máquinas em que ela rodou no sistema de produção (nome do sistema de produção, planta, 1º e último dia), na ordem do 1º dia. Montado
+    uma vez por índice. É fato do sistema de produção (a OP rodou ali), não o ERP dizendo em que máquina o lote entrou."""
     por_op = indice.derivados.get("rastreio_maquinas_op")
     if por_op is None:
         producao = indice.producao[["op", "maquina", "data"]].dropna(subset=["op", "maquina", "data"])
@@ -188,10 +188,10 @@ def _intervalos(linha_do_tempo, chave):
 
 
 def _producao_da_maquina(indice, maquina):
-    """Linhas do Produção da máquina (nome do Produção): OP e dia, em ordem de dia.
+    """Linhas do sistema de produção da máquina (nome do sistema de produção): OP e dia, em ordem de dia.
 
-    Guardadas uma vez por índice só como as POSIÇÕES das linhas no Produção (4 bytes por linha), em ordem de dia; a tabela
-    (OP, dia) é montada só para a máquina pedida. Antes era uma cópia do Produção por máquina (~15 MB na base de teste
+    Guardadas uma vez por índice só como as POSIÇÕES das linhas no sistema de produção (4 bytes por linha), em ordem de dia; a tabela
+    (OP, dia) é montada só para a máquina pedida. Antes era uma cópia do sistema de produção por máquina (~15 MB na base de teste
     grande, medido em 16/10/2026)."""
     producao = indice.producao
     por_maquina = indice.derivados.get("rastreio_producao")
@@ -210,7 +210,7 @@ def _producao_da_maquina(indice, maquina):
 
 
 def _dias_do_producao(producao):
-    """O dia de cada linha do Produção: a coluna _dia da carga (analises.preparar_producao) ou, sem ela, a data sem a hora."""
+    """O dia de cada linha do sistema de produção: a coluna _dia da carga (analises.preparar_producao) ou, sem ela, a data sem a hora."""
     return producao["_dia"] if "_dia" in producao.columns else pd.to_datetime(producao["data"], errors="coerce").dt.normalize()
 
 
@@ -577,7 +577,7 @@ LIMITE_LOTES_PERDA = 30   # a tela mostra 10 e "Mostrar todos"; a coluna Grupo f
 TIPOS_CARTAO = {"PF", "PB"}
 DIVERGENCIAS = {
     "producao_sem_cartao": ("Produção sem baixa de cartão",
-                            "OP com produção no Produção ou apontamento e nenhuma baixa líquida de cartão (requisição − "
+                            "OP com produção no sistema de produção ou apontamento e nenhuma baixa líquida de cartão (requisição − "
                             "devolução), em folha ou em bobina."),
     "uso_antes_da_entrada": ("Lote usado antes da entrada",
                              "Requisição do lote (para a OP ou para a máquina) com data anterior à entrada dele no "

@@ -230,7 +230,7 @@ def devolver_memoria():
 
     Ler os dados cria milhões de objetos temporários; depois de trocar o índice, a memória deles fica livre DENTRO do
     processo, mas o alocador não a devolve ao sistema sozinho: a máquina continuava vendo o processo com o tamanho do
-    pico. Medido (16/10/2026, base de teste com 450 mil linhas no Produção, Linux): 741 MB em uso depois da carga, 484 MB
+    pico. Medido (16/10/2026, base de teste com 450 mil linhas no sistema de produção, Linux): 741 MB em uso depois da carga, 484 MB
     depois de devolver. No Windows, HeapCompact faz o mesmo no heap do processo (o que o Python e o pandas usam).
     Devolve True se conseguiu pedir ao sistema."""
     gc.collect()

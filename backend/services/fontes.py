@@ -1,6 +1,6 @@
 """PONTO ÚNICO de escolha da origem dos dados: Excel (hoje) ou SQL (futuro).
 
-    config.FONTE_DADOS = "excel" -> planilha.py  (as três planilhas das unidades S:, Q:, P:)
+    config.FONTE_DADOS = "excel" -> planilha.py  (as três bases )
     config.FONTE_DADOS = "sql"   -> fonte_sql.py (as consultas de a fonte de dados)
 
 As duas implementações têm as mesmas quatro funções e entregam o mesmo DataFrame (contrato.py).
@@ -30,7 +30,7 @@ def verificar_acesso(nomes):
 
 
 def descricao(fonte):
-    """Caminho da planilha ou nome da consulta (aparece no status)."""
+    """Caminho da base ou nome da consulta (aparece no status)."""
     return _implementacao().descricao(fonte)
 
 
@@ -51,7 +51,7 @@ def tirar_extra(nome):
 
 
 def turno_ao_vivo(dia):
-    """Linhas do Produção do dia de produção, ao vivo (DataFrame), ou None quando a origem não é o banco."""
+    """Linhas do sistema de produção do dia de produção, ao vivo (DataFrame), ou None quando a origem não é o banco."""
     implementacao = _implementacao()
     if not hasattr(implementacao, "turno_ao_vivo"):
         return None
@@ -60,7 +60,7 @@ def turno_ao_vivo(dia):
 
 
 def fim_da_carga():
-    """Avisa a origem que a carga terminou (a planilha solta a leitura bruta do Produção que guardava)."""
+    """Avisa a origem que a carga terminou (a base solta a leitura bruta do sistema de produção que guardava)."""
     implementacao = _implementacao()
     if hasattr(implementacao, "descartar_leitura_compartilhada"):
         implementacao.descartar_leitura_compartilhada()

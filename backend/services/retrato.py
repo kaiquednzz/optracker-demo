@@ -37,7 +37,7 @@ _uso = {"manifesto": None}
 
 def ativo():
     """Modo equipe (no Drive) ou servidor lendo o banco (cópia local: se o banco não responder na partida, o servidor
-    abre com os dados da última leitura; pedido do usuário, 2026-11-30)."""
+    abre com os dados da última leitura; requisito, 2026-11-30)."""
     return config.PASTA_EQUIPE is not None or config.FONTE_DADOS == "sql"
 
 

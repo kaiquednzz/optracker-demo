@@ -9,7 +9,7 @@ Junta duas fontes opcionais (só o banco tem; o demo tem as suas):
 Design: docs/superpowers/specs/2026-10-15-rastreabilidade-design.md. Nada aqui muda situação, perda, CPA ou status.
 
 Lote = `materiais.chave_lote` (sem zeros à esquerda; UNICO/vazio não é lote). NF = só o número (sem "Série", sem zeros).
-Máquina do centro de custo = o nome do cadastro do ERP; o nome do Produção vem de `maquinas.obter_nome_producao` (nunca
+Máquina do centro de custo = o nome do cadastro do ERP; o nome do sistema de produção vem de `maquinas.obter_nome_producao` (nunca
 adivinhado). Centro com zero ou duas máquinas no cadastro não vira uma máquina.
 
 Memória (medido com o banco real em 2026-10-15: 118 mil lotes, 550 mil linhas): nada de um objeto por lote. Os textos
@@ -26,7 +26,7 @@ from backend.services.contrato import _por_valor
 from backend.services.indice import _limpar_texto, _texto_limpo
 from backend.services.maquinas import obter_nome_producao, planta_da_maquina
 
-SEM_FONTE = "As entradas, as requisições para máquina e as notas dos lotes vêm só do banco (as planilhas não têm)."
+SEM_FONTE = "As entradas, as requisições para máquina e as notas dos lotes vêm só do banco (as bases não têm)."
 _TEXTOS = ("origem", "op", "item", "descricao", "grupo", "tipo_material", "lote", "unidade", "documento",
            "cod_parceiro", "parceiro", "detalhe", "transacao", "maquina", "setor")
 _NUMERO = re.compile(r"\d+")

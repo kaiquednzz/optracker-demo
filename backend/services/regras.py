@@ -903,7 +903,7 @@ def _declarar():
       lambda: config.TURNO_PARADA_LONGA_MIN, 5, 240, "min")
     r("telas", "turno_recarregar_seg", "Agora na fábrica recarrega a cada", "int",
       lambda: config.TURNO_RECARREGAR_SEG, 60, 600, "s")
-    # Nota dos problemas recorrentes do Resumo do dia (pauta da reunião; critério do Anderson, 2026-11-26).
+    # Nota dos problemas recorrentes do Resumo do dia (pauta da reunião; critério da reunião).
     for nome, rotulo, peso in (("frequencia_mes", "Peso: vezes no mês", 20), ("horas_mes", "Peso: horas no mês", 30),
                                ("horas_media", "Peso: horas × média mensal", 30),
                                ("frequencia_media", "Peso: vezes × média mensal", 20)):
@@ -929,20 +929,19 @@ def _declarar():
       "A mediana da máquina só é julgada com pelo menos estas OPs × máquina na conta.", efeito="recompute")
     r("performance", "fator_planejado", "Fator da velocidade planejada", "float",
       lambda: config.PERFORMANCE_FATOR_PLANEJADO, 0.8, 1.5, "× RunSpeed",
-      "Velocidade planejada = RunSpeed do Produção × este fator. O 1,1 é o do BI Dash Operação (decisão de 27/10/2026: o "
-      "mesmo % nos dois). O OEE, base Apontamentos, usa o 1,1 da planilha dele, à parte: este fator não muda o OEE.",
+      "Velocidade planejada = RunSpeed do sistema de produção × este fator. O OEE usa um fator próprio: este fator não muda o OEE.",
       efeito="recompute", ambiente="OPTRACKER_PERFORMANCE_FATOR")
     # Paradas e Setup: refazem só a tabela da tela, a partir da memória (gancho em dados.py; nada vai ao banco).
     r("paradas_setup", "paradas_suspeita_min", "Parada suspeita", "int", lambda: config.PARADA_SUSPEITA_MIN,
-      60, 2880, "min", "Parada mais longa que isto conta, mas é marcada como \"longa demais?\" para conferir no Produção.",
+      60, 2880, "min", "Parada mais longa que isto conta, mas é marcada como \"longa demais?\" para conferir no sistema de produção.",
       efeito="recompute")
     r("paradas_setup", "setup_trecho_suspeito_min", "Código de setup suspeito", "int",
       lambda: config.SETUP_TRECHO_SUSPEITO_MIN, 60, 1440, "min",
-      "Código de setup mais longo que isto conta, mas é marcado como \"longo demais?\" para conferir no Produção.",
+      "Código de setup mais longo que isto conta, mas é marcado como \"longo demais?\" para conferir no sistema de produção.",
       efeito="recompute")
     r("paradas_setup", "codigos_nao_identificados", "Códigos de \"parada não identificada\"", "lista",
       lambda: list(config.CODIGOS_NAO_IDENTIFICADOS), max_itens=20, efeito="recompute",
-      ajuda="Códigos do Produção que querem dizer que a máquina parou e ninguém disse por quê (sem diferença de acento "
+      ajuda="Códigos do sistema de produção que querem dizer que a máquina parou e ninguém disse por quê (sem diferença de acento "
             "ou maiúscula).", validador=_validar_codigos)
     r("sistema", "atualizacao_automatica", "Horários da atualização automática", "lista",
       _horas_padrao, unidade="h", max_itens=4,
@@ -1090,7 +1089,7 @@ def _validar_maquinas_da_base(rotulo):
 
 
 def _uma_base_so(novos, resultante):
-    """"Uma máquina aparece numa base só" (pedido do usuário, 2026-10-21): as duas listas, como ficarão, não se cruzam e
+    """"Uma máquina aparece numa base só": as duas listas, como ficarão, não se cruzam e
     nenhuma máquina do cadastro fica sem base. Mover uma máquina = tirar de uma e pôr na outra no mesmo pedido (e
     desfazer = voltar as duas listas juntas)."""
     if "oee.maquinas_producao" not in novos and "oee.maquinas_apontamentos" not in novos:
@@ -1143,13 +1142,13 @@ def _declarar_oee():
       "aqui, na tabela da base de origem dela.", campos=oee_cadastro.campos_da_base("producao"))
     r("apontamentos", "Standard e metas · Base Apontamentos", "tabela", lambda: oee_cadastro.tabela_padrao("apontamentos"),
       "Uma linha por máquina e por setor. Metas em proporção (0,646 = 64,6%); setup em minutos. A Performance (meta) "
-      "é a Meta gerencial ÷ Standard, como na planilha. Uma máquina movida para a outra base continua sendo editada "
+      "é a Meta gerencial ÷ Standard, como na base. Uma máquina movida para a outra base continua sendo editada "
       "aqui, na tabela da base de origem dela.", campos=oee_cadastro.campos_da_base("apontamentos"))
     r("codigos_fora_do_oee", "Códigos fora do OEE (base Apontamentos)", "lista", lambda: list(oee_cadastro.CODIGOS_FORA_DO_OEE),
       "As horas destes códigos não entram no OEE (ficam só no total do fechamento de custos). Vale na próxima "
       "atualização dos dados.", max_itens=50, efeito="proxima_carga", validador=_validar_codigos_do_oee)
     r("grupo_do_codigo", "Grupo forçado por código (base Produção)", "mapa", lambda: dict(oee_cadastro.GRUPO_DO_CODIGO),
-      "Código do Produção (DescStatus) -> grupo, para contar diferente do cadastro do Produção. Vazio = vale o cadastro do Produção. "
+      "Código do sistema de produção (DescStatus) -> grupo, para contar diferente do cadastro do sistema de produção. Vazio = vale o cadastro do sistema de produção. "
       "Vale na próxima atualização dos dados.", max_itens=100, opcoes=grupos, efeito="proxima_carga",
       validador=_validar_mapa_do_oee("Grupo forçado por código", lambda k: k.upper()))
     r("grupo_da_classificacao", "Grupo das horas improdutivas (base Apontamentos)", "mapa",
@@ -1166,7 +1165,7 @@ def _declarar_oee():
       efeito="proxima_carga", validador=_validar_codigo_unico("Código sem desperdício virando"))
     r("codigos_fora_da_carga", "Códigos fora do tempo de carga (base Produção)", "lista",
       lambda: list(oee_cadastro.CODIGOS_FORA_DA_CARGA),
-      "Códigos do Produção (DescStatus) cujas horas saem do tempo de carga, além de Fora de Turno e Parada Planejada I "
+      "Códigos do sistema de produção (DescStatus) cujas horas saem do tempo de carga, além de Fora de Turno e Parada Planejada I "
       "(aparecem na coluna Ociosidade e não pesam na Disponibilidade). Lista vazia = a ociosidade volta a contar como "
       "improdutivo. Vale na próxima atualização dos dados.", max_itens=50, efeito="proxima_carga")
     for chave, nome in (("producao", "Base Produção"), ("apontamentos", "Base Apontamentos")):
@@ -1190,14 +1189,14 @@ NOME_DO_SETOR_MAXIMO = 40
 
 
 def _validar_pares(mapa):
-    """Pares Produção -> Apontamentos (o mapa inteiro): um nome do Apontamentos ligado a uma máquina do Produção só (maquinas.validar_mapa).
-    O nome do Produção já não se repete (as chaves são comparadas como o sistema compara: sem caixa e espaços sobrando)."""
+    """Pares Produção -> Apontamentos (o mapa inteiro): um nome do Apontamentos ligado a uma máquina do sistema de produção só (maquinas.validar_mapa).
+    O nome do sistema de produção já não se repete (as chaves são comparadas como o sistema compara: sem caixa e espaços sobrando)."""
     for producao, apontamentos in mapa.items():
         if maquinas._chave(producao) == maquinas._chave(apontamentos):
             raise ErroRegra(f"Equivalência Produção ↔ apontamento: \"{producao}\" ligado ao próprio nome não é um par (a máquina "
                             "com o mesmo nome nas duas fontes já se casa sozinha).")
     for apontamentos, origens in maquinas.destinos_repetidos(mapa):
-        raise ErroRegra(f"Equivalência Produção ↔ apontamento: \"{apontamentos}\" ficaria ligado a mais de uma máquina do Produção "
+        raise ErroRegra(f"Equivalência Produção ↔ apontamento: \"{apontamentos}\" ficaria ligado a mais de uma máquina do sistema de produção "
                         f"({', '.join(origens)}). Cada máquina do apontamento tem um par só.")
     return mapa
 
@@ -1217,13 +1216,13 @@ def _chave_do_setor(nome):
 
 
 def _validar_nomes_dos_setores(mapa):
-    """Código do setor no Produção (sem o "2" da planta) -> nome na tela: até 40 caracteres, dois setores nunca com o mesmo
+    """Código do setor no sistema de produção (sem o "2" da planta) -> nome na tela: até 40 caracteres, dois setores nunca com o mesmo
     nome (viraria um setor só nos filtros)."""
     saida, nomes = {}, {}
     for codigo, nome in mapa.items():
         base = setores.codigo_base(codigo)
         if base is None or not any(c.isalpha() for c in base):
-            raise ErroRegra(f"Nome do setor: \"{codigo}\" não é um código de setor do Produção.")
+            raise ErroRegra(f"Nome do setor: \"{codigo}\" não é um código de setor do sistema de produção.")
         if len(nome) > NOME_DO_SETOR_MAXIMO:
             raise ErroRegra(f"Nome do setor: cada nome aceita até {NOME_DO_SETOR_MAXIMO} caracteres.")
         repetido = nomes.get(nome.casefold())
@@ -1255,14 +1254,14 @@ def _conferir_com_os_dados(novos, resultante):
         com_par = {maquinas._chave(k) for k in mapa}
         try:
             do_producao = {maquinas._chave(n): n for n in indice.producao["maquina"].dropna().unique()}
-        except Exception:   # noqa: BLE001 - sem a tabela do Produção, nada a conferir
+        except Exception:   # noqa: BLE001 - sem a tabela do sistema de produção, nada a conferir
             do_producao = {}
         for producao, apontamentos in mapa.items():
             if maquinas.MAPA_PRODUCAO_APONTAMENTOS.get(producao) == apontamentos:
                 continue        # par do código: confirmado pela produção
             alvo = maquinas._chave(apontamentos)
             if alvo in do_producao and alvo not in com_par:
-                raise ErroRegra(f"Equivalência Produção ↔ apontamento: \"{apontamentos}\" é o nome de uma máquina do Produção sem par "
+                raise ErroRegra(f"Equivalência Produção ↔ apontamento: \"{apontamentos}\" é o nome de uma máquina do sistema de produção sem par "
                                 f"({do_producao[alvo]}): ligar {producao} a ele tomaria o apontamento dela. Confirme os nomes com "
                                 "a produção.")
     if "maquinas.setores_nomes" in novos:
@@ -1276,7 +1275,7 @@ def _conferir_com_os_dados(novos, resultante):
         for base in sorted(c for c in codigos if c and c not in nomes_):
             dono = usados.get(base.capitalize().casefold())
             if dono is not None and dono != base:
-                raise ErroRegra(f"Nome do setor: \"{nomes_[dono]}\" já é o nome que o Produção dá ao setor {base}; dois setores "
+                raise ErroRegra(f"Nome do setor: \"{nomes_[dono]}\" já é o nome que o sistema de produção dá ao setor {base}; dois setores "
                                 "com o mesmo nome virariam um só nos filtros (dê outro nome a ele também).")
 
 
@@ -1286,19 +1285,19 @@ def _declarar_maquinas():
                         ajuda=ajuda, efeito="proxima_carga", **mais))
 
     r("producao_apontamentos", "Equivalência Produção ↔ apontamento", "mapa", lambda: dict(maquinas.MAPA_PRODUCAO_APONTAMENTOS),
-      "Nome da máquina no Produção -> nome no apontamento (Apontamentos). " + AJUDA_DO_CADASTRO + " Um nome do apontamento só "
-      "pode estar ligado a uma máquina do Produção; vazio desliga um par do código.",
+      "Nome da máquina no sistema de produção -> nome no apontamento (Apontamentos). " + AJUDA_DO_CADASTRO + " Um nome do apontamento só "
+      "pode estar ligado a uma máquina do sistema de produção; vazio desliga um par do código.",
       max_itens=400, por_diferencas=True, chave_de=maquinas._chave, validador=_validar_pares)
     r("so_no_apontamentos", "Máquinas só no apontamento", "lista", lambda: sorted(maquinas.SO_NO_APONTAMENTO),
-      "Máquinas que existem só no apontamento (sem par no Produção): a área técnica não as trata como esquecidas. "
+      "Máquinas que existem só no apontamento (sem par no sistema de produção): a área técnica não as trata como esquecidas. "
       + AJUDA_DO_CADASTRO, max_itens=200, validador=_validar_so_no_apontamentos)
     r("planta", "Planta da máquina", "mapa", lambda: dict(maquinas.PLANTA_DA_MAQUINA),
       "Nome da máquina (Produção, ou do apontamento para as que só existem lá) -> planta. " + AJUDA_DO_CADASTRO
       + " Máquina sem planta só aparece em \"Ambas\"; vazio tira a planta que o código dá.",
       max_itens=600, opcoes=tuple(maquinas.PLANTAS), por_diferencas=True, chave_de=maquinas._chave)
     r("setores_nomes", "Nome do setor na tela", "mapa", lambda: dict(setores.NOMES),
-      "Setor do Produção (sem o \"2\" da planta) -> nome nos filtros e telas. " + AJUDA_DO_CADASTRO
-      + " Vazio volta ao nome do Produção.",
+      "Setor do sistema de produção (sem o \"2\" da planta) -> nome nos filtros e telas. " + AJUDA_DO_CADASTRO
+      + " Vazio volta ao nome do sistema de produção.",
       max_itens=60, por_diferencas=True, chave_de=_chave_do_setor, validador=_validar_nomes_dos_setores)
     registrar(Regra(id="sistema.meses_de_historico", grupo="sistema", rotulo="Meses de histórico lidos", tipo="int",
                     padrao_de=lambda: config.MESES_DE_HISTORICO, minimo=3, maximo=9, unidade="meses",

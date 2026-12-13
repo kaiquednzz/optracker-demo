@@ -1,12 +1,12 @@
 /* ===== Tela OEE (views_oee.js) =====
  * O que importa ler de longe: o OEE de cada setor e a conta dele (Disponibilidade × Performance × Qualidade), com a
- * cor do farol da planilha. O resto (a tabela) segue a planilha que o gerente já conhece, só mais legível. */
+ * cor do farol da base. O resto (a tabela) segue a base que o gerente já conhece, só mais legível. */
 
 :root {
     --oee-bom: var(--cor-nao-excedida);
     --oee-bom-fundo: var(--cor-nao-excedida-fundo);
     /* Farol com DOIS estados de cor (convenção da empresa: verde favorável, vermelho desfavorável). O "atenção" da
-       planilha do Apontamentos (abaixo da meta, dentro do limite) não tem cor própria: fica neutro, com o texto dizendo. */
+       base do Apontamentos (abaixo da meta, dentro do limite) não tem cor própria: fica neutro, com o texto dizendo. */
     --oee-atencao: var(--texto);
     --oee-atencao-fundo: var(--cor-neutra-fundo);
     --oee-ruim: var(--cor-excedida);
@@ -178,9 +178,9 @@
 
 .oee-legenda { margin-top: 12px }
 
-/* ---- A tabela da planilha ---- */
+/* ---- A tabela da base ---- */
 
-/* A tabela é larga (as colunas da planilha): ela rola dentro do quadro, sem alargar a página. */
+/* A tabela é larga (as colunas da base): ela rola dentro do quadro, sem alargar a página. */
 .tela-oee .grade-visuais > .visual,
 .tela-oee .visual-corpo {
     min-width: 0

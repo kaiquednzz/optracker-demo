@@ -76,6 +76,7 @@ const CASCA = [
     "/static/assets/fontes-texto/ibm-plex-mono-latin-ext-500-normal.woff2",
     "/static/assets/fontes-texto/ibm-plex-mono-latin-ext-600-normal.woff2",
     "/static/assets/logo.svg",
+    "/static/assets/logo-branco.svg",
     "/static/assets/favicon.svg",
 ];
 

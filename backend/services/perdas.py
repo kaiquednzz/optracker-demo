@@ -1,8 +1,7 @@
 """Análise de perdas (tela "Perdas"): quanto se perdeu, por qual motivo, onde e quando.
 
 Regras (design em docs/superpowers/specs/2026-10-08-analise-de-perdas-design.md):
-- A perda é a soma das linhas de motivo (DescDet = SETUP, VIRANDO...), como no sistema de produção (decisão do usuário,
-  2026-10-09; ver indice._preparar). Scrap sem motivo não é perda (só desconta das peças boas) e é avisado em
+- A perda é a soma das linhas de motivo (DescDet = SETUP, VIRANDO...), como no sistema de produção. Scrap sem motivo não é perda (só desconta das peças boas) e é avisado em
   `qualidade.fora_da_perda`; motivo acima do Scrap é perda.
 - O motivo só filtra as perdas; a produção (para a perda %) é a do recorte sem o motivo.
 - Tempo por motivo ainda não existe: falta confirmar o que dtinicio/dtfim significam nas linhas de
@@ -30,7 +29,7 @@ MATRIZ_LINHAS, MATRIZ_COLUNAS = 8, 12
 _CHAVE = ["op", "maquina", "_dia", "turno", "turma", "operador", "faca"]
 _INFO = ["cliente", "cliente_producao", "produto"]
 
-# dimensão -> coluna da tabela de perdas (e do Produção preparado)
+# dimensão -> coluna da tabela de perdas (e do sistema de produção preparado)
 DIMENSOES = {"maquina": "maquina", "faca": "faca", "op": "op", "cliente": "cliente", "produto": "produto",
              "turno": "_turno", "operador": "_operador"}
 DIMENSOES_MATRIZ = ("maquina", "faca", "turno", "operador", "cliente")
@@ -42,7 +41,7 @@ AGRUPAMENTOS = ("auto", "dia", "semana", "mes")
 # ------------------------------------------------------------------ tabela de perdas por motivo
 
 def montar_tabela(producao):
-    """Linhas do Produção -> tabela de perdas por motivo: uma linha por motivo lançado, peças positivas em "perda".
+    """Linhas do sistema de produção -> tabela de perdas por motivo: uma linha por motivo lançado, peças positivas em "perda".
 
     A perda é a soma dos motivos (indice.eh_motivo), a mesma do resto do sistema. Função pura.
     """
@@ -79,7 +78,7 @@ def _int(valor):
 
 
 def _num(valor):
-    """Peças de um lançamento: inteiro quando é inteiro (o Produção às vezes tem frações, ex.: 4,4)."""
+    """Peças de um lançamento: inteiro quando é inteiro (o sistema de produção às vezes tem frações, ex.: 4,4)."""
     valor = float(valor)
     return int(valor) if valor.is_integer() else round(valor, 2)
 
@@ -104,7 +103,7 @@ def inteiros_que_fecham(valores_, total=None):
 # ------------------------------------------------------------------ recorte
 
 def _recorte(indice, f, motivos, excluidos, periodo):
-    """(perdas por motivo, linhas do Produção) que passam nos filtros.
+    """(perdas por motivo, linhas do sistema de produção) que passam nos filtros.
 
     Os motivos escolhidos (`motivos`) e os tirados da análise (`excluidos`) só cortam as perdas: a
     produção (para a perda %) continua a do recorte inteiro.
@@ -287,9 +286,9 @@ RECORRENCIA_LINHAS = 12
 
 def recorrencia(tabela, linhas, inicio, fim, coluna="motivo", medida="perda"):
     """Problemas que voltam: o mesmo motivo (ou tipo de parada) na mesma máquina em vários dias. Uma linha por
-    máquina × motivo com dias_com (dias com o problema), dias_trabalhados (dias em que a máquina produziu, no Produção, ou
+    máquina × motivo com dias_com (dias com o problema), dias_trabalhados (dias em que a máquina produziu, no sistema de produção, ou
     teve o problema), a maior sequência de dias TRABALHADOS seguidos com ele e o valor de cada dia. Só entra o que
-    apareceu em 2 dias ou mais; ordem = nº de dias, depois o total. `linhas` = as do Produção do mesmo recorte."""
+    apareceu em 2 dias ou mais; ordem = nº de dias, depois o total. `linhas` = as do sistema de produção do mesmo recorte."""
     dias_t = pd.to_datetime(tabela["_dia"])
     if fim is None:
         fim = dias_t.max().date() if len(tabela) else None
@@ -361,7 +360,7 @@ def analise(indice, f, motivo="", pareto_medida="perda", tendencia_agrupar="auto
     _validar(ranking_medida, MEDIDAS_RANKING, "Medida do ranking")
     _validar(ranking_ordem, ("pior", "melhor"), "Ordem do ranking")
     if ranking_dimensao == "operador" and ranking_medida == "perda_pct":
-        raise ErroAnalise("Por operador, só as peças perdidas: no Produção a perda e as peças boas vêm lançadas por "
+        raise ErroAnalise("Por operador, só as peças perdidas: no sistema de produção a perda e as peças boas vêm lançadas por "
                           "operadores diferentes.")
 
     inicio, fim = resolver_periodo(indice, f)

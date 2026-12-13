@@ -1,16 +1,14 @@
 """Resumo do dia (tela "Resumo do dia"): o dia de produção em poucos números e listas.
 
 Regras (design em docs/superpowers/specs/2026-10-13-resumo-do-dia-design.md):
-- Dia padrão = ontem (calendário de hoje), ou o último dia com dados se o Produção ainda não chegou nele; a tela
+- Dia padrão = ontem (calendário de hoje), ou o último dia com dados se o sistema de produção ainda não chegou nele; a tela
   escolhe outro. Tudo usa as regras das telas de origem:
-  produção/perda do Produção (painel), motivos (Perdas), setup (Setup), paradas no turno (Paradas), encerradas e
+  produção/perda do sistema de produção (painel), motivos (Perdas), setup (Setup), paradas no turno (Paradas), encerradas e
   paletes sem NF (Entregas). Cada parte que depende de uma fonte opcional some quando ela não foi lida.
 - Comparação = a média dos 7 dias anteriores com produção (só a perda % e a produção): é referência, não meta.
 - Máquinas "piores" = maior perda %, só entre as que produziram pelo menos `ranking_producao_minima` no dia.
-- Setor (setor=) vale para todos os blocos. Sem setor, "por_setor" traz o dia de cada setor (setores do Produção,
+- Setor (setor=) vale para todos os blocos. Sem setor, "por_setor" traz o dia de cada setor (setores do sistema de produção,
   services/setores.py), com os mesmos números do setor pedido sozinho.
-- O funil do GGD (Programa Impressora 24) saiu daqui (decisão do usuário, 2026-10-28: o Resumo é só o resumo do dia, com
-  links; "tira de vez, depois revemos"). O código está no Git (services/funil.py, commit e0de54e).
 """
 from datetime import date, timedelta
 
@@ -97,7 +95,7 @@ def _setup(indice, f, dia):
             "tipos": [{"nome": str(n), "minutos": int(round(v))} for n, v in (tipos.items() if len(tipos) else [])]}
 
 
-NORMAL_DIAS = 7          # o dia comparado com os 7 dias corridos anteriores (pedido do usuário, 2026-11-13)
+NORMAL_DIAS = 7          # o dia comparado com os 7 dias corridos anteriores
 NORMAL_MINIMO = 4        # dias do histórico que a máquina precisa ter trabalhado para haver um "normal"
 
 
@@ -192,7 +190,7 @@ def fora_do_normal(indice, dia, planta="", setor=""):
 
 
 def dia_padrao(indice):
-    """Ontem; se o Produção ainda não tem ontem (planilha atrasada), o último dia com dados."""
+    """Ontem; se o sistema de produção ainda não tem ontem (base atrasada), o último dia com dados."""
     return min(analises._hoje() - timedelta(days=1), analises.referencia(indice))
 
 

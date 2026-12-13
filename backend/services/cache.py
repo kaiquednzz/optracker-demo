@@ -1,9 +1,9 @@
-"""Cache local das planilhas já lidas.
+"""Cache local das bases já lidas.
 
 Ler um .xlsx grande de uma unidade de rede pode levar bastante tempo. Depois da primeira
-leitura guardamos o resultado já padronizado em .cache/ e só lemos a planilha de novo se o
+leitura guardamos o resultado já padronizado em .cache/ e só lemos a base de novo se o
 arquivo mudou (data de modificação ou tamanho). Se qualquer coisa der errado aqui, o sistema
-simplesmente ignora o cache e lê a planilha normalmente.
+simplesmente ignora o cache e lê a base normalmente.
 """
 import os
 import pickle

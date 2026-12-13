@@ -219,7 +219,7 @@ body.modo-tv .turno-numeros b { font-size: 1.4rem; }
 /* Setor sem produção no dia: continua escolhível, apagado (o dia dele é vazio). */
 .resumo-setores .segmento.sem-producao:not(.ativo) { color: var(--texto-suave); opacity: .7; }
 
-/* Redesenho Prelo (2026-11-21): leitura → processo → fora do normal → perdas → tempo → o que deixou de fazer.
+/* Redesenho Prelo: leitura → processo → fora do normal → perdas → tempo → o que deixou de fazer.
    Cada bloco = uma folha com fio; o título e o "ver tudo" na mesma linha; colunas que viram uma no celular. */
 .tela-resumo .leitura-dia { margin-bottom: 16px; }
 .resumo-bloco { padding: 18px 22px 20px; margin-bottom: 16px; }
@@ -312,7 +312,7 @@ body.modo-tv .turno-fita { display: none; }
 .dia-maquina-link { cursor: pointer; }
 .dia-maquina-link:hover .dia-rotulo, .dia-maquina-link:focus-visible .dia-rotulo { fill: var(--marca); text-decoration: underline; }
 
-/* ---------- Apontamentos (htmlApontamentos, views_dia.js): a lista de status do Produção, com a cara do OPTracker ---------- */
+/* ---------- Apontamentos (htmlApontamentos, views_dia.js): a lista de status do sistema de produção, com a cara do OPTracker ---------- */
 .apontamentos { --apont-cor: var(--status-parada); --apont-texto: var(--sobre-cor); }
 .apont-totais { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .apont-total { padding: 3px 10px; border-radius: 999px; background: var(--apont-cor); color: var(--apont-texto); font-size: 13px; font-weight: 600; }
@@ -407,7 +407,7 @@ body.modo-tv .turno-fita { display: none; }
 body.com-planta-cheia { overflow: hidden; }
 @media (max-width: 760px) { .planta-nav .botao { min-width: 44px; min-height: 44px; } }
 .planta-svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 200px); will-change: transform; }   /* camada pronta: arrastar e aproximar só movem a imagem (planta_navegacao.js) */
-/* Agora na fábrica na largura toda da tela, como o OEE (pedido do usuário, 2026-11-25: a planta maior). */
+/* Agora na fábrica na largura toda da tela, como o OEE. */
 main:has(.tela-turno) { max-width: none; }
 /* A camada dos bonecos: exatamente por cima do desenho (o #turno-planta só tem os dois), numa camada própria (will-change). */
 .planta-svg-bonecos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
@@ -432,7 +432,7 @@ body.modo-tv .planta-3d { height: calc(100vh - 110px); }
 .planta-nota { font-size: .8rem; margin: 6px 0 0; }
 
 .planta-chao { fill: url(#planta-luz); stroke: var(--planta-piso-junta); stroke-width: 12; stroke-linejoin: round; }
-/* Acabamento (2026-11-24): luz no piso (mais claro no fundo, como uma luz de cima), sombra de contato em duas camadas e a
+/* Acabamento: luz no piso (mais claro no fundo, como uma luz de cima), sombra de contato em duas camadas e a
  * faixa demarcada em volta de cada máquina. Tudo neutro (não é dado) e sem filtro (leve). */
 .planta-luz-alto { stop-color: color-mix(in srgb, var(--planta-piso), white 22%); }
 .planta-luz-baixo { stop-color: color-mix(in srgb, var(--planta-piso), black 6%); }
@@ -517,7 +517,7 @@ body.modo-tv .planta-3d { height: calc(100vh - 110px); }
 .planta-boneco-calca-tras { fill: color-mix(in srgb, var(--calca, color-mix(in srgb, var(--boneco-roupa), black 15%)), black 30%); }
 .planta-boneco-botina { fill: var(--boneco-botina); }
 .planta-boneco-pele { fill: var(--boneco-pele); }
-/* Gola do uniforme pelo setor (pedido do usuário, 2026-11-24): ilustração, exceção da convenção de cores (como a pele). */
+/* Gola do uniforme pelo setor: ilustração, exceção da convenção de cores (como a pele). */
 .planta-boneco-gola { fill: var(--gola, color-mix(in srgb, var(--boneco-roupa), black 30%)); }
 .planta-gola-colagem { --gola: var(--gola-colagem); }
 .planta-gola-corte { --gola: var(--gola-corte); }
@@ -563,7 +563,7 @@ body.modo-tv .planta-3d { height: calc(100vh - 110px); }
     98% { transform: translate(var(--bx, 0), var(--by, 0)) scale(calc(-1 * var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
     100% { transform: translate(var(--bx, 0), var(--by, 0)) scale(calc(var(--f1, 1) * var(--tam, 1)), var(--tam, 1)); }
 }
-/* Empilhadeiras (ilustração): amarelas (exceção pedida pelo usuário, 2026-11-24), rodas e proteção grafite, ida e volta com uma parada em cada ponta; a carga vai num sentido só. */
+/* Empilhadeiras (ilustração): amarelas (exceção definida), rodas e proteção grafite, ida e volta com uma parada em cada ponta; a carga vai num sentido só. */
 .planta-empilhadeira { --cor-bloco: var(--empilhadeira); --tom: var(--cor-bloco); pointer-events: none;
     transform: translate(var(--bx, 0), var(--by, 0)) scale(var(--f1, 1), 1); animation: planta-empilhadeira var(--dur, 30s) ease-in-out var(--atraso, 0s) infinite; }
 .planta-empilhadeira-carga { animation: planta-empilhadeira-carga var(--dur, 30s) linear var(--atraso, 0s) infinite; }
@@ -576,7 +576,7 @@ body.modo-tv .planta-3d { height: calc(100vh - 110px); }
 /* Paletes nos bolsões: base cinza e carga em filme (neutros: não são dado). */
 .planta-area-nome-sobre { opacity: 1; font-weight: 600; paint-order: stroke; stroke: var(--planta-piso); stroke-width: 18px; stroke-linejoin: round; }
 .planta-paletes, .planta-cenario { --cor-bloco: color-mix(in srgb, var(--texto-suave), var(--superficie) 35%); --tom: var(--cor-bloco); pointer-events: none; }
-.planta-sala-alto { opacity: .45; }   /* o andar de cima não tapa as NovaCut */
+.planta-sala-alto { opacity: .45; }   /* o andar de cima não tapa as cortadeiras */
 .planta-pausada :is(.planta-empilhadeira, .planta-empilhadeira-carga) { animation-play-state: paused; }
 .planta-pausada .planta-boneco { animation-play-state: paused; }
 .planta-pausada .planta-boneco { --toca: paused; }
@@ -622,7 +622,7 @@ body.modo-tv .turno-principal { grid-template-columns: 1fr; }
 body.modo-tv .planta-svg { max-height: calc(100vh - 110px); }
 .planta-caminho-marca { pointer-events: auto; cursor: help; }
 
-/* Manutenção (4º estado da convenção da empresa, verde-escuro): parada do grupo MANUTENCAO do Produção. Conta como parada;
+/* Manutenção (4º estado da convenção da empresa, verde-escuro): parada do grupo MANUTENCAO do sistema de produção. Conta como parada;
    muda a cor e o rótulo. Vem depois das regras de parada para vencer. */
 .turno-cartao.turno-manutencao { --turno-cor: var(--status-manutencao); }
 .turno-selo.turno-manutencao { background: var(--status-manutencao); color: #fff; }

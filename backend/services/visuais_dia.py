@@ -3,7 +3,7 @@ Ganho possível. Modelo aprovado pelo usuário em docs/ideias/2026-11-10-visuais
 
 Regras:
 - Tudo sai das tabelas já montadas na carga (indice.derivados): trechos de produção (Performance), de setup (Setup)
-  e de parada dentro do turno (Paradas, a mesma regra do Resumo), perdas lançadas (aba Etapas) e as linhas do Produção.
+  e de parada dentro do turno (Paradas, a mesma regra do Resumo), perdas lançadas (aba Etapas) e as linhas do sistema de produção.
   Nada vai ao banco. Cada parte some (None + motivo) quando a fonte dela não foi lida.
 - Dia = o dia de produção (06:00–06:00) de cada tela de origem: os totais do relógio são os das telas Setup e
   Paradas e as horas de produção da Performance no mesmo dia (teste). O que passa das 06:00 do dia seguinte conta no
@@ -11,7 +11,7 @@ Regras:
 - Ponte dos cartuchos = régua única de cartuchos-equivalentes (unidades.em_cartuchos). O tempo parado e o de setup
   viram "cartuchos que poderiam ter saído" pela velocidade planejada do par OP × máquina (a da Performance: RunSpeed
   × fator); trecho sem OP ou sem velocidade fica fora da barra e é contado. Guilhotina e Cortadeira ficam FORA da
-  conversão (decisão do usuário: não se sabe se o fator vale para folha cortada), assim como kg e unidade não
+  conversão, assim como kg e unidade não
   definida: a cobertura diz quanto ficou de fora. Com "Todos", o mesmo cartucho passa por várias máquinas.
 - Ganho possível = por máquina, quanto sairia a mais no dia se a perda % e o tempo parado dela fossem os da média do
   setor (perda % do setor inteiro; minutos parados = média das máquinas do setor que trabalharam). Só máquinas acima
@@ -30,7 +30,7 @@ from backend.services.contrato import mascara_manutencao
 
 PRODUCAO, SETUP, PARADA = "producao", "setup", "parada"
 CLASSES = (PRODUCAO, SETUP, PARADA)
-SETORES_SEM_CONVERSAO = {"GUILHOTINA", "CORTADEIRA"}   # códigos do Produção (sem o "2" da planta)
+SETORES_SEM_CONVERSAO = {"GUILHOTINA", "CORTADEIRA"}   # códigos do sistema de produção (sem o "2" da planta)
 SEM_CONVERSAO = "sem_conversao"
 DIA_MIN = 24 * 60
 LIMITE_PERDAS_POR_MAQUINA = 200      # marcas de perda na fita (as maiores; o resto é contado)
@@ -118,7 +118,7 @@ def fita(indice, trechos, lancadas, dia):
         por = (tm["_b"] - tm["_a"]).groupby(tm["classe"]).sum()
         itens.append({
             "maquina": maquina, "setor": mapa.get(maquina),
-            # [de, até, classe, tipo, op, turno do Produção]: o turno agrupa os "Apontamentos da máquina no dia" (views_dia.js).
+            # [de, até, classe, tipo, op, turno do sistema de produção]: o turno agrupa os "Apontamentos da máquina no dia" (views_dia.js).
             # A parada do grupo de manutenção sai com a classe "manutencao" (só a cor e o rótulo; os minutos são de parada).
             "trechos": [[round(float(a), 1), round(float(b), 1), "manutencao" if m is True else c, str(tipo) if isinstance(tipo, str) else None,
                          op if isinstance(op, str) else None, str(tn) if isinstance(tn, str) else None]
@@ -198,7 +198,7 @@ def _cobertura(cob):
 
 
 def ponte(indice, linhas, trechos):
-    """Do potencial ao que saiu bom, em cartuchos-equivalentes. `linhas` = as do Produção no dia (recorte)."""
+    """Do potencial ao que saiu bom, em cartuchos-equivalentes. `linhas` = as do sistema de produção no dia (recorte)."""
     produzido, cob = _converter(indice, linhas, "_producao")
     perda, _ = _converter(indice, linhas, "_perda")
     vel = _velocidades(indice)

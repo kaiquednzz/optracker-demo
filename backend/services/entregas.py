@@ -2,7 +2,7 @@
 
 Regras (design em docs/superpowers/specs/2026-10-13-entregas-design.md):
 - Tudo é por OP (o resumo do índice), com as datas do ERP: emissão (DtEmissao) e encerramento (dtencerramento).
-  Só o banco tem essas datas; nas planilhas a tela fica indisponível (o demo tem as suas).
+  Só o banco tem essas datas; nas bases a tela fica indisponível (o demo tem as suas).
 - ENCERRADAS: OPs com status "Encerrada" no ERP cujo encerramento cai no período (data do calendário). O período
   é o da tela (os mesmos nomes do painel). Canceladas só entram pelo filtro de status.
 - LEAD TIME (dias, uma casa, média): emissão -> encerramento. "Espera" = último dia com produção -> encerramento
@@ -57,7 +57,7 @@ def preparar(indice):
             "sem_nf_desde": pd.to_datetime(o["sem_nf_desde"], errors="coerce"),
         })
         t["lead"] = _dias(t["encerramento"], t["emissao"]).where(lambda d: d >= 0)
-        # A data do Produção é o dia de produção: vai até as 06:00 do dia seguinte (encerrar antes disso = 0).
+        # A data do sistema de produção é o dia de produção: vai até as 06:00 do dia seguinte (encerrar antes disso = 0).
         t["pronta"] = _dias(t["encerramento"], t["ultima_producao"] + pd.Timedelta(days=1) + INICIO_DO_DIA).clip(lower=0)
         t["_dia_enc"] = t["encerramento"].dt.normalize()
         t["_dia_nf"] = t["sem_nf_desde"].dt.normalize()
@@ -223,7 +223,7 @@ def analise_encerradas(indice, f, tendencia_agrupar="auto", ranking_dimensao="cl
     if ranking_ordem not in ("pior", "melhor"):
         raise ErroAnalise("Ordem do ranking inválida. Use pior ou melhor.")
     if preparar(indice)["encerramento"].isna().all():
-        return {"indisponivel": "As datas de encerramento das OPs só vêm do banco (o sistema está lendo as planilhas)."}
+        return {"indisponivel": "As datas de encerramento das OPs só vêm do banco (o sistema está lendo as bases)."}
     inicio, fim = resolver_periodo(indice, f)
     t = _encerradas(indice, f, inicio, fim)
     atual = kpis_encerradas(t)
@@ -256,7 +256,7 @@ def analise_sem_nf(indice, f, ranking_dimensao="cliente"):
     if ranking_dimensao not in DIMENSOES:
         raise ErroAnalise(f"Dimensão do ranking inválida. Use: {', '.join(DIMENSOES)}.")
     if preparar(indice)["qtd_sem_nf"].isna().all():
-        return {"indisponivel": "Os paletes sem nota fiscal só vêm do banco (o sistema está lendo as planilhas)."}
+        return {"indisponivel": "Os paletes sem nota fiscal só vêm do banco (o sistema está lendo as bases)."}
     inicio, fim = resolver_periodo(indice, f)
     t = _sem_nf(indice, f, inicio, fim)
     hoje = pd.Timestamp(analises._hoje())

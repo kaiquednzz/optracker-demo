@@ -6,7 +6,7 @@
 const TIPOS_COMPARAR = [["op", "OPs"], ["faca", "Facas"], ["maquina", "Máquinas"], ["cliente", "Clientes"]];
 const NOME_TIPO = { op: "OP", faca: "Faca", maquina: "Máquina", cliente: "Cliente" };
 
-/** Linhas da comparação que são dado bruto do Produção (levam o logo de origem). */
+/** Linhas da comparação que são dado bruto do sistema de produção (levam o logo de origem). */
 const ORIGEM_LINHA_COMPARAR = { "Produzida": "producao", "Peças boas": "producao", "Perda": "producao", "Perda %": "producao" };
 
 /** Formata um valor da tabela de comparação conforme o tipo da linha. */

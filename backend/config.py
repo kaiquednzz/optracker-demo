@@ -5,17 +5,17 @@ from pathlib import Path
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 PASTA_DADOS = RAIZ_PROJETO / "data"
 PASTA_USUARIO = RAIZ_PROJETO / ".local"     # configurações e logs
-PASTA_CACHE = RAIZ_PROJETO / ".cache"       # planilhas já lidas
+PASTA_CACHE = RAIZ_PROJETO / ".cache"       # bases já lidas
 
 # Na Vercel (a variável VERCEL é definida pela plataforma) o sistema só pode rodar em modo
-# demonstração: não existem as unidades S:, Q: e P:, e o disco do projeto é somente leitura.
+# demonstração: não existem as fontes reais, e o disco do projeto é somente leitura.
 # Por isso o modo demo liga sozinho e cache/configurações vão para /tmp (a única pasta gravável).
 NA_VERCEL = bool(os.environ.get("VERCEL"))
 if NA_VERCEL:
     PASTA_USUARIO = Path("/tmp/optracker")
     PASTA_CACHE = PASTA_USUARIO / "cache"
 
-# Modo demonstração: aponta para planilhas sintéticas (data/demo), com a MESMA estrutura
+# Modo demonstração: aponta para bases sintéticas (data/demo), com a MESMA estrutura
 # das reais. Serve para testar a interface sem acesso às unidades S:, Q: e P:.
 #   $env:OPTRACKER_DEMO = "1"   (ou use o iniciar_demo.bat)
 MODO_DEMO = True   # clone de demonstração: sempre dados sintéticos (data/demo)
@@ -61,12 +61,12 @@ BASE_PRODUCAO = os.environ.get("OPTRACKER_PRODUCAO", _PADRAO_PRODUCAO)
 SQL_APONTAMENTOS = os.environ.get("OPTRACKER_APONTAMENTOS", _PADRAO_APONTAMENTOS)
 
 # ------------------------------------------------------------------ origem dos dados
-# De onde vêm OPs/produção/apontamentos: "excel" (hoje, as três planilhas acima) ou "sql" (futuro).
+# De onde vêm OPs/produção/apontamentos: "excel" (hoje, as três bases acima) ou "sql" (futuro).
 # Para ligar o SQL, siga a documentação da fonte (o que preencher fica em a fonte de dados).
 #   $env:OPTRACKER_FONTE = "sql"
-FONTE_DADOS = "excel"   # demo: só as planilhas sintéticas
+FONTE_DADOS = "excel"   # demo: só as bases sintéticas
 
-# Sem banco no clone de demonstração: a fonte são as planilhas sintéticas.
+# Sem banco no clone de demonstração: a fonte são as bases sintéticas.
 SQL_CONEXAO = ""
 SQL_CONEXOES = {}
 SQL_TEMPO_LIMITE = 30
@@ -77,15 +77,14 @@ SQL_ESPERA_OPCIONAIS_SEG = 30.0
 # INICIAL: não há data final, o sistema sempre quer até o último dado (as consultas só descartam datas
 # no futuro, que são erro de digitação, como um apontamento de 2201). O Tráfego não tem data.
 #   número     = janela móvel em meses, contada de hoje ("6" = últimos 6 meses; anda sozinha);
-#   AAAA-MM-DD = data fixa, como nas planilhas (que alguém precisa trocar à mão).
+#   AAAA-MM-DD = data fixa, como nas bases (que alguém precisa trocar à mão).
 #   $env:OPTRACKER_SQL_INICIO_PRODUCAO = "2026-09-01"
-# Padrão: os ÚLTIMOS 6 MESES, janela móvel, em todo o sistema (decisão do usuário, 2026-10-21: "o optracker precisa
-# ser leve"). Com a data fixa 01/01/2026 eram ~10 meses em outubro (~700 MB depois da carga) e a memória crescia
+# Padrão: os ÚLTIMOS 6 MESES, janela móvel, em todo o sistema. Com a data fixa 01/01/2026 eram ~10 meses em outubro (~700 MB depois da carga) e a memória crescia
 # todo mês (~37 mil linhas de Produção por mês); com 6 meses ela fica estável. Setup e paradas: 3 meses (abaixo).
 # Atualização automática (só no servidor da rede, app.py): relê as fontes nas horas cheias listadas.
 # "7-17" = 7h, 8h, ..., 17h todos os dias; "7,12,15" = só essas; vazio = desligada (só o botão Atualizar).
-# Padrão: ligada no modo banco (os dados novos não chegam sozinhos), desligada com planilhas.
-# Só 3 vezes por dia, 7h, 12h e 15h (decisão do usuário, 2026-10-13): a view do Tráfego custa 2 a 8 min
+# Padrão: ligada no modo banco (os dados novos não chegam sozinhos), desligada com bases.
+# Só 3 vezes por dia, 7h, 12h e 15h: a view do Tráfego custa 2 a 8 min
 # ao banco a cada leitura, e de hora em hora (11 por dia) pesava demais. Quem precisar antes usa o botão Atualizar.
 #   $env:OPTRACKER_ATUALIZACAO_AUTOMATICA = "7,12,15"
 ATUALIZACAO_AUTOMATICA = os.environ.get("OPTRACKER_ATUALIZACAO_AUTOMATICA",
@@ -107,19 +106,19 @@ SQL_INICIO = {
     "producao": os.environ.get("OPTRACKER_SQL_INICIO_PRODUCAO", str(MESES_DE_HISTORICO)),
     "apontamentos": os.environ.get("OPTRACKER_SQL_INICIO_APONTAMENTOS", str(MESES_DE_HISTORICO)),
 }
-# Os tempos (trechos de setup e de parada) vêm da mesma view do Produção, mas a consulta é mais pesada por dia (medido
+# Os tempos (trechos de setup e de parada) vêm da mesma view do sistema de produção, mas a consulta é mais pesada por dia (medido
 # em 2026-10-13: 30 dias = 32 s e 53 mil trechos; o ano todo passaria de 5 min, três vezes por dia). Por isso a
 # janela padrão é móvel, de 3 meses: as telas Setup e Paradas abrem em 30 dias. Mais histórico = aumentar aqui.
 SQL_INICIO["tempos"] = os.environ.get("OPTRACKER_SQL_INICIO_TEMPOS", str(min(3, MESES_DE_HISTORICO)))
-# As perdas por etapa partem das corridas da view do Produção e cruzam com todos os trechos de status: a consulta mais
+# As perdas por etapa partem das corridas da view do sistema de produção e cruzam com todos os trechos de status: a consulta mais
 # pesada da carga. Em 28-30/11/2026, com 6 meses, ela estourou os 900 s de SQL_TEMPO_CONSULTA todo dia e a aba Etapas
 # ficou indisponível; por isso a janela era a dos tempos (3 meses). Decisão do usuário em 2026-12-07: voltar aos
 # 6 meses, aceitando o risco do timeout, para a janela bater com `janela.calcular()` e o CI ficar verde.
 # Para voltar aos 3 meses sem mexer no código: OPTRACKER_SQL_INICIO_PERDAS_ETAPA=3.
 SQL_INICIO["perdas_etapa"] = os.environ.get("OPTRACKER_SQL_INICIO_PERDAS_ETAPA", str(MESES_DE_HISTORICO))
-# Arte, tintas e lotes (estoque do ERP): OPs emitidas e lançamentos desde a mesma data do Produção.
+# Arte, tintas e lotes (estoque do ERP): OPs emitidas e lançamentos desde a mesma data do sistema de produção.
 SQL_INICIO["materiais"] = os.environ.get("OPTRACKER_SQL_INICIO_MATERIAIS", SQL_INICIO["producao"])
-# Entregas (CPA) de cada OP, lançamento a lançamento, e paletes (2º resultado do TRAFEGO): a mesma janela do Produção.
+# Entregas (CPA) de cada OP, lançamento a lançamento, e paletes (2º resultado do TRAFEGO): a mesma janela do sistema de produção.
 # Sem data eram ~2 milhões de linhas (toda a história do ERP): +170 MB de memória depois da carga e pico de 1,5 GB
 # (medido no servidor em 2026-10-21). O TOTAL do CPA de cada OP continua contando todos os lançamentos.
 SQL_INICIO["entregas"] = os.environ.get("OPTRACKER_SQL_INICIO_ENTREGAS", SQL_INICIO["producao"])
@@ -158,16 +157,16 @@ CERTIFICADO = os.environ.get("OPTRACKER_CERTIFICADO", "")
 CHAVE_CERTIFICADO = os.environ.get("OPTRACKER_CHAVE_CERTIFICADO", "")
 USAR_HTTPS = bool(CERTIFICADO and CHAVE_CERTIFICADO)
 
-# Cache local das planilhas já lidas (acelera MUITO a abertura do sistema).
+# Cache local das bases já lidas (acelera MUITO a abertura do sistema).
 # Só é usado se o arquivo de origem não mudou (data de modificação + tamanho).
 USAR_CACHE = os.environ.get("OPTRACKER_CACHE", "1").strip() != "0"
-VERSAO_CACHE = 13  # aumente quando mudar a forma de ler/normalizar as planilhas
+VERSAO_CACHE = 13  # aumente quando mudar a forma de ler/normalizar as bases
 
 DESCDET_PERDA = "Scrap"            # lançamento de perda (desconta das peças boas; a perda é a soma dos motivos)
 DESCDET_PRODUCAO = "GoodPieces"    # linha de produção (as demais, menos Rework, são os motivos de perda)
 DESCDET_RETRABALHO = "Rework"      # retrabalho: não é produção nem motivo de perda
 # Motivo com uma destas palavras (REAPROV MALA DE ACERTO) NÃO é perda: é folha separada passando pela máquina
-# (decisão do usuário, 2026-12-02). Fica de fora da perda e da perda %, e aparece só como "sombra" (`_mala`).
+#. Fica de fora da perda e da perda %, e aparece só como "sombra" (`_mala`).
 PALAVRAS_FORA_DA_PERDA = ("mala",)
 SEM_VALOR = "-"
 
@@ -177,14 +176,14 @@ SEM_VALOR = "-"
 # A fonte "tempos" lê todos os trechos de status: os de setup (estes grupos + CODIGOS_DE_SETUP) vão para a tela
 # Setup; os de produção (CLASSIFICACAO_PRODUCAO), para a tela Performance; o resto, para a tela Paradas.
 GRUPOS_DE_TEMPO = ("SETUP",)
-# Códigos (DescStatus) que são setup mesmo fora desses grupos. Decisão do usuário (2026-10-09): o código
-# "SETUP" (no Produção, do "Grupo de Status de Recurso") é o acerto, e conta como setup em todo o sistema.
+# Códigos (DescStatus) que são setup mesmo fora desses grupos. Decisão do usuário: o código
+# "SETUP" (no sistema de produção, do "Grupo de Status de Recurso") é o acerto, e conta como setup em todo o sistema.
 CODIGOS_DE_SETUP = ("SETUP",)
-# Manutenção (o 4º estado da convenção de cores da empresa: verde-escuro). Decisão do usuário (2026-11-17): "tudo o que
+# Manutenção (o 4º estado da convenção de cores da empresa: verde-escuro). Decisão do usuário: "tudo o que
 # está no banco como grupo manutenção". É só a COR e o rótulo da parada: nas contas continua sendo parada (Paradas,
 # Resumo, Relógio, OEE). Parada planejada (refeição...) NÃO é manutenção.
 GRUPOS_DE_MANUTENCAO = ("MANUTENCAO",)
-# Classificacao do Produção dos trechos de produção (PRODUCAO, EM PRODUCAO...): a etapa "Produção" das perdas e as horas
+# Classificacao do sistema de produção dos trechos de produção (PRODUCAO, EM PRODUCAO...): a etapa "Produção" das perdas e as horas
 # em produção da tela Performance (indice.producao). Não são setup nem parada (indice.tempos não os tem).
 CLASSIFICACAO_PRODUCAO = "Produção"
 # Classificacao do trecho feito fora do horário do turno: conta no tempo, mas é marcado (filtro turno_producao).
@@ -194,21 +193,19 @@ SETUP_TRECHO_SUSPEITO_MIN = 480
 # Média por troca no ranking: só entra quem teve pelo menos isto de trocas (padrão das Configurações).
 SETUP_TROCAS_MINIMAS = 3
 
-# Paradas (tela "Paradas"): os trechos de status que não são produção nem setup. A classificação do Produção diz
+# Paradas (tela "Paradas"): os trechos de status que não são produção nem setup. A classificação do sistema de produção diz
 # o tipo: as planejadas (I e II) e as não planejadas são paradas DENTRO do turno; "Tempo fora Turno" (máquina
 # sem turno programado) só entra quando a pessoa escolhe.
 CLASSIFICACOES_PLANEJADAS = ("Parada Planejada I", "Parada Planejada II")
 CLASSIFICACAO_NAO_PLANEJADA = "Parada não Planejada"
-# Código que o Produção usa quando a máquina parou e ninguém disse por quê: a tela destaca o tempo dele.
+# Código que o sistema de produção usa quando a máquina parou e ninguém disse por quê: a tela destaca o tempo dele.
 CODIGOS_NAO_IDENTIFICADOS = ("PARADA NAO IDENTIFICADA",)
 # Parada mais longa que isto (minutos) entra na conta, mas é marcada para conferência.
 PARADA_SUSPEITA_MIN = 720
 
 # Tela "Performance" (services/performance.py; design em docs/superpowers/specs/2026-10-16-performance-design.md).
 # Performance = Σ horas padrão (peças boas ÷ velocidade planejada) ÷ Σ horas em produção, por OP × máquina.
-# Velocidade planejada = RunSpeed do Produção × este fator. 1,1 = o do BI "Dash Operação" (decisão do usuário, 2026-10-27:
-# o mesmo % do BI; com 1,0 o mesmo resultado aparecia 10% maior). A origem do 1,1 não foi registrada; a aba Parâmetros
-# da planilha de OEE do Apontamentos usa outra conta (RunSpeed × 1,167 ÷ 1,1, ver oee.py).
+# Velocidade planejada = RunSpeed do sistema de produção × este fator. 1,1 = fator de ajuste.
 PERFORMANCE_FATOR_PLANEJADO = float(os.environ.get("OPTRACKER_PERFORMANCE_FATOR", "1.1"))
 # Fora da conta (o par OP × máquina inteiro, decidido sobre todos os dados lidos), com o motivo na tela:
 # trecho de produção mais longo que isto (horas): os trechos são cortados por turno (até ~12,5 h nas escalas de 12 h);
@@ -217,19 +214,19 @@ PERFORMANCE_TRECHO_MAX_H = 16
 # par com performance acima disto (3,0 = 300%): apontamento ou cadastro de velocidade furado (1% das horas em 2026).
 PERFORMANCE_MAXIMA = 3.0
 # máquina cuja mediana dos pares passa disto (com pelo menos PERFORMANCE_MAQUINA_PARES_MIN pares): o RunSpeed dela
-# está em outra unidade (em 2026, só a Impressora 06, com 555%). Substitui a lista fixa de 15 máquinas do BI.
+# está em outra unidade (em 2026, só a Impressora 06, com 555%).
 PERFORMANCE_MAQUINA_MAX = 2.0
 PERFORMANCE_MAQUINA_PARES_MIN = 10
 # Ranking por performance (e qualquer "melhor"): só itens com pelo menos estas horas em produção no recorte.
 PERFORMANCE_HORAS_MINIMAS = 8
 
-# Tela "Turno" (agora na fábrica): com o banco, a consulta ao vivo do dia (~5 s no Produção) roda quando alguém abre a
+# Tela "Turno" (agora na fábrica): com o banco, a consulta ao vivo do dia (~5 s no sistema de produção) roda quando alguém abre a
 # tela e vale por estes minutos para todos (TVs e celulares abertos não multiplicam a consulta). Menos = mais
 # atual e mais peso no banco. Sem ninguém com a tela aberta, nenhuma consulta.
 TURNO_MINUTOS_CACHE = int(os.environ.get("OPTRACKER_TURNO_MINUTOS", "10"))
 # A leitura do banco da tela Turno roda em segundo plano: o pedido espera por ela no máximo TURNO_ESPERA_SEG e,
 # passado isso, recebe a leitura anterior (ou "lendo o banco", e a tela tenta de novo). A consulta desiste depois
-# de TURNO_TEMPO_LIMITE_SEG. Em 2026-10-16 a view do Produção levou mais de 4 min (normal: 5-8 s) e, esperando até
+# de TURNO_TEMPO_LIMITE_SEG. Em 2026-10-16 a view do sistema de produção levou mais de 4 min (normal: 5-8 s) e, esperando até
 # 15 min dentro do pedido, os pedidos da tela se acumularam e travaram o navegador de quem a tinha aberta.
 TURNO_ESPERA_SEG = int(os.environ.get("OPTRACKER_TURNO_ESPERA", "15"))
 TURNO_TEMPO_LIMITE_SEG = int(os.environ.get("OPTRACKER_TURNO_TEMPO_LIMITE", "120"))
@@ -280,8 +277,7 @@ LOG_ARQUIVOS = 10
 # Pedido mais lento que isto (ms) é registrado como aviso.
 PEDIDO_LENTO_MS = int(os.environ.get("OPTRACKER_PEDIDO_LENTO_MS", "3000"))
 
-# Margem aceitável (em %), a mesma para TODAS as OPs, para mais e para menos (decisão do usuário: o % do
-# cadastro não bate com a ficha de produção). Mínimo/máximo do CPA = solicitada × (100 ∓ margem)%; nas
+# Margem aceitável (em %), a mesma para TODAS as OPs, para mais e para menos. Mínimo/máximo do CPA = solicitada × (100 ∓ margem)%; nas
 # máquinas, a faixa em volta do planejado. É uma referência para avisar, não um número oficial.
 MARGEM_ACEITAVEL = 3
 
@@ -306,17 +302,17 @@ LIMITE_OPS_RECENTES = 10
 LIMITE_OPS_ATENCAO = 6
 LIMITE_MAQUINAS = 12
 
-# Linhas de cabeçalho das fontes reais (0 = primeira linha; o Produção tem o cabeçalho na linha 4).
+# Linhas de cabeçalho das fontes reais (0 = primeira linha; o sistema de produção tem o cabeçalho na linha 4).
 LINHA_CABECALHO_TRAFEGO = 0
 LINHA_CABECALHO_APONTAMENTOS = 0
 LINHA_CABECALHO_PRODUCAO = 3
 ABA_TRAFEGO = "Plan1"
 ABA_APONTAMENTOS = "SQL Apontamentos"
 ABA_PRODUCAO = "Consulta1"
-# Perdas por etapa (aba "Etapas" da tela Perdas): só o banco tem o horário de cada lançamento. Nas planilhas,
+# Perdas por etapa (aba "Etapas" da tela Perdas): só o banco tem o horário de cada lançamento. Nas bases,
 # só a Base Produção de DEMONSTRAÇÃO tem esta aba (cabeçalho na 1ª linha); na real, a aba fica indisponível.
 ABA_PERDAS_ETAPA = "Perdas por etapa"
-# Arte, tintas e lotes da OP: só o banco tem. Nas planilhas, só a Base Produção de DEMONSTRAÇÃO tem esta aba.
+# Arte, tintas e lotes da OP: só o banco tem. Nas bases, só a Base Produção de DEMONSTRAÇÃO tem esta aba.
 ABA_MATERIAIS = "Materiais"
 # Lotes (entradas, requisições para máquina, NF de venda): idem.
 ABA_LOTES = "Lotes"
@@ -324,13 +320,13 @@ ABA_LOTES = "Lotes"
 ABA_ATENDIMENTO = "Atendimento"
 # Cadastro de usuários do Windows (login, nome, ativo): idem; no demo, só a Base Produção de DEMONSTRAÇÃO tem esta aba.
 ABA_USUARIOS_WINDOWS = "Usuarios"
-# OEE (tela "OEE"): só o banco tem. Nas planilhas, só as de DEMONSTRAÇÃO (base Produção na Base Produção, base Apontamentos na de
+# OEE (tela "OEE"): só o banco tem. Nas bases, só as de DEMONSTRAÇÃO (base Produção na Base Produção, base Apontamentos na de
 # apontamentos), já no formato das consultas OEE_PRODUCAO e OEE_APONTAMENTOS.
 ABA_OEE_PRODUCAO = "OEE Produção"
 ABA_OEE_APONTAMENTOS = "OEE Apontamentos"
 # Genealogia do lote (para trás e para frente): até quantos níveis de OP seguir (lote -> OP -> lote -> OP...).
 RASTREIO_NIVEIS = int(os.environ.get("OPTRACKER_RASTREIO_NIVEIS", "6"))
-# Imagens das artes: <pasta>/<código da estrutura da OP>.jpg, a mesma pasta do relatório "06 - Visualização da Arte"
+# Imagens das artes: <pasta>/<código da estrutura da OP>.jpg, a mesma pasta do relatório "06 - Arte"
 # do Apontamentos. O servidor do OPTracker precisa enxergar a unidade S:.
 #   $env:OPTRACKER_PASTA_ARTES = "data/demo/artes"
 PASTA_ARTES = os.environ.get("OPTRACKER_PASTA_ARTES",
@@ -386,7 +382,7 @@ COLUNAS = {
         "data": ("data", "datahora", "dtproducao", "dataproducao"),
         "setor": ("codsetor", "setor"),
     },
-    # Trechos de status do Produção (mesma planilha/view do Produção): setup e paradas (tudo que não é produção).
+    # Trechos de status do sistema de produção (mesma base/view do sistema de produção): setup e paradas (tudo que não é produção).
     "tempos": {
         "op": ("numordem", "op", "numop"),
         "maquina": ("codrecurso", "recurso", "maquina"),

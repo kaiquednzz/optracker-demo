@@ -1,11 +1,11 @@
 """Análise das paradas (tela "Paradas"): quanto tempo as máquinas ficaram paradas, por quê, onde e quando.
 
 Regras (design em docs/superpowers/specs/2026-10-13-paradas-design.md):
-- Parada = trecho de status do Produção (fonte "tempos") que não é produção nem setup (o setup tem a tela dele).
+- Parada = trecho de status do sistema de produção (fonte "tempos") que não é produção nem setup (o setup tem a tela dele).
   Minutos = fim − início; trecho sem fim (em andamento) ou com duração ≤ 0 fica fora e é contado em `qualidade`.
 - Tipo = DescStatus (LIMPEZA, REFEICAO, MANUTENCAO MECANICA...); grupo = GrupoStatus (OPERACIONAL, MANUTENCAO,
-  QUALIDADE...). O grupo genérico do Produção ("Grupo de Status de Recurso") aparece como "GERAL".
-- Classe = a Classificacao do Produção: não planejada, planejada (I e II) e fora do turno. Por padrão entram só as
+  QUALIDADE...). O grupo genérico do sistema de produção ("Grupo de Status de Recurso") aparece como "GERAL".
+- Classe = a Classificacao do sistema de produção: não planejada, planejada (I e II) e fora do turno. Por padrão entram só as
   paradas DENTRO do turno: "Tempo fora Turno" é a máquina sem turno programado (noites, fins de semana), não
   uma parada da produção; o filtro `classe` mostra só ela ou tudo junto.
 - "Não identificada" = os códigos da regra paradas_setup.codigos_nao_identificados (a máquina parou e ninguém disse
@@ -60,7 +60,7 @@ def _classe(classificacao):
 def preparar_paradas(tempos, ops=None):
     """Fonte "tempos" padronizada -> (paradas válidas com as colunas dos filtros, qualidade). Função pura.
 
-    Tira o setup e o que for produção (a planilha traz tudo), mede cada trecho e acrescenta a classe, o grupo
+    Tira o setup e o que for produção (a base traz tudo), mede cada trecho e acrescenta a classe, o grupo
     exibido e a marca de "não identificada".
     """
     t = tempos[~mascara_setup(tempos)]
@@ -95,7 +95,7 @@ def reaplicar_limites(derivado, suspeita_min, codigos):
 
 def _preparados(indice):
     if indice.tempos is None:
-        raise ParadasIndisponiveis(indice.erro_tempos or "Os trechos de status do Produção não foram lidos.")
+        raise ParadasIndisponiveis(indice.erro_tempos or "Os trechos de status do sistema de produção não foram lidos.")
     if "paradas" not in indice.derivados:
         # O índice é trocado inteiro a cada recarga: o que é guardado nele nunca fica velho.
         indice.derivados["paradas"] = preparar_paradas(indice.tempos, indice.ops_por_numero)
@@ -171,7 +171,7 @@ def pareto(p, medida="minutos"):
 
 
 def por_grupo(p):
-    """Tempo de cada grupo do Produção (OPERACIONAL, MANUTENCAO, QUALIDADE...), com o tipo que mais pesou nele."""
+    """Tempo de cada grupo do sistema de produção (OPERACIONAL, MANUTENCAO, QUALIDADE...), com o tipo que mais pesou nele."""
     if p.empty:
         return {"itens": []}
     g = p.groupby("grupo").agg(minutos=("minutos", "sum"), paradas=("minutos", "size")).sort_values("minutos", ascending=False)
@@ -289,7 +289,7 @@ def analise(indice, f, parada="", parada_excluir="", grupo="", classe="", pareto
         "matriz": matriz(p, matriz_dimensao),
         "ranking": ranking(indice, p, ranking_dimensao, ranking_medida, ranking_ordem, ranking_limite),
         "lista": lista(p),
-        # Planejadas (refeição, preventiva) voltam todo dia de propósito: não são "problema que volta" (usuário, 2026-11-13).
+        # Planejadas (refeição, preventiva) voltam todo dia de propósito: não são "problema que volta".
         "recorrencia": recorrencia(p[p["classe"] != "planejada"], aplicar_filtros(indice, f, (inicio, fim)), inicio, fim,
                                    "tipo", "minutos"),
         "horas": horas_do_dia(p),

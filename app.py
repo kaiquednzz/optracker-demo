@@ -166,7 +166,7 @@ def criar_app():
     @app.errorhandler(dados.DadosCarregando)
     def carregando(_erro):
         # 503 + "carregando": a tela mostra o andamento e tenta de novo sozinha.
-        return jsonify({"erro": "Carregando as planilhas...", "carregando": True,
+        return jsonify({"erro": "Carregando as bases...", "carregando": True,
                         "mensagem": dados.status()["mensagem"]}), 503
 
     @app.errorhandler(protecao.ServidorOcupado)
@@ -181,7 +181,7 @@ def criar_app():
         return jsonify({"erro": f"Dados demais num pedido só (o máximo é {config.CORPO_MAXIMO_MB} MB): "
                                 "filtre um período menor e tente de novo."}), 413
 
-    @app.errorhandler(ErroFonte)   # planilha ou banco com problema
+    @app.errorhandler(ErroFonte)   # base ou banco com problema
     def erro_fonte(erro):
         log.warning(f"Erro na fonte de dados em {request.path}: {str(erro).splitlines()[0] if str(erro) else erro}")
         return jsonify({"erro": str(erro)}), 500
@@ -229,7 +229,7 @@ app = criar_app()
 if config.NA_VERCEL:
     registro.configurar(arquivo=False)
     # Função serverless: uma thread em segundo plano pode ser congelada entre as requisições.
-    # Como as planilhas de demonstração são pequenas (~2 s), lê tudo já na partida a frio.
+    # Como as bases de demonstração são pequenas (~2 s), lê tudo já na partida a frio.
     try:
         dados.carregar_dados()
     except Exception as exc:  # o erro fica no estado e a tela mostra a mensagem
@@ -238,11 +238,11 @@ if config.NA_VERCEL:
 if __name__ == "__main__":
     registro.configurar()
     if config.MODO_DEMO:
-        log.info("*** MODO DEMONSTRAÇÃO: usando planilhas de exemplo em data/demo ***")
+        log.info("*** MODO DEMONSTRAÇÃO: usando bases de exemplo em data/demo ***")
     if config.PASTA_EQUIPE:       # modo equipe: abre com o retrato do Drive, se houver (segundos em vez de minutos)
         dados.partida_da_equipe()
     else:
-        dados.iniciar_carregamento()  # começa a ler as planilhas já na abertura
+        dados.iniciar_carregamento()  # começa a ler as bases já na abertura
     dados.vigiar_partida()        # se a 1ª leitura falhar (banco em restauração...), tenta de novo a cada 10 min
     dados.iniciar_agendador()     # atualização automática (config.ATUALIZACAO_AUTOMATICA)
     protocolo = "https" if config.USAR_HTTPS else "http"

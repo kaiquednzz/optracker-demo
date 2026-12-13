@@ -239,8 +239,8 @@ function htmlRastreioMaquinas(d) {
         }
         const ops = j.ops.map((o) => `<li>OP ${linkOpRastreio(o.op)} <small>${escapar(o.cliente || "")}${o.produto ? ` · ${escapar(o.produto)}` : ""} · ${o.de === o.ate ? dataBr(o.de) : `${dataBr(o.de)} a ${dataBr(o.ate)}`}</small></li>`).join("");
         return `<details class="rastreio-janela"><summary><b>${escapar(nome)}</b>: ${contagem(j.ops.length, "OP rodou", "OPs rodaram")} enquanto este lote era o último requisitado (${periodos})</summary>
-            <p class="texto-suave">O ERP não registra em qual OP o material foi usado: estas OPs tiveram produção no Produção nesta máquina entre a requisição deste lote e a de outro lote do mesmo material.</p>
-            ${ops ? `<ul class="rastreio-lista-ops">${ops}</ul>` : '<p class="vazio">Nenhuma produção no Produção nesta máquina nesse período.</p>'}</details>`;
+            <p class="texto-suave">O ERP não registra em qual OP o material foi usado: estas OPs tiveram produção no sistema de produção nesta máquina entre a requisição deste lote e a de outro lote do mesmo material.</p>
+            ${ops ? `<ul class="rastreio-lista-ops">${ops}</ul>` : '<p class="vazio">Nenhuma produção no sistema de produção nesta máquina nesse período.</p>'}</details>`;
     }).join("");
     return `<section class="cartao rastreio-bloco-cartao">
         <div class="cartao-titulo">Requisitado para máquinas ${logoMini("apontamentos")}
@@ -265,7 +265,7 @@ function htmlRastreioOpsDoLote(paraOps) {
             <td data-valor="${escapar(o.data || "")}">${dataBr(o.data)}</td>
             <td class="numero" data-valor="${o.quantidade ?? ""}">${qtdRastreio(o.quantidade, o.unidade)}</td>
             <td data-valor="${escapar((o.maquinas || []).map((m) => m.maquina).join(", "))}"
-                data-exportar="${escapar((o.maquinas || []).map((m) => `${m.maquina} (${textoPeriodoRastreio(m.de, m.ate)})`).join("; ") || "sem produção no Produção")}">${maquinas || '<span class="texto-suave">sem produção no Produção</span>'}</td>
+                data-exportar="${escapar((o.maquinas || []).map((m) => `${m.maquina} (${textoPeriodoRastreio(m.de, m.ate)})`).join("; ") || "sem produção no sistema de produção")}">${maquinas || '<span class="texto-suave">sem produção no sistema de produção</span>'}</td>
             <td class="numero" data-valor="${o.perda_pct ?? ""}">${formatarPercentual(o.perda_pct)}</td>
             <td>${escapar(o.cliente || "-")}</td><td>${escapar(o.produto || "-")}</td></tr>`;
     });

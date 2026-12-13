@@ -5,7 +5,7 @@ produto, cartão, máquina e período.
 Regras (design em docs/superpowers/specs/2026-10-15-cartao-atendido-design.md; conferido com 2.370 relatórios 05):
 - FOLHAS = lançamentos de cartão em folha (ItensEstoque.TipoDeMaterial PF, unidade FL) com a OP no DocumentoOrigem2.
   RMP e RME somam (atendido); DMP e DPCI subtraem (devolvido) — o débito/crédito da transação que o 05 usa.
-  Líquido = atendido − devolvido. RME = REQUISIÇÃO EXTRA (confirmado pelo usuário no Apontamentos, 2026-10-19): o cartão
+  Líquido = atendido − devolvido. RME = REQUISIÇÃO EXTRA: o cartão
   pedido além da requisição normal (RMP). Continua somando no atendido e também aparece sozinha ("extras"); no banco,
   2026: cada RME tem requisição própria, 98% vêm depois da RMP da mesma OP, ~11% dela em média. 2.360 de 2.370 OPs batem com o total do 05; as 10 restantes são linhas que o próprio
   05 repete. É dado lançado no ERP: nada é estimado.
@@ -35,7 +35,7 @@ from backend.utils import colunas
 from backend.utils.numeros import normalizar_op
 from backend.utils.texto import normalizar_texto
 
-SEM_FONTE = "O cartão atendido vem só do banco (as planilhas não têm)."
+SEM_FONTE = "O cartão atendido vem só do banco (as bases não têm)."
 # Débito (atendido, soma) e crédito (devolvido, subtrai), como o relatório 05 do Apontamentos.
 SINAL = {"RMP": 1, "RME": 1, "DMP": -1, "DPCI": -1}
 EXTRA = "RME"

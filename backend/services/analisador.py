@@ -1,14 +1,14 @@
 """Regras de negócio: consultas sobre o índice (busca, sugestões, detalhe da OP, dashboard).
 
-Regras do projeto (vindas das planilhas reais):
+Regras do projeto (vindas das bases reais):
 - Dados Tráfego.qtdtotal  = quantidade SOLICITADA da OP (não é o planejado por máquina; pode estar em outra unidade).
 - Base Produção.QtdPlanejada   = planejado POR MÁQUINA.
-- Peças boas = QtdeProduzida do Produção + linhas Scrap (negativas), por máquina.
+- Peças boas = QtdeProduzida do sistema de produção + linhas Scrap (negativas), por máquina.
 - Situação da OP = pelo CPA × solicitada ± config.MARGEM_ACEITAVEL (3%, fixa; ver indice.classificar_cpa).
   Por máquina (peças boas × planejado) é só informação.
 - SQL Apontamentos.QtdProduzida somada por OP + máquina = quantidade APONTADA, usada SÓ como conferência.
   Na interface, o Apontamentos é sempre chamado de "apontamento" / "quantidade apontada".
-- Perda = linhas do Produção com DescDet "Scrap" (sempre exibida positiva).
+- Perda = linhas do sistema de produção com DescDet "Scrap" (sempre exibida positiva).
 - Status da OP = o do ERP (Aberta/Encerrada/Cancelada): é o dado concreto que a tela usa para filtrar e
   contar. A situação pelo CPA (margem de referência) continua calculada, mas é só uma nota na página da OP.
 Não existe prazo/atraso neste projeto.
@@ -170,7 +170,7 @@ DATAS_DA_OP = {"producao": "produção", "emissao": "emissão", "encerramento": 
 def _ops_no_periodo(indice, periodo, periodo_de, periodo_ate, data_tipo):
     """OPs cuja data (produção, emissão ou encerramento) cai no período; None = sem filtro de data.
 
-    O período tem os mesmos nomes das análises (hoje, ontem, 30d, datas...). Produção = a OP tem alguma linha do Produção com
+    O período tem os mesmos nomes das análises (hoje, ontem, 30d, datas...). Produção = a OP tem alguma linha do sistema de produção com
     produção ou perda no período (a mesma regra das análises); emissão e encerramento são as do ERP (só o banco tem).
     """
     from backend.services import analises   # analises importa o índice; aqui só na hora, como as outras telas
@@ -449,7 +449,7 @@ def facetas(planta=""):
         "clientes": [{"nome": r.valor, "n_ops": int(r.n)} for r in clientes.itertuples()],
         "facas": [{"nome": r.valor, "n_ops": int(r.n)} for r in indice.valores["faca"].head(3000).itertuples()],
         "produtos": [{"nome": r.valor, "n_ops": int(r.n)} for r in indice.valores["produto"].head(3000).itertuples()],
-        # Impressoras, Corte e vinco, Colagem... (o setor do Produção, sem o "2" da planta), com as máquinas de cada um.
+        # Impressoras, Corte e vinco, Colagem... (o setor do sistema de produção, sem o "2" da planta), com as máquinas de cada um.
         "setores": setores.lista(indice, planta_da_maquina, _planta(planta)),
     }
 
@@ -488,7 +488,7 @@ def _contar_relacionadas(indice, campo, valor):
 
 
 def _sem_apontamento(producao_producao, apontado):
-    """Máquina com produção no Produção e NENHUM apontamento. Diferença de quantidade não gera aviso."""
+    """Máquina com produção no sistema de produção e NENHUM apontamento. Diferença de quantidade não gera aviso."""
     if producao_producao > 0 and not apontado > 0:
         return {"producao": _inteiro(producao_producao)}
     return None
@@ -547,14 +547,14 @@ def _iso(valor):
 
 
 def _operador(valor):
-    """Operador para mostrar; o usuário genérico dos monitores do Produção não diz quem foi."""
+    """Operador para mostrar; o usuário genérico dos monitores do sistema de produção não diz quem foi."""
     if _vazio(valor) or str(valor).strip().casefold().startswith(_USUARIOS_GENERICOS):
         return None
     return _texto(valor)
 
 
 def _somar_por_lancamento(linhas, coluna):
-    """Soma por data + máquina + turno + operador: o que o banco já junta (consultas.Produção), para a planilha e o
+    """Soma por data + máquina + turno + operador: o que o banco já junta (consultas.Produção), para a base e o
     banco darem a mesma lista."""
     chave = ["data", "maquina", "turno", "operador"]
     if linhas.empty:
@@ -567,7 +567,7 @@ def _registros(producao, apontamentos):
     """Todos os lançamentos da OP numa lista só (mais recente primeiro), para a tela "Registros da OP".
 
     - produção (Produção, GoodPieces): somada por data + máquina + turno + operador (o mesmo que o banco já
-      junta, ver consultas.Produção), para a planilha e o banco darem a mesma lista;
+      junta, ver consultas.Produção), para a base e o banco darem a mesma lista;
     - perda (Produção, linhas de motivo; ver indice.py): somada do mesmo jeito, sempre positiva;
     - apontamento (Apontamentos): um por apontamento com quantidade.
     """
@@ -649,7 +649,7 @@ def _desde_das_entregas():
     return inicio.strftime("%Y-%m-%d") if inicio else None
 
 
-# Ordem do processo, pelo código do setor no Produção (dita pelo usuário, 2026-11-11): Laminadora, Cortadeira e Guilhotina preparam as folhas antes da
+# Ordem do processo, pelo código do setor no sistema de produção (definida): Laminadora, Cortadeira e Guilhotina preparam as folhas antes da
 # impressão; o Destaque 01 vem depois do corte e vinco.
 PROCESSO = ("LAMINADORA", "CORTADEIRA", "GUILHOTINA", "OFFSET", "CORTE E VINCO", "Destaque 01 02", "COLAGEM")
 
@@ -782,7 +782,7 @@ def buscar_op(numero):
         linhas = producao[producao["maquina"] == m.maquina] if not m.so_apontamentos else producao.iloc[0:0]
         alerta = None
         if m.so_apontamentos:
-            alerta = {"tipo": "sem_producao", "texto": "Há apontamento desta máquina, mas ela não aparece no Produção desta OP "
+            alerta = {"tipo": "sem_producao", "texto": "Há apontamento desta máquina, mas ela não aparece no sistema de produção desta OP "
                                                   "(ou o nome não tem equivalência cadastrada)."}
         elif m.so_producao and so_apontamentos:
             alerta = {"tipo": "sem_correspondencia",
@@ -820,24 +820,24 @@ def buscar_op(numero):
     if so_producao and so_apontamentos:
         avisos.append({
             "tipo": "divergencia",
-            "texto": (f"Máquinas que não batem entre as planilhas. No Produção: {', '.join(so_producao)}. "
+            "texto": (f"Máquinas que não batem entre as bases. No Produção: {', '.join(so_producao)}. "
                       f"Nos apontamentos: {', '.join(so_apontamentos)}. Se forem a mesma máquina, peça para quem mantém o "
                       "OPTracker cadastrar a equivalência. O sistema não assume isso sozinho."),
         })
     if maq.empty and not apontamentos.empty:
-        avisos.append({"tipo": "sem_producao", "texto": "Esta OP tem apontamentos, mas não aparece no Produção."})
+        avisos.append({"tipo": "sem_producao", "texto": "Esta OP tem apontamentos, mas não aparece no sistema de produção."})
     for m in maquinas:
         if m["sem_apontamento"]:
             avisos.append({"tipo": "sem_apontamento",
                            "texto": f"{m['maquina']}: há {_milhar(m['sem_apontamento']['producao'])} peças produzidas "
-                                    "no Produção, mas nenhum apontamento desta máquina."})
+                                    "no sistema de produção, mas nenhum apontamento desta máquina."})
     if resumo.pecas_boas < 0 or any(m.pecas_boas < 0 for m in maq.itertuples()):
         avisos.append({"tipo": "dado_inconsistente",
-                       "texto": "A perda registrada no Produção é maior que a produção. Confira os lançamentos de Scrap."})
+                       "texto": "A perda registrada no sistema de produção é maior que a produção. Confira os lançamentos de Scrap."})
     sem_motivo = scrap_sem_motivo(producao)
     if sem_motivo >= 0.5:
         avisos.append({"tipo": "scrap_sem_motivo",
-                       "texto": f"{_milhar(sem_motivo)} peças foram lançadas como Scrap sem motivo no Produção. Como no "
+                       "texto": f"{_milhar(sem_motivo)} peças foram lançadas como Scrap sem motivo no sistema de produção. Como no "
                                 "sistema de produção, elas não contam como perda: só descontam das peças boas."})
 
     # ---- apontamentos (Apontamentos) e perdas (Produção, linhas de motivo)
@@ -1009,14 +1009,14 @@ def diagnostico_maquinas():
         # Máquinas dos dados sem planta no cadastro (maquinas.PLANTA_DA_MAQUINA + regras): as OPs delas só aparecem em "Ambas".
         "sem_planta": [{"nome": r.nome, "ops": int(r.n_ops)}
                        for r in indice.maquinas.itertuples() if planta_da_maquina(r.nome) is None],
-        # Máquinas do Produção sem setor (CodSetor vazio nos trechos e nas linhas): ficam fora de todo filtro de setor.
+        # Máquinas do sistema de produção sem setor (CodSetor vazio nos trechos e nas linhas): ficam fora de todo filtro de setor.
         "sem_setor": [{"nome": n, "ops": int(ops_producao.get(n, 0))}
                       for n in nomes_producao if n not in setores.de_indice(indice)["mapa"]],
     }
 
 
 def diagnostico_colunas():
-    """Colunas lidas e ignoradas de cada planilha (para conferir se a coluna certa foi usada)."""
+    """Colunas lidas e ignoradas de cada base (para conferir se a coluna certa foi usada)."""
     from backend.services.dados import colunas_lidas
     obter_indice()
     return colunas_lidas()

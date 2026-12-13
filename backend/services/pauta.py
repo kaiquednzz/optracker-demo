@@ -1,9 +1,9 @@
 """Pauta da reunião diária (Resumo do dia, níveis 1, 3 e 4): o que o Resumo mostra além de /api/resumo e /resumo/visuais.
 
-Pedido do usuário (2026-11-30, sugestão do Anderson): o Resumo do dia como pauta da reunião diária de produção
+Requisito: o Resumo do dia como pauta da reunião diária de produção
 (design em docs/superpowers/specs/2026-11-30-resumo-do-dia-pauta-design.md). NADA é recalculado aqui: cada bloco chama
 a `analise` da tela de origem com o período = o dia (OEE, Performance, Setup), então o número é o mesmo da tela.
-A única conta própria é a nota dos problemas recorrentes (pesos do Anderson, regras editáveis `telas.recorrencia_*`).
+A única conta própria é a nota dos problemas recorrentes (pesos regras editáveis `telas.recorrencia_*`).
 Nada é lido do banco nem guardado: tudo sai das tabelas que a carga já montou.
 """
 import calendar
@@ -91,7 +91,7 @@ def nota_de_recorrencia(itens, pesos):
 
 
 def _recorrentes(indice, f, dia):
-    """Máquina × tipo de parada no mês do dia (até ele), sem as planejadas e o fora do turno, com a nota do Anderson:
+    """Máquina × tipo de parada no mês do dia (até ele), sem as planejadas e o fora do turno, com a nota:
     frequência e horas no mês + as duas comparadas com a média mensal dos meses inteiros anteriores (proporcional aos
     dias já passados do mês, para não comparar meio mês com um mês inteiro)."""
     try:
@@ -99,7 +99,7 @@ def _recorrentes(indice, f, dia):
     except ErroAnalise as exc:
         return {"indisponivel": str(exc)}
     if base is None or base.empty:
-        return {"indisponivel": "Sem os códigos de status do Produção (fonte de paradas)."}
+        return {"indisponivel": "Sem os códigos de status do sistema de produção (fonte de paradas)."}
     mes_f = Filtros(**{**f.__dict__, "periodo": "", "periodo_de": "", "periodo_ate": ""})
     ini = dia.replace(day=1)
     mes = paradas._recorte(indice, mes_f, (), (), (), "", (ini, dia))

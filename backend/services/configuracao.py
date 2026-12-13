@@ -1,7 +1,7 @@
 """Configurações do sistema: rankings (a tela Configurações de antes).
 
 A margem NÃO é configuração: é fixa, config.MARGEM_ACEITAVEL (3% para todas as OPs; o % do cadastro
-não é lido — decisão do usuário, 2026-10-08).
+não é lido — regra definida, 2026-10-08).
 
 Desde a entrega das regras editáveis, os valores vivem no registro de regras (`services/regras.py`, grupo `rankings`,
 arquivo `regras.json`); este módulo mantém a interface de antes (`obter`, `salvar`, `restaurar`) para quem já a usa.

@@ -87,7 +87,7 @@ function htmlEncerradasVisuais(d, p) {
         ${grafKpi({ rotulo: "Da emissão ao encerramento", valor: a.lead_media, anterior: b.lead_media, formato: "decimal1", unidade: "dias",
             ajuda: `Dias entre a emissão da OP no ERP e o encerramento no ERP, em média. É medida, não avaliação: depende do tamanho e do tipo de cada OP. ${AJUDA_MOMENTOS_OP}` })}
         ${grafKpi({ rotulo: "Da última produção ao encerramento", valor: a.espera_media, anterior: b.espera_media, formato: "decimal1", unidade: "dias",
-            ajuda: `Dias entre o último dia de produção no Produção e o encerramento no ERP, em média. ${AJUDA_MOMENTOS_OP}` })}
+            ajuda: `Dias entre o último dia de produção no sistema de produção e o encerramento no ERP, em média. ${AJUDA_MOMENTOS_OP}` })}
     </div>`;
     const pontos = d.tendencia.pontos.map((x) => ({ ...x, partes: { encerradas: x.encerradas } }));
     const tendencia = grafTendencia({ pontos }, {

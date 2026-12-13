@@ -58,7 +58,7 @@ def entregas_op(numero):
 
 @bp.get("/ops/<numero>/arte")
 def arte_op(numero):
-    """A imagem da arte da OP (a mesma do relatório "Visualização da Arte" do Apontamentos)."""
+    """A imagem da arte da OP (a mesma do relatório "Arte" do Apontamentos)."""
     caminho, erro = analisador.arte_da_op(numero)
     if caminho is None:
         return jsonify({"erro": erro}), 404

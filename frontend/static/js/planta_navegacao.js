@@ -2,7 +2,7 @@
  *
  * Zoom e arraste mexem só na viewBox do SVG (vetorial, sem distorcer a isometria; nunca rotate no CSS).
  * A proporção da viewBox nunca muda: a altura do desenho na página fica a mesma em qualquer zoom.
- * Desempenho (2026-11-25, pedido do usuário: "no mínimo 30 fps estáveis, foco em 60"): trocar a viewBox repinta a
+ * Desempenho (2026-11-25, requisito: "no mínimo 30 fps estáveis, foco em 60"): trocar a viewBox repinta a
  * planta inteira a cada quadro. DURANTE o gesto (arraste, pinça, roda, animação) a vista nova vai só num transform
  * (escala uniforme + deslocamento, a mesma conta da viewBox) e a viewBox é trocada uma vez quando o gesto acaba
  * (`firmarVistaPlanta`). O `.planta-svg` tem `will-change: transform` FIXO no CSS: ligar só no gesto criava a
@@ -169,7 +169,7 @@ function encaixarPlanta() {
     if (a) animarVistaPlanta(a.svg, vistaInteiraPlanta(a.svg));
 }
 
-/** Aproxima o desenho das máquinas pedidas (nomes do Produção): a busca, o setor e o caminho da OP usam. */
+/** Aproxima o desenho das máquinas pedidas (nomes do sistema de produção): a busca, o setor e o caminho da OP usam. */
 function focarMaquinasPlanta(nomes) {
     const a = svgDaNavegacao();
     if (!a || !nomes.length) return;

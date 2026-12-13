@@ -14,7 +14,7 @@ function formatarNumero(numero) {
 }
 
 /**
- * Horas decimais -> "10h30" (abaixo de 1 h, "45 min"). Pedido do usuário, 2026-11-13: horas nunca com vírgula
+ * Horas decimais -> "10h30" (abaixo de 1 h, "45 min"). Requisito: horas nunca com vírgula
  * ("10,5 h") na tela. Só a leitura muda: a API e o Exportar continuam com as horas decimais.
  */
 function horasMinutos(horas) {
@@ -25,8 +25,7 @@ function horasMinutos(horas) {
 }
 
 /**
- * Duração para o Excel e para o "Ver como tabela": SEMPRE em horas e minutos, nunca decimal (pedido do usuário,
- * 2026-11-17: "sempre trate horário como normal, sem ser decimal, em todo o projeto"). O exportar.py transforma
+ * Duração para o Excel e para o "Ver como tabela": SEMPRE em horas e minutos, nunca decimal. O exportar.py transforma
  * "10h30" e "45 min" em tempo de verdade no Excel ([h]:mm, que soma). Vazio = sem dado.
  */
 function tempoHoras(horas) {
@@ -52,8 +51,8 @@ function formatarPercentual(percentual) {
 }
 
 /**
- * Protege contra HTML dentro dos dados da planilha (ex.: um cliente chamado "<b>").
- * TODO texto que vem da planilha deve passar por aqui antes de entrar no HTML.
+ * Protege contra HTML dentro dos dados da base (ex.: um cliente chamado "<b>").
+ * TODO texto que vem da base deve passar por aqui antes de entrar no HTML.
  */
 function escapar(texto) {
     return String(texto ?? "")
@@ -230,8 +229,7 @@ const ICONES = {
 };
 
 /**
- * Ícones da fábrica (pedido do usuário, 2026-11-11: "ícones que facilitem reconhecimento: máquinas, fábrica,
- * embalagem"): o mesmo traço dos ICONES (24×24, traço 2, cantos redondos, sem preenchimento, cor = currentColor).
+ * Ícones da fábrica: o mesmo traço dos ICONES (24×24, traço 2, cantos redondos, sem preenchimento, cor = currentColor).
  * Use com moderação, pequeno junto ao rótulo (iconeMini); onde já há o logo de origem, sem ícone.
  */
 const ICONES_FABRICA = {
@@ -309,7 +307,7 @@ function iconeDaEtapa(nome) {
 /**
  * Natureza do número (docs/OPTRACKER_Impressora 24LUCAO_ESTRATEGICA.md, R3): o que o número É, dito na tela e não só no "?".
  *   medido = veio de lançamento (Produção, ERP); premissa = calculado com uma premissa que muda o resultado (fator da
- *   diretoria, modelo da planilha de OEE, conversão em cartuchos); estimativa = cenário, não resultado (Ganho
+ *   modelo da base de OEE, conversão em cartuchos); estimativa = cenário, não resultado (Ganho
  *   possível, potencial da Ponte). Forma própria, tons neutros: não é estado da fábrica nem avaliação.
  * `detalhe` aparece no balão do selo.
  */
@@ -330,12 +328,12 @@ const TELAS_DO_MENU = {
     busca: { nome: "OPs", grupo: "Ordens de produção", href: "#/busca", pergunta: "Todas as OPs, com pesquisa e filtros", permissao: "ver_ops" },
     turno: { nome: "Agora na fábrica", grupo: "Visão geral", href: "#/turno", pergunta: "O que cada máquina está fazendo agora", permissao: null, grupoDeRegras: "telas" },
     resumo: { nome: "Resumo do dia", grupo: "Visão geral", href: "#/resumo", pergunta: "Um dia de produção numa página: perdas, setup, paradas e entregas", permissao: "ver_dia_a_dia", grupoDeRegras: "telas" },
-    oee: { nome: "OEE", grupo: "Indicadores de referência", href: "#/oee", pergunta: "Disponibilidade × Performance × Qualidade de cada máquina, por turma e turno (as planilhas de OEE)", permissao: "ver_analises", grupoDeRegras: "oee" },
+    oee: { nome: "OEE", grupo: "Indicadores de referência", href: "#/oee", pergunta: "Disponibilidade × Performance × Qualidade de cada máquina, por turma e turno (as bases de OEE)", permissao: "ver_analises", grupoDeRegras: "oee" },
     perdas: { nome: "Perdas", grupo: "Produção e perdas", href: "#/perdas", pergunta: "Quanto se perdeu, por qual motivo, onde e quando", permissao: "ver_analises", grupoDeRegras: "rankings" },
     perdas_etapas: { nome: "Etapas", grupo: "Produção e perdas", pai: "perdas", href: "#/perdas/etapas", pergunta: "Em que etapa a máquina estava quando a perda foi lançada", permissao: "ver_analises", grupoDeRegras: "rankings" },
     setup: { nome: "Setup", grupo: "Tempo de máquina", href: "#/setup", pergunta: "Tempo de acerto das máquinas, por tipo", permissao: "ver_analises", grupoDeRegras: "paradas_setup" },
     paradas: { nome: "Paradas", grupo: "Tempo de máquina", href: "#/paradas", pergunta: "Tempo de máquina parada e por quê", permissao: "ver_analises", grupoDeRegras: "paradas_setup" },
-    performance: { nome: "Performance", grupo: "Tempo de máquina", href: "#/performance", pergunta: "As máquinas produziram na velocidade planejada no Produção?", permissao: "ver_analises", grupoDeRegras: "performance" },
+    performance: { nome: "Performance", grupo: "Tempo de máquina", href: "#/performance", pergunta: "As máquinas produziram na velocidade planejada no sistema de produção?", permissao: "ver_analises", grupoDeRegras: "performance" },
     performance_conta: { nome: "Como é feita a conta", grupo: "Tempo de máquina", pai: "performance", href: "#/performance/conta", pergunta: "Os passos da conta da Performance, com os lançamentos reais", permissao: "ver_analises", grupoDeRegras: "performance" },
     entregas: { nome: "Ciclo da OP", grupo: "Ordens de produção", href: "#/entregas", pergunta: "Da última produção ao encerramento no ERP, e os paletes sem nota fiscal", permissao: "ver_analises" },
     entregas_sem_nf: { nome: "Paletes sem NF", grupo: "Ordens de produção", pai: "entregas", href: "#/entregas/sem-nf", pergunta: "Paletes no estoque ainda sem nota fiscal", permissao: "ver_analises" },
@@ -522,8 +520,8 @@ function htmlMensagem({ titulo, texto, botao, acao, detalhe }) {
     </div>`;
 }
 
-/** Tela mostrada enquanto o servidor lê as planilhas pela primeira vez. `detalhe` é o andamento que o
- *  servidor manda no 503 ("Lendo planilhas (3/12)..."): sem ele, vale o texto de sempre. */
+/** Tela mostrada enquanto o servidor lê as bases pela primeira vez. `detalhe` é o andamento que o
+ *  servidor manda no 503 ("Lendo bases (3/12)..."): sem ele, vale o texto de sempre. */
 function htmlCarregando(detalhe) {
     return `<div class="tela cartao mensagem-estado" role="status" aria-live="polite">
         <div class="roda" aria-hidden="true"></div>
@@ -591,7 +589,7 @@ function htmlSugestoes(itens, selecionado, termo, total) {
 
 
 
-/** Texto de uma planilha que realmente diz alguma coisa ("" para vazio, "-" ou null). */
+/** Texto de uma base que realmente diz alguma coisa ("" para vazio, "-" ou null). */
 function textoUtil(valor) {
     const texto = String(valor ?? "").trim();
     return texto === "-" ? "" : texto;
@@ -648,7 +646,7 @@ function htmlFiltroDataOps(f) {
     const opcoes = `<option value="" ${periodo ? "" : "selected"}>Qualquer data</option>` + PERIODOS_GRUPOS.map(([grupo, lista]) =>
         `<optgroup label="${grupo}">${lista.filter(([v]) => v !== "tudo").map(([v, r]) =>
             `<option value="${v}" ${v === periodo ? "selected" : ""}>${r}</option>`).join("")}</optgroup>`).join("");
-    return `<label class="campo"><span>Data${htmlAjuda("Produção: a OP teve produção ou perda no Produção nesse período. Emissão e encerramento: as datas da OP no ERP. Hoje, ontem, semanas e mês passado seguem o calendário; os últimos N dias e este mês, o último dia com dados.")}</span>
+    return `<label class="campo"><span>Data${htmlAjuda("Produção: a OP teve produção ou perda no sistema de produção nesse período. Emissão e encerramento: as datas da OP no ERP. Hoje, ontem, semanas e mês passado seguem o calendário; os últimos N dias e este mês, o último dia com dados.")}</span>
             <select id="f-periodo">${opcoes}</select></label>
         <label class="campo campo-curto" data-campo-data="dia" ${periodo === "dia" ? "" : "hidden"}><span>Dia</span>
             <input type="date" id="f-dia" value="${escapar(f.periodo_de)}" max="${dataIsoLocal()}"></label>
@@ -682,7 +680,7 @@ function htmlPaginaBusca(f, facetas, opcoes = {}) {
     if (f.maquina && !maquinas.some((m) => m.nome === f.maquina)) maquinas.unshift({ nome: f.maquina, n_ops: 0 });
     const opcoesMaquina = ['<option value="">Todas as máquinas</option>'].concat(maquinas.map((m) =>
         `<option value="${escapar(m.nome)}" ${m.nome === f.maquina ? "selected" : ""}>${escapar(m.nome)}${m.n_ops ? ` (${formatarNumero(m.n_ops)})` : ""}</option>`)).join("");
-    // Setor (Impressoras, Colagem...): a OP passou por alguma máquina dele. Sem os setores do Produção, o campo some.
+    // Setor (Impressoras, Colagem...): a OP passou por alguma máquina dele. Sem os setores do sistema de produção, o campo some.
     const setores = (facetas.setores || []).slice();
     if (f.setor && !setores.some((s) => s.nome === f.setor)) setores.unshift({ nome: f.setor, maquinas: [] });
     const opcoesSetor = ['<option value="">Todos os setores</option>'].concat(setores.map((s) =>
@@ -708,7 +706,7 @@ function htmlPaginaBusca(f, facetas, opcoes = {}) {
             <div class="painel-filtros-mais" id="painel-filtros-mais" role="group" aria-label="Mais filtros" tabindex="-1">
                 ${htmlFolhaTopo("limpar-filtros")}
                 <label class="campo"><span>Máquina</span><select id="f-maquina">${opcoesMaquina}</select></label>
-                ${setores.length ? `<label class="campo"><span>Setor${htmlAjuda("A OP passou por alguma máquina do setor (o setor de cada máquina no Produção). Vale com a planta do cabeçalho.")}</span><select id="f-setor">${opcoesSetor}</select></label>` : ""}
+                ${setores.length ? `<label class="campo"><span>Setor${htmlAjuda("A OP passou por alguma máquina do setor (o setor de cada máquina no sistema de produção). Vale com a planta do cabeçalho.")}</span><select id="f-setor">${opcoesSetor}</select></label>` : ""}
                 <label class="campo"><span>Faca</span>
                     <input type="search" id="f-faca" value="${escapar(f.faca)}" placeholder="Ex.: F5197"></label>
                 <label class="campo"><span>Cliente</span>
@@ -787,7 +785,7 @@ function htmlResultados(dados, f, selecionadas = new Set()) {
     if (!dados.itens.length) {
         const filtrando = Boolean(f.q || f.maquina || f.setor || f.cliente || f.faca || f.status || f.situacao || f.divergencia || f.perda_min || f.material || f.lote || f.periodo || Planta.efetiva(f.planta));
         const texto = dados.materiais_indisponivel ? `Tintas e lotes indisponíveis: ${escapar(dados.materiais_indisponivel)}`
-            : filtrando ? "Nenhuma OP combina com todos os filtros ao mesmo tempo." : "Não há OPs nas planilhas carregadas.";
+            : filtrando ? "Nenhuma OP combina com todos os filtros ao mesmo tempo." : "Não há OPs nas bases carregadas.";
         return `<div class="cartao mensagem-estado">
             <h2>Nenhuma OP encontrada</h2>
             <p>${texto}</p>
@@ -847,7 +845,7 @@ function logoMini(origem) {
 }
 
 /**
- * O que é cada número do Produção, em palavras simples (regra em indice.colunas_de_perda: a perda é a soma dos motivos,
+ * O que é cada número do sistema de produção, em palavras simples (regra em indice.colunas_de_perda: a perda é a soma dos motivos,
  * como no sistema de produção; o Scrap só desconta das peças boas). Usado nas explicações "?" de todas as telas.
  */
 /** Unidade em que cada setor conta (backend/services/unidades.py): nunca somar unidades diferentes. */
@@ -859,7 +857,7 @@ function nomeDaUnidade(unidade) {
 }
 
 /** "32,1 mi folhas · 141 mil cartuchos" (ou "folhas 1,07% · cartuchos 0,00%") quando o recorte tem folhas e
- * cartuchos; com uma só, o nome dela. Kg e unidade não definida ficam só no "?" (pedido do usuário, 2026-11-11: enxutar). */
+ * cartuchos; com uma só, o nome dela. Kg e unidade não definida ficam só no "?". */
 function textoPorUnidade(porUnidade, campo = "producao") {
     const todos = porUnidade || [];
     if (todos.length === 1) return campo === "perda_pct" ? "" : nomeDaUnidade(todos[0].unidade);
@@ -878,7 +876,7 @@ function textoPorUnidade(porUnidade, campo = "producao") {
  * etapa. Cada etapa na sua unidade e sem total (a mesma folha passa por todas). O nome da etapa filtra o setor.
  * Com `anteriores` (por_etapa do período anterior), cada etapa ganha um instrumento: uma régua graduada na MESMA
  * escala para todas (o fim é a maior perda % das etapas, nos dois períodos), com o ponteiro no período atual e um
- * traço vazado no anterior, e a variação em p.p. por extenso. Sem cor de avaliação (C4: decisão do usuário).
+ * traço vazado no anterior, e a variação em p.p. por extenso. Sem cor de avaliação (C4: regra definida).
  */
 function escalaDaJornada(etapas, anteriores) {
     const valores = [...etapas, ...anteriores].map((e) => e.perda_pct).filter((v) => v !== null && v !== undefined);
@@ -962,9 +960,9 @@ function variasEtapas(etapas) {
 }
 
 const AJUDA_NUMEROS = {
-    produzida: "Tudo o que a máquina fez, no Produção: peças boas + perda.",
-    pecasBoas: "Peças aproveitadas, no Produção: as contadas menos o Scrap.",
-    perda: "Peças perdidas: a soma dos motivos lançados no Produção (setup, virando...), como no sistema de produção.",
+    produzida: "Tudo o que a máquina fez, no sistema de produção: peças boas + perda.",
+    pecasBoas: "Peças aproveitadas, no sistema de produção: as contadas menos o Scrap.",
+    perda: "Peças perdidas: a soma dos motivos lançados no sistema de produção (setup, virando...), como no sistema de produção.",
 };
 
 /** "A produzir" da ficha de produção (view do Tráfego) e o cartão a usar; nada quando a OP não tem ficha. */
@@ -1022,7 +1020,7 @@ function htmlCartaoMaquina(m, mg) {
     ].filter(Boolean).join(" · ");
     const aviso = (texto) => `<div class="maquina-conferencia">${ICONES.aviso}<span>${texto}</span></div>`;
     const rodapeFontes = m.alerta ? aviso(escapar(m.alerta.texto))
-        : m.sem_apontamento ? aviso(`Há produção no Produção (<b>${formatarNumero(m.sem_apontamento.producao)}</b>), mas nenhum apontamento desta máquina.`)
+        : m.sem_apontamento ? aviso(`Há produção no sistema de produção (<b>${formatarNumero(m.sem_apontamento.producao)}</b>), mas nenhum apontamento desta máquina.`)
         : `<div class="maquina-apontamentos texto-suave">${logoMini("apontamentos")} Quantidade apontada: ${formatarNumero(m.qtd_apontada)}</div>`;
 
     return `<div class="cartao cartao-maquina">
@@ -1049,7 +1047,7 @@ function htmlCartaoMaquina(m, mg) {
     </div>`;
 }
 
-/** Avisos sobre os dados (conferência entre planilhas, nomes de máquina), num bloco que abre e fecha. */
+/** Avisos sobre os dados (conferência entre bases, nomes de máquina), num bloco que abre e fecha. */
 function htmlAvisosDados(avisos) {
     if (!avisos.length) return "";
     return `<details class="cartao secao avisos-dados">
@@ -1094,7 +1092,7 @@ function textoResumoOP(op) {
 /* ------------------------------ Registros da OP ------------------------------ */
 /*
  * Uma lista só, do mais recente para o mais antigo, separada por dia: cada lançamento diz o que foi
- * (produção ou perda no Produção, apontamento ou entrega de CPA no Apontamentos), quando, em que máquina, quem
+ * (produção ou perda no sistema de produção, apontamento ou entrega de CPA no Apontamentos), quando, em que máquina, quem
  * e quanto. Filtros opcionais por tipo e máquina. As entregas chegam depois (pedido próprio, lidas na carga).
  */
 
@@ -1251,7 +1249,7 @@ function htmlOP(op, fixada) {
     const cliente = textoUtil(op.cliente);
     const produto = textoUtil(op.produto);
 
-    const maquinasOrdenadas = op.maquinas;   // ordem do Produção: as máquinas são só informação
+    const maquinasOrdenadas = op.maquinas;   // ordem do sistema de produção: as máquinas são só informação
     const mg = op.margem;
     const faixa = mg.acima === mg.abaixo ? `±${textoMargem(mg)}` : textoMargem(mg);
     const cpaSobreSolicitada = op.quantidade_entregue !== null && op.quantidade_solicitada
@@ -1270,7 +1268,7 @@ function htmlOP(op, fixada) {
                 </div>
                 <div class="cliente">${cliente ? `<a href="#/busca?cliente=${encodeURIComponent(cliente)}" title="Ver OPs deste cliente">${escapar(cliente)}</a>${op.cliente_apontamentos ? ` ${logoMini("apontamentos")}` : ""}` : "Cliente não informado"}</div>
                 ${op.cliente_producao && op.cliente_apontamentos && normalizarBusca(op.cliente_producao) !== normalizarBusca(op.cliente_apontamentos)
-                    ? `<div class="cliente-grupo">Grupo no Produção: <a href="#/busca?cliente=${encodeURIComponent(op.cliente_producao)}" title="Ver OPs deste grupo">${escapar(op.cliente_producao)}</a> ${logoMini("producao")}</div>` : ""}
+                    ? `<div class="cliente-grupo">Grupo no sistema de produção: <a href="#/busca?cliente=${encodeURIComponent(op.cliente_producao)}" title="Ver OPs deste grupo">${escapar(op.cliente_producao)}</a> ${logoMini("producao")}</div>` : ""}
                 ${produto ? `<div class="produto-op"><span class="copiavel" data-copiar="${escapar(produto)}" title="Clique para copiar" tabindex="0">${escapar(produto)}</span></div>` : ""}
                 <div class="chips-relacionadas">
                     ${rel.faca ? `<a class="chip" href="#/busca?faca=${encodeURIComponent(rel.faca.valor)}" title="Ver OPs com esta faca">Faca ${escapar(rel.faca.valor)}${rel.faca.outras ? ` · +${formatarNumero(rel.faca.outras)} OPs` : ""}</a>` : ""}
@@ -1333,7 +1331,7 @@ function htmlOP(op, fixada) {
         <div id="op-paletes"></div>
 
         <div class="cartao secao secao-registros">
-            <div class="cartao-titulo"><span>Registros da OP ${htmlAjuda("Tudo o que foi lançado nesta OP, do mais recente para o mais antigo: produção e perda do Produção, apontamentos e entregas (CPA) do Apontamentos. O logo mostra de onde veio cada linha.")}</span></div>
+            <div class="cartao-titulo"><span>Registros da OP ${htmlAjuda("Tudo o que foi lançado nesta OP, do mais recente para o mais antigo: produção e perda do sistema de produção, apontamentos e entregas (CPA) do Apontamentos. O logo mostra de onde veio cada linha.")}</span></div>
             <div id="op-registros" class="registros-corpo">${htmlRegistrosOP(op, null, registrosEstadoInicial())}</div>
         </div>
     </div>`;
@@ -1432,7 +1430,7 @@ function htmlFichaMaquina(d) {
             ${cartao(`Setup ${logoMini("producao")}`, st ? `<b class="ficha-numero">${horasMinutos(st.minutos / 60)}</b>
                 <span class="texto-suave">${contagem(st.trocas, "bloco", "blocos")}${st.media_troca ? ` · média ${duracao(st.media_troca)}` : ""}</span>` : semDado(d.setup), hrefDe("setup"))}
             ${cartao(`Performance ${logoMini("producao")}`, pf && pf.performance !== null && pf.performance !== undefined ? `<b class="ficha-numero">${numeroBr(pf.performance, 1)}%</b>
-                <span class="texto-suave">em ${horasMinutos(pf.horas)} de produção ${htmlNatureza("premissa", "Velocidade do Produção × o fator da diretoria.")}</span>` : semDado(d.performance), hrefDe("performance"))}
+                <span class="texto-suave">em ${horasMinutos(pf.horas)} de produção ${htmlNatureza("premissa", "Velocidade do sistema de produção × o fator de ajuste.")}</span>` : semDado(d.performance), hrefDe("performance"))}
         </div>
         <nav class="ficha-destinos" aria-label="Aprofundar nesta máquina"><h2>Aprofundar</h2>
             ${destinos.map(([, rotulo, href, icone]) => `<a class="botao botao-contorno" href="${href}">${icone}<span>${escapar(rotulo)}</span></a>`).join("")}
@@ -1503,10 +1501,10 @@ function htmlDiagnosticoColunas(colunas) {
         const ignoradas = c.lidas.filter((n) => !usadas.has(n));
         const data = c.linhas_com_data === null ? "" : `<p class="texto-suave">Linhas com data preenchida: <b>${formatarNumero(c.linhas_com_data)}</b> de ${formatarNumero(c.linhas)}.</p>`;
         return `<h3>${escapar(fonte)}</h3>${data}
-            <div class="tabela-rolagem"><table class="tabela-compacta" data-tabela="diag-colunas-${escapar(fonte)}"><thead><tr><th>O sistema usa</th><th>Coluna da planilha</th></tr></thead><tbody>${linhas}</tbody></table></div>
-            <p class="texto-suave"><b>Colunas da planilha que o sistema não usa:</b> ${ignoradas.length ? escapar(ignoradas.join(", ")) : "nenhuma"}.</p>`;
+            <div class="tabela-rolagem"><table class="tabela-compacta" data-tabela="diag-colunas-${escapar(fonte)}"><thead><tr><th>O sistema usa</th><th>Coluna da base</th></tr></thead><tbody>${linhas}</tbody></table></div>
+            <p class="texto-suave"><b>Colunas da base que o sistema não usa:</b> ${ignoradas.length ? escapar(ignoradas.join(", ")) : "nenhuma"}.</p>`;
     }).join("");
-    return `<hr><h2 class="subtitulo-diagnostico">Colunas lidas de cada planilha</h2>${blocos || '<p class="vazio">Sem informação.</p>'}`;
+    return `<hr><h2 class="subtitulo-diagnostico">Colunas lidas de cada base</h2>${blocos || '<p class="vazio">Sem informação.</p>'}`;
 }
 
 function htmlDiagnostico(d, colunas) {
@@ -1518,21 +1516,21 @@ function htmlDiagnostico(d, colunas) {
         As listas abaixo mostram o que sobrou de cada lado, para ajudar a confirmar novos casos.</p>
         <p><a href="#/busca?divergencia=1">Ver as OPs com divergência de máquina</a></p>
         <h3>No Produção, sem nenhum apontamento com o nome equivalente</h3>
-        ${tabela(["Recurso no Produção", "Nome procurado nos apontamentos", "OPs"],
+        ${tabela(["Recurso no sistema de produção", "Nome procurado nos apontamentos", "OPs"],
             d.producao_sem_par_no_apontamentos.map((m) => `<tr><td>${escapar(m.nome)}</td><td>${escapar(m.procurado_no_apontamentos)}${m.mapeado ? "" : ' <small class="texto-suave">(sem equivalência cadastrada)</small>'}</td><td class="numero">${formatarNumero(m.ops)}</td></tr>`),
-            "Todos os recursos do Produção têm apontamentos.")}
-        <h3>Nos apontamentos (SQL Apontamentos), sem nenhum recurso do Produção correspondente</h3>
+            "Todos os recursos do sistema de produção têm apontamentos.")}
+        <h3>Nos apontamentos (SQL Apontamentos), sem nenhum recurso do sistema de produção correspondente</h3>
         ${tabela(["Nome nos apontamentos", "OPs"],
             d.apontamentos_sem_par_no_producao.map((m) => `<tr><td>${escapar(m.nome)}${m.conhecida ? ' <small class="texto-suave">(só existe nos apontamentos, já registrada)</small>' : ' <small class="chip-aviso-texto">(pendente)</small>'}</td><td class="numero">${formatarNumero(m.ops)}</td></tr>`),
-            "Todos os nomes dos apontamentos têm correspondente no Produção.")}
+            "Todos os nomes dos apontamentos têm correspondente no sistema de produção.")}
         <h3>Máquinas sem planta cadastrada</h3>
         <p class="texto-suave">As OPs que só passaram por elas aparecem só em "Ambas". Cadastre a planta em <code>PLANTA_DA_MAQUINA</code> (mesmo arquivo).</p>
         ${tabela(["Máquina", "OPs"], (d.sem_planta || []).map((m) => `<tr><td>${escapar(m.nome)}</td><td class="numero">${formatarNumero(m.ops)}</td></tr>`),
             "Todas as máquinas têm planta.")}
-        <h3>Máquinas do Produção sem setor</h3>
+        <h3>Máquinas do sistema de produção sem setor</h3>
         <p class="texto-suave">O Produção não traz o setor (<code>CodSetor</code>) delas: ficam fora de qualquer filtro de setor. O setor nunca é deduzido do nome.</p>
         ${tabela(["Máquina", "OPs"], (d.sem_setor || []).map((m) => `<tr><td>${escapar(m.nome)}</td><td class="numero">${formatarNumero(m.ops)}</td></tr>`),
-            "Todas as máquinas do Produção têm setor.")}
+            "Todas as máquinas do sistema de produção têm setor.")}
         <h3>Equivalências confirmadas (${formatarNumero(d.equivalencias_cadastradas.length)})</h3>
         ${tabela(["Produção", "Apontamentos"], d.equivalencias_cadastradas.map((e) => `<tr><td>${escapar(e.producao)}</td><td>${escapar(e.apontamentos)}</td></tr>`), "Nenhuma.")}
         ${htmlDiagnosticoColunas(colunas)}`;
@@ -1565,7 +1563,7 @@ function htmlRodape(s) {
     const atualizando = s.estado === "recarregando" || s.estado === "carregando";
     const novos = Boolean(s.desatualizado && s.desatualizado.length);
     return `${s.modo_demo ? '<span class="pilula">Demonstração</span>' : ""}
-        ${s.origem === "sql" ? '<span class="pilula" title="Os dados vêm direto do banco, não das planilhas">Banco SQL</span>' : ""}
+        ${s.origem === "sql" ? '<span class="pilula" title="Os dados vêm direto do banco, não das bases">Banco SQL</span>' : ""}
         <span>${atualizando ? '<span class="roda roda-pequena" aria-hidden="true"></span> Atualizando...' : `Atualizado em ${escapar(formatarDataHora(s.atualizado_em))}`}</span>
         ${s.proxima_atualizacao && !atualizando ? `<span title="O sistema se atualiza sozinho algumas vezes por dia">Próxima: ${escapar(formatarDataHora(s.proxima_atualizacao))}</span>` : ""}
         ${novos && !atualizando ? '<span class="pilula pilula-aviso">Há informações novas</span>' : ""}

@@ -1,4 +1,4 @@
-"""Conversões seguras de valores vindos de planilhas (que podem ser texto, número ou vazio)."""
+"""Conversões seguras de valores vindos de bases (que podem ser texto, número ou vazio)."""
 import re
 from decimal import Decimal
 

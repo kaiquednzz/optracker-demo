@@ -5,7 +5,7 @@
  * uma mensagem legível. O resto do código não precisa saber de fetch/HTTP.
  */
 
-/** Erro da API. Guarda o status HTTP (404 = não encontrado, 503 = ainda carregando planilhas). */
+/** Erro da API. Guarda o status HTTP (404 = não encontrado, 503 = ainda carregando bases). */
 class ErroApi extends Error {
     constructor(mensagem, status, extra = {}) {
         super(mensagem);
@@ -29,7 +29,7 @@ let aoFaltarPermissao = () => {};
 /** Servidor ocupado (fila cheia ou muitos pedidos seguidos): quantas vezes a tela tenta de novo sozinha. */
 const TENTATIVAS_SE_OCUPADO = 6;
 
-/** "Carregando as planilhas" (503): quantas vezes cada tela tenta de novo sozinha, e com que espera
+/** "Carregando as bases" (503): quantas vezes cada tela tenta de novo sozinha, e com que espera
  *  (1,5 s, 1,5 s, 1,5 s, 3 s, 5 s, 5 s, 10 s, 15 s, 15 s, 15 s). Esgotou: a tela mostra o erro com
  *  "Tentar novamente", em vez de ficar no esqueleto para sempre. A contagem é por tela e zera quando
  *  ela carrega (zerarTentativasCarregando) ou quando esgota, para a próxima tentativa começar do zero. */

@@ -1,11 +1,11 @@
 /*
- * views_setup.js - tela "Setup": análise do tempo de setup, no estilo Power BI (a mesma pegada das Perdas).
+ * views_setup.js - tela "Setup": análise do tempo de setup (a mesma pegada das Perdas).
  *
  * Usa o motor de telas de análise do app.js (TELAS_ANALISE): filtros e visuais na URL
  * (#/setup?periodo=30d&maquina=Impressora 03...), filtro cruzado por clique (Ctrl+clique soma) e o menu "⋯"
  * de cada visual. Aqui só se monta o HTML; a resposta vem de /api/analise/setup.
  *
- * Regra dos números (backend/services/setup.py): cada CÓDIGO lançado no Produção (trecho de status SETUP)
+ * Regra dos números (backend/services/setup.py): cada CÓDIGO lançado no sistema de produção (trecho de status SETUP)
  * tem início e fim; um BLOCO DE SETUP é a soma dos códigos de uma OP numa máquina, e as médias são por
  * bloco. Na API os nomes continuam "trechos" (códigos) e "trocas" (blocos).
  */
@@ -111,7 +111,7 @@ function htmlVereditoSetup(d, p, cor) {
     const seletor = htmlSeletorTipos(p);
     if (!a.minutos || !itens.length) {
         return `<section class="cartao veredito" aria-label="Resumo">
-            <p class="veredito-frase">Nenhum setup registrado no Produção com estes filtros.</p>
+            <p class="veredito-frase">Nenhum setup registrado no sistema de produção com estes filtros.</p>
             <p class="texto-suave">Amplie o período ou tire algum filtro.</p><div class="veredito-rodape">${seletor}</div></section>`;
     }
     const principal = itens[0];
@@ -158,7 +158,7 @@ function htmlKpisSetup(d, p) {
         ${grafKpi({ rotulo: `Tempo de setup ${logoMini("producao")}`, valor: horas(a), anterior: b.minutos === undefined ? null : horas(b),
             formato: "horas", menorMelhor: true, classe: "tem-perda",
             observacao: `${contagem(a.trechos, "código", "códigos")} de ${contagem(a.tipos, "tipo", "tipos")} em ${contagem(a.dias_com_setup, "dia", "dias")}`,
-            ajuda: "Soma da duração (fim − início) de todos os códigos de setup lançados no Produção no recorte, inclusive com a máquina sem OP e fora do horário do turno." })}
+            ajuda: "Soma da duração (fim − início) de todos os códigos de setup lançados no sistema de produção no recorte, inclusive com a máquina sem OP e fora do horário do turno." })}
         ${grafKpi({ rotulo: "Blocos de Setup", valor: a.trocas, anterior: b.trocas,
             observacao: `${contagem(a.ops, "OP", "OPs")} em ${contagem(a.maquinas, "máquina", "máquinas")}`,
             ajuda: "Bloco de Setup = todo o setup de uma OP numa máquina (a soma dos seus códigos). Uma OP que passa por 3 máquinas tem 3 blocos." })}
@@ -186,7 +186,7 @@ function htmlParetoSetup(d, p, cor) {
     if (!porCodigos && principais && d.pareto.itens.length > 2) notas.push(`${principais === 1 ? "1 tipo concentra" : `${principais} tipos concentram`} ${formatarPercentual(d.pareto.itens[principais - 1].acumulado)} do tempo de setup.`);
     if (d.pareto.itens.length > 15) notas.push(`O gráfico mostra os 15 maiores de ${d.pareto.itens.length} tipos; a tabela "Tempo de cada tipo" traz todos.`);
     return htmlVisual("pareto", "Tempo por tipo de setup (Pareto)",
-        "Cada tipo de setup lançado no Produção (DescStatus), do maior para o menor. A linha é o acumulado: onde ela cruza os 80% estão os poucos tipos que explicam quase todo o tempo. Clique numa coluna para filtrar.",
+        "Cada tipo de setup lançado no sistema de produção (DescStatus), do maior para o menor. A linha é o acumulado: onde ela cruza os 80% estão os poucos tipos que explicam quase todo o tempo. Clique numa coluna para filtrar.",
         `${grafico}${notas.length ? `<p class="grafico-dica texto-suave">${notas.map(escapar).join(" ")}</p>` : ""}`,
         { classe: "visual-largo", origem: "producao", dados: dadosDoVisualSetup,
             controles: htmlSegmentosPainel("pareto_medida", [["minutos", "Tempo"], ["trechos", "Nº de códigos"]], p.pareto_medida) });
@@ -375,7 +375,7 @@ function htmlRaioXBloco(d, p, cor) {
         titulo: `${t.nome}: ${duracao(t.minutos)} em ${contagem(t.trechos, "código", "códigos")}`,
         atributos: `data-painel-filtro="tipo" data-valor="${escapar(t.nome)}"`, ativo: filtroTem(p.tipo, t.nome),
     })), { classe: "perda" });
-    // Os códigos no estilo da lista de apontamentos do Produção (htmlApontamentos, views_dia.js), com a perda lançada em cada um.
+    // Os códigos no estilo da lista de apontamentos do sistema de produção (htmlApontamentos, views_dia.js), com a perda lançada em cada um.
     const apontamentos = htmlApontamentos(b.linha.map((x) => ({
         de: horaCurta(x.inicio), ate: horaCurta(x.fim), minutos: x.minutos, classe: x.fora_turno ? "fora_turno" : "setup",
         tipo: x.tipo, turno: x.turno, perda: x.perda,
@@ -399,8 +399,8 @@ function htmlRaioXBloco(d, p, cor) {
 
 function marcasDoSetup(i) {
     const marcas = [];
-    if (i.fora_turno) marcas.push('<span class="chip chip-pequeno" title="Setup feito fora do horário do turno (Tempo fora Turno no Produção)">fora do turno</span>');
-    if (i.suspeito) marcas.push('<span class="chip chip-pequeno chip-alerta" title="Código muito longo: confira no Produção">longo demais?</span>');
+    if (i.fora_turno) marcas.push('<span class="chip chip-pequeno" title="Setup feito fora do horário do turno (Tempo fora Turno no sistema de produção)">fora do turno</span>');
+    if (i.suspeito) marcas.push('<span class="chip chip-pequeno chip-alerta" title="Código muito longo: confira no sistema de produção">longo demais?</span>');
     return marcas.join(" ");
 }
 
@@ -447,12 +447,12 @@ function htmlListaSetup(d, p, cor) {
     if (l.total > l.itens.length) avisos.push(`Mostrando os ${formatarNumero(l.itens.length)} ${nome} mais recentes de ${formatarNumero(l.total)}. Use os filtros para afunilar.`);
     const q = d.qualidade;
     if (q.minutos_sem_op > 0) avisos.push(`${duracao(q.minutos_sem_op)} de setup foram lançados com a máquina sem OP: contam no tempo total, mas não formam bloco.`);
-    if (q.trechos_suspeitos > 0) avisos.push(`${q.trechos_suspeitos === 1 ? "1 código passou" : `${formatarNumero(q.trechos_suspeitos)} códigos passaram`} de ${duracao(q.limite_suspeito)} (marcados como "longo demais?"): entram na conta, mas vale conferir no Produção.`);
+    if (q.trechos_suspeitos > 0) avisos.push(`${q.trechos_suspeitos === 1 ? "1 código passou" : `${formatarNumero(q.trechos_suspeitos)} códigos passaram`} de ${duracao(q.limite_suspeito)} (marcados como "longo demais?"): entram na conta, mas vale conferir no sistema de produção.`);
     if (q.sem_fim || q.duracao_invalida) avisos.push(`${formatarNumero(q.sem_fim + q.duracao_invalida)} códigos ficaram fora por estarem em andamento ou com fim antes do início.`);
     const segmentos = htmlSegmentosPainel("lista", [["trocas", "Blocos de Setup"], ["trechos", "Códigos"]], p.lista);
     return htmlVisual("lista", `${codigos ? "Códigos de setup lançados" : "Blocos de Setup"} <span class="contagem-titulo">${formatarNumero(l.total)}</span>`,
         codigos
-            ? "Cada código de setup lançado no Produção (tipo, início e fim), do mais recente para o mais antigo. Clique no título de uma coluna para ordenar; o funil filtra, como no Excel."
+            ? "Cada código de setup lançado no sistema de produção (tipo, início e fim), do mais recente para o mais antigo. Clique no título de uma coluna para ordenar; o funil filtra, como no Excel."
             : "Cada Bloco de Setup (todo o setup de uma OP numa máquina), do mais recente para o mais antigo. \"Raio-X\" mostra o bloco código por código. Clique no título de uma coluna para ordenar; o funil filtra, como no Excel.",
         `${htmlTabelaExpansivel(colunas, linhas, "Nenhum setup com estes filtros.", SETUP_LISTA_VISIVEIS, `setup-${nome}`)}
         ${avisos.length ? `<p class="grafico-dica texto-suave">${avisos.map(escapar).join(" ")}</p>` : ""}`,
@@ -467,7 +467,7 @@ function htmlSetupVisuais(d, p) {
     if (d.indisponivel) {
         return `<section class="cartao secao setup-indisponivel" role="status">
             <h2>Os tempos de setup não estão disponíveis agora</h2>
-            <p>A leitura dos códigos de setup do Produção falhou na última atualização; o resto do sistema continua normal. Para tentar de novo, clique em "Atualizar", no rodapé.</p>
+            <p>A leitura dos códigos de setup do sistema de produção falhou na última atualização; o resto do sistema continua normal. Para tentar de novo, clique em "Atualizar", no rodapé.</p>
             <p class="texto-suave">Motivo: ${escapar(d.indisponivel)}</p>
         </section>`;
     }

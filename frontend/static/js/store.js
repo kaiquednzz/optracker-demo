@@ -68,8 +68,7 @@ const Memoria = (() => {
 })();
 
 /*
- * Filtros que viajam entre as telas de análise (pedido do usuário, 2026-11-09: "ao filtrar em setup, quando eu for
- * para perdas, os filtros continuarem aplicados"). Só os comuns (CAMPOS); os próprios de cada tela (tipo de setup,
+ * Filtros que viajam entre as telas de análise. Só os comuns (CAMPOS); os próprios de cada tela (tipo de setup,
  * motivo...) não viajam. sessionStorage, como a planta: valem enquanto a aba estiver aberta. Valor igual ao padrão da
  * tela não é guardado; campo que a tela não tem é ignorado nela, mas continua guardado para a próxima.
  */
@@ -99,7 +98,7 @@ const FiltrosComuns = (() => {
 
 /*
  * Planta (Planta Matriz, Planta Filial ou as duas). Escolhe-se no cabeçalho, que vale para todas as telas e só enquanto a
- * aba estiver aberta (sessionStorage): o sistema sempre abre em "Ambas" (decisão do usuário). Um link pode trazer
+ * aba estiver aberta (sessionStorage): o sistema sempre abre em "Ambas". Um link pode trazer
  * a planta da tela (planta=; "ambas" quando o cabeçalho tem uma e o link quer as duas), e o cabeçalho mostra essa.
  * Na lista de OPs, a OP entra se passou pela planta; nas análises, só as máquinas da planta.
  */

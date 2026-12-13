@@ -134,7 +134,7 @@ function esquecerOpcoesDasTelas() {
 }
 
 /**
- * Telas de análise (estilo Power BI) que usam o mesmo motor: parâmetros na URL, segmentadores,
+ * Telas de análise que usam o mesmo motor: parâmetros na URL, segmentadores,
  * filtro cruzado e menu "⋯". Cada uma diz de onde vêm os dados e como se desenha.
  */
 const TELAS_ANALISE = {
@@ -321,7 +321,7 @@ async function rotear(opcoes = {}) {
         if (!opcoes.manterScroll) window.scrollTo(0, 0);
         const tela = conteudo.firstElementChild;
         if (tela && tipo !== "inicio") {
-            // Trilha "Início › Análises › Perdas" no topo (sem frase embaixo do título: pedido do usuário, "mais clean").
+            // Trilha "Início › Análises › Perdas" no topo (sem frase embaixo do título: requisito, "mais clean").
             // A OP fica embaixo de "OPs": Início › OPs › OP 900001.
             tela.insertAdjacentHTML("afterbegin", rotaOp ? htmlTrilha("busca", `OP ${decodeURIComponent(rotaOp[1])}`) : htmlTrilha(tipo));
         }
@@ -566,7 +566,7 @@ async function rotear(opcoes = {}) {
         if (!opcoes.manterScroll) window.scrollTo(0, 0);
         conteudo.focus({ preventScroll: true });
         if (erro.carregando) {
-            // Primeira leitura das planilhas ainda em andamento: mostra o andamento e tenta de novo.
+            // Primeira leitura das bases ainda em andamento: mostra o andamento e tenta de novo.
             conteudo.innerHTML = htmlCarregando(erro.detalhe);
             acompanharStatus();
             setTimeout(() => { if (minhaNavegacao === numeroNavegacao) rotear({ silencioso: true, manterScroll: true }); }, 1500);
@@ -675,7 +675,7 @@ function rotuloDosFiltros(f) {
         f.q && `“${f.q}”`, f.planta && `Planta: ${Planta.nome(Planta.efetiva(f.planta))}`, f.maquina, f.setor && `Setor: ${f.setor}`, f.cliente && `Cliente: ${f.cliente}`, f.faca && `Faca ${f.faca}`,
         f.material && `Material ${f.material}`, f.lote && `Lote ${f.lote}`,
         FILTROS_STATUS_OP[f.status], SITUACOES_DA_LISTA[f.situacao], f.perda_min && `Perda acima de ${f.perda_min}%`, textoDaData(f),
-        f.divergencia && "Máquinas que não batem entre as planilhas",
+        f.divergencia && "Máquinas que não batem entre as bases",
     ].filter(Boolean).join(" · ");
 }
 
@@ -687,7 +687,7 @@ function filtrosDaListaDeOps(f) {
         ["cliente", "Cliente", f.cliente], ["perda_min", "Perda", f.perda_min && `acima de ${f.perda_min}%`],
         ["periodo", "Data", textoDaData(f)],
         ["material", "Material", f.material], ["lote", "Lote", f.lote], ["status", "Status", FILTROS_STATUS_OP[f.status]],
-        ["situacao", "Situação", SITUACOES_DA_LISTA[f.situacao]], ["divergencia", "Máquinas", f.divergencia && "não batem entre as planilhas"],
+        ["situacao", "Situação", SITUACOES_DA_LISTA[f.situacao]], ["divergencia", "Máquinas", f.divergencia && "não batem entre as bases"],
     ].filter(([, , texto]) => texto);
 }
 
@@ -1331,7 +1331,7 @@ async function pesquisar() {
     } catch (erro) {
         if (minha !== busca.numero) return;
         busca.itens = [];
-        busca.caixa.innerHTML = `<div class="busca-vazia">${escapar(erro.carregando ? "Carregando as planilhas... tente de novo em instantes." : erro.message)}</div>`;
+        busca.caixa.innerHTML = `<div class="busca-vazia">${escapar(erro.carregando ? "Carregando as bases... tente de novo em instantes." : erro.message)}</div>`;
         busca.caixa.classList.add("aberto");
     }
 }
@@ -1437,7 +1437,7 @@ let temporizadorStatus;
 let falhasDoStatus = 0;             // pedidos de status seguidos sem resposta
 let ultimaAtualizacaoVista = null;   // "atualizado_em" dos dados que a tela está mostrando
 
-/** Mostra a "idade" dos dados e acompanha a leitura das planilhas enquanto ela acontece. */
+/** Mostra a "idade" dos dados e acompanha a leitura das bases enquanto ela acontece. */
 async function acompanharStatus(recarregarTelaAoTerminar = false) {
     clearTimeout(temporizadorStatus);
     // Na tela de entrar não há o que redesenhar (e redesenhar apagaria o que a pessoa digitou): quem sair dela recomeça.
@@ -1477,7 +1477,7 @@ async function acompanharStatus(recarregarTelaAoTerminar = false) {
             avisar("Falha ao atualizar. Os dados anteriores continuam valendo.");
         }
     }
-    // Verificação tranquila a cada minuto: avisa quando alguma planilha mudou. Com uma parte ainda chegando do
+    // Verificação tranquila a cada minuto: avisa quando alguma base mudou. Com uma parte ainda chegando do
     // banco, a cada 15 s, para a tela se completar logo que ela entrar.
     const completando = Boolean(status.completando && status.completando.length);
     temporizadorStatus = setTimeout(() => acompanharStatus(false), completando ? 15000 : 60000);
@@ -1556,7 +1556,7 @@ function desenharLateral() {
 }
 
 /**
- * Busca as contagens (kpis) uma vez, sem travar a tela; enquanto as planilhas carregam, tenta de novo depois.
+ * Busca as contagens (kpis) uma vez, sem travar a tela; enquanto as bases carregam, tenta de novo depois.
  * São as da planta do cabeçalho (os atalhos da barra levam à lista de OPs, que segue o cabeçalho).
  */
 async function carregarContagensLateral() {
@@ -1830,7 +1830,7 @@ async function baixarExcel(botao, pedido) {
     }
 }
 
-/* Seleção estilo BI: o visual com uma marca selecionada ganha `.com-selecao` (o CSS esmaece as outras marcas) e a
+/* Seleção: o visual com uma marca selecionada ganha `.com-selecao` (o CSS esmaece as outras marcas) e a
    linha do período ganha "Seleção: Máquina (3) · Limpar", que tira só os campos escolhidos clicando nos visuais. */
 const MARCAS_DO_PAINEL = "[data-painel-filtro], [data-painel-periodo], [data-painel-celula], [data-painel-par]";
 function marcarSelecaoDosVisuais(area, jaSelecionados) {
@@ -2051,7 +2051,7 @@ function opcoesDaTela() {
 
 /**
  * Cliques do painel (filtro cruzado, perguntas, menus). Devolve true se tratou o clique.
- * "somar" (Ctrl+clique) junta o valor aos que já estão no filtro, como no Power BI.
+ * "somar" (Ctrl+clique) junta o valor aos que já estão no filtro.
  */
 function cliqueNoPainel(alvo, somar = false) {
     const filtro = alvo.closest("[data-painel-filtro]");
@@ -2139,7 +2139,7 @@ function cliqueNoPainel(alvo, somar = false) {
         const cartao = acaoVisual.closest(".visual");
         acaoVisual.closest("details")?.removeAttribute("open");
         if (acaoVisual.dataset.visualAcao === "csv") {
-            // Um visual só, em .xlsx (pedido do usuário, 2026-11-09: "todos os Exportar em xlsx por padrão").
+            // Um visual só, em .xlsx.
             const { arquivo, cabecalho, linhas } = telaAnalise.dados(id);
             const nome = textoDoTitulo(cartao.querySelector(".visual-topo h3")) || id;
             const filtros = [...filtrosAtivosDoPainel(painelParams), ["Link da tela", location.href]];

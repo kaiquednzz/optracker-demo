@@ -78,7 +78,7 @@ a.kpi,
 }
 
 /* Apertar: encolhe de leve, como os botões do iOS (3–4%; um tiquinho mais na altura, o "macio" do vidro); soltar =
-   volta com a mola .snappy. Nada de amassar muito: o usuário achou exagerado (2026-10-28). */
+   volta com a mola .snappy. Nada de amassar muito: o usuário achou exagerado. */
 :is(.botao, .botao-icone, .chip, .chip-registro, .menu-visual summary, .th-funil, .segmento):active:not(:disabled) {
     transform: scale(.97, .96);
     transition: transform var(--tempo-toque) var(--suave)
@@ -395,7 +395,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
     from { opacity: 0; transform: translateY(12px) }
 }
 
-/* ---------- 14. Seleção estilo BI: as marcas não selecionadas esmaecem com a mola (app.js marcarSelecaoDosVisuais) ---------- */
+/* ---------- 14. Seleção: as marcas não selecionadas esmaecem com a mola (app.js marcarSelecaoDosVisuais) ---------- */
 /* :where = especificidade zero: botão, chip e KPI clicável ficam com a transição deles (que já inclui a opacidade). */
 :where(.com-selecao) :where([data-painel-filtro], [data-painel-periodo], [data-painel-celula], [data-painel-par]) {
     transition: opacity var(--tempo-medio) var(--mola)
@@ -645,8 +645,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
     transition: opacity var(--mov-rapido) var(--curva-entrada)
 }
 
-/* ---------- 21. Abertura (pedido do usuário, 2026-11-24: "ao abrir o sistema, uma animação com a logo da Fábrica Modelo e o
- * nome OPTracker... sensação de premium, profissional, confiável") ----------
+/* ---------- 21. Abertura ----------
  * Uma vez por sessão (index.html). A marca de registro do Prelo se desenha e gira devagar ao fundo, a logo é "impressa"
  * da esquerda para a direita, o fio verde do logo corre e as letras do nome sobem em cascata; depois tudo se dissolve
  * com um leve aproximar. ~2,4 s no total; um clique ou tecla pula. Só transform, opacity, clip-path e o traço do SVG. */
@@ -691,7 +690,7 @@ body:is(.folha-aberta, .menu-aberto, .visual-ampliado, .modo-tv) .filtros-fixos 
 @keyframes abertura-afastar { to { transform: scale(1.06); } }
 
 /* ---------- Menos movimento: o sistema respeita a escolha do Windows/celular ---------- */
-/* ---------- 20. Menu lateral no computador: o trilho abre por cima e recolhe (2026-11-21) ----------
+/* ---------- 20. Menu lateral no computador: o trilho abre por cima e recolhe ----------
  * Abrir espera um instante (o mouse que só passa a caminho da página não abre nada) e vai com a mola suave;
  * recolher é mais curto. Os nomes aparecem depois que a barra já começou a abrir e somem antes de ela fechar.
  * Exceção à regra "só transform/opacity": a largura do trilho anima, mas ele é fixo (fora do fluxo): a página não

@@ -1,12 +1,12 @@
 /*
- * views_performance.js - tela "Performance": as máquinas produziram na velocidade que o Produção planejou?
+ * views_performance.js - tela "Performance": as máquinas produziram na velocidade que o sistema de produção planejou?
  *
  * Usa o motor de telas de análise do app.js (TELAS_ANALISE): filtros e visuais na URL
  * (#/performance?periodo=30d&setor=OFFSET...), filtro cruzado por clique (Ctrl+clique soma) e o menu "⋯" de cada
  * visual. Aqui só se monta o HTML; a resposta vem de /api/analise/performance.
  *
  * Regra dos números (backend/services/performance.py; design em docs/superpowers/specs/2026-10-16-performance-design.md):
- * por OP × máquina, horas padrão = peças boas ÷ velocidade planejada do Produção (RunSpeed). Performance = Σ horas padrão
+ * por OP × máquina, horas padrão = peças boas ÷ velocidade planejada do sistema de produção (RunSpeed). Performance = Σ horas padrão
  * ÷ Σ horas em produção; saldo = Σ horas padrão − Σ horas em produção. Somar horas (e não peças por hora) é o que
  * deixa comparar impressora (folhas) com máquina de colagem (cartuchos). O que não é confiável fica fora da conta, com o motivo.
  */
@@ -18,7 +18,7 @@ const PERFORMANCE_PADRAO = {
 };
 const PERFORMANCE_FILTROS = ["planta", "periodo", "periodo_de", "periodo_ate", "op", "faca", "maquina", "maquina_excluir", "setor", "turma",
     "cliente", "produto", "turno", "status"];
-// Sem operador: as peças e as horas do Produção vêm com operadores diferentes (performance.DIMENSOES).
+// Sem operador: as peças e as horas do sistema de produção vêm com operadores diferentes (performance.DIMENSOES).
 const CAMPOS_PERFORMANCE = ["maquina", "setor", "faca", "cliente", "produto", "op", "turno", "turma"];
 
 const MEDIDAS_PERFORMANCE = {
@@ -57,15 +57,15 @@ function velocidadePerformance(v) {
     return v === null || v === undefined ? "-" : `${formatarNumero(v)}/h`;
 }
 
-/** O fator usado na velocidade planejada, em texto (1,1 = o do BI Dash Operação). */
+/** O fator usado na velocidade planejada, em texto (1,1 = fator de ajuste). */
 function textoFatorPerformance(regras) {
     return regras.fator === 1.1
-        ? "A velocidade planejada é o RunSpeed do Produção × 1,1: fator definido pela diretoria (o mesmo do BI Dash Operação), editável em Configurações."
+        ? "A velocidade planejada é o RunSpeed do sistema de produção × 1,1: fator de ajuste definido pela operação, editável em Configurações."
         : regras.fator === 1
-        ? "A velocidade planejada é o RunSpeed do Produção, sem ajuste. O BI Dash Operação multiplica o RunSpeed por 1,1: lá o mesmo resultado aparece 10% menor."
+        ? "A velocidade planejada é o RunSpeed do sistema de produção, sem ajuste. Com o fator 1,1: lá o mesmo resultado aparece 10% menor."
         : regras.fator === 1.1
-        ? "A velocidade planejada é o RunSpeed do Produção × 1,1, como no BI Dash Operação: o mesmo % nos dois."
-        : `A velocidade planejada é o RunSpeed do Produção × ${numeroBr(regras.fator, 2)}.`;
+        ? "A velocidade planejada é o RunSpeed do sistema de produção × 1,1, o fator de ajuste da operação."
+        : `A velocidade planejada é o RunSpeed do sistema de produção × ${numeroBr(regras.fator, 2)}.`;
 }
 
 /* --------------------------------- Tela --------------------------------- */
@@ -90,7 +90,7 @@ function htmlVereditoPerformance(d, p) {
     if (!a.horas) {
         return `<section class="cartao veredito" aria-label="Resumo">
             <p class="veredito-frase">Nenhuma hora em produção com estes filtros.</p>
-            <p class="texto-suave">Amplie o período ou tire algum filtro.${d.desde ? ` Os trechos de produção do Produção foram lidos a partir de ${dataBr(d.desde)}.` : ""}</p></section>`;
+            <p class="texto-suave">Amplie o período ou tire algum filtro.${d.desde ? ` Os trechos de produção do sistema de produção foram lidos a partir de ${dataBr(d.desde)}.` : ""}</p></section>`;
     }
     const perde = d.principal && d.principal.perde, ganha = d.principal && d.principal.ganha;
     let frase;
@@ -102,7 +102,7 @@ function htmlVereditoPerformance(d, p) {
         frase = `As máquinas produziram ${pctPerformance(a.performance)} do que a velocidade planejada previa.`;
     }
     const apoio = [];
-    if (d.desde && d.periodo.inicio && d.periodo.inicio < d.desde) apoio.push(`Os trechos de produção do Produção foram lidos a partir de ${dataBr(d.desde)}: antes disso não há horas para comparar.`);
+    if (d.desde && d.periodo.inicio && d.periodo.inicio < d.desde) apoio.push(`Os trechos de produção do sistema de produção foram lidos a partir de ${dataBr(d.desde)}: antes disso não há horas para comparar.`);
     if (a.fora.horas) apoio.push(`${horasPerformance(a.fora.horas)} ficaram fora da conta por dado não confiável (veja "Fora da conta").`);
     const tiradas = listaDoFiltro(p.maquina_excluir);
     if (tiradas.length) apoio.unshift(`Análise sem ${tiradas.length === 1 ? tiradas[0] : `${tiradas.slice(0, -1).join(", ")} e ${tiradas[tiradas.length - 1]}`}: a conta é só das outras máquinas.`);
@@ -123,13 +123,13 @@ function htmlKpisPerformance(d) {
     return `<div class="kpis-painel kpis-perdas" aria-label="Indicadores">
         ${grafKpi({ rotulo: `Performance ${logoMini("producao")}`, valor: a.performance, anterior: b.performance, formato: "pct", avaliar: "taxa",
             observacao: vel || `em ${contagem(a.maquinas, "máquina", "máquinas")} e ${contagem(a.pares, "OP × máquina", "OPs × máquina")}`,
-            ajuda: `Quanto as máquinas produziram comparado com a velocidade planejada no Produção (RunSpeed), nas horas em produção: horas que a velocidade planejada levaria para fazer as peças boas ÷ horas em produção. 100% = na velocidade planejada. ${textoFatorPerformance(d.regras)}` })}
+            ajuda: `Quanto as máquinas produziram comparado com a velocidade planejada no sistema de produção (RunSpeed), nas horas em produção: horas que a velocidade planejada levaria para fazer as peças boas ÷ horas em produção. 100% = na velocidade planejada. ${textoFatorPerformance(d.regras)}` })}
         ${grafKpi({ rotulo: "Saldo de horas", valor: a.saldo, anterior: b.saldo, formato: "horas", semRelativa: true,
             observacao: a.saldo > 0 ? "ganhas" : a.saldo < 0 ? "perdidas" : "",
             ajuda: "Horas que a velocidade planejada levaria para fazer as peças boas, menos as horas em produção. Positivo = as máquinas foram mais rápidas que o planejado (ganharam tempo); negativo = mais lentas (perderam)." })}
         ${grafKpi({ rotulo: `Horas em produção ${logoMini("producao")}`, valor: a.horas, anterior: b.horas, formato: "horas", neutro: true,
             observacao: `em ${contagem(a.dias, "dia", "dias")}`,
-            ajuda: "Soma dos códigos de status de produção lançados no Produção (classificação Produção), só dos pares OP × máquina na conta." })}
+            ajuda: "Soma dos códigos de status de produção lançados no sistema de produção (classificação Produção), só dos pares OP × máquina na conta." })}
         ${grafKpi({ rotulo: `Peças boas ${logoMini("producao")}`, valor: a.boas, anterior: b.boas, neutro: true,
             ajuda: `${AJUDA_NUMEROS.pecasBoas} Só dos pares OP × máquina na conta. Somam folhas e cartuchos: compare a performance, não as peças, entre setores.` })}
         ${grafKpi({ rotulo: "Fora da conta", valor: a.fora.horas || 0, anterior: b.fora ? b.fora.horas || 0 : null, formato: "horas", menorMelhor: true,
@@ -148,8 +148,8 @@ function htmlPremissaPerformance(performance, regras) {
     if (!fator) return "";
     const sem = performance === null || performance === undefined || fator === 1 ? "" : ` Com fator 1,0, a mesma produção daria ${pctPerformance(performance * fator)}.`;
     return `<p class="premissa-linha">${htmlNatureza("premissa", "Muda o resultado na mesma proporção do fator.")}
-        Velocidade planejada = RunSpeed do Produção × <b>${numeroBr(fator, 2)}</b>${fator === 1.1 ? " (fator definido pela diretoria)" : ""}.${sem}
-        Não é o mesmo número do fator Performance da tela OEE (lá, o Standard da planilha).</p>`;
+        Velocidade planejada = RunSpeed do sistema de produção × <b>${numeroBr(fator, 2)}</b>${fator === 1.1 ? " (fator de ajuste)" : ""}.${sem}
+        Não é o mesmo número do fator Performance da tela OEE (lá, o Standard da base).</p>`;
 }
 
 /* --------------------------------- Ranking --------------------------------- */
@@ -235,12 +235,12 @@ function htmlCompmatrizoPerformance(d, p) {
         </div>`;
     }).join("");
     const legenda = `<div class="veredito-legenda legenda-pareadas">
-        <span class="legenda-item"><span class="legenda-cor pareada-a" aria-hidden="true"></span>Planejada (RunSpeed do Produção)</span>
+        <span class="legenda-item"><span class="legenda-cor pareada-a" aria-hidden="true"></span>Planejada (RunSpeed do sistema de produção)</span>
         <span class="legenda-item"><span class="legenda-cor pareada-acima" aria-hidden="true"></span>Real, igual ou acima do planejado</span>
         <span class="legenda-item"><span class="legenda-cor pareada-abaixo" aria-hidden="true"></span>Real, abaixo do planejado</span>
         <span class="legenda-item texto-suave">Embaixo: a performance e quanto ela mudou contra o período anterior (pontos percentuais)</span></div>`;
     return htmlVisual("maquinas", "Planejado × real por máquina",
-        "Peças por hora de cada máquina: a velocidade planejada no Produção (a das OPs que ela fez, pesada pelas peças) ao lado da real. Um bloco por setor, porque dentro do setor a unidade é a mesma (folhas na offset, cartuchos na máquina de colagem) e as alturas se comparam; entre setores, compare a performance. As offsets vêm primeiro: é o setor em que o cadastro de velocidade é mais certeiro. Máquina com todas as OPs fora da conta aparece com o motivo. Clique numa máquina para filtrar.",
+        "Peças por hora de cada máquina: a velocidade planejada no sistema de produção (a das OPs que ela fez, pesada pelas peças) ao lado da real. Um bloco por setor, porque dentro do setor a unidade é a mesma (folhas na offset, cartuchos na máquina de colagem) e as alturas se comparam; entre setores, compare a performance. As offsets vêm primeiro: é o setor em que o cadastro de velocidade é mais certeiro. Máquina com todas as OPs fora da conta aparece com o motivo. Clique numa máquina para filtrar.",
         d.maquinas.itens.length ? `${legenda}<div class="pareadas-setores">${blocos}</div>` : '<p class="vazio">Nenhuma máquina com estes filtros.</p>',
         { classe: "visual-largo", origem: "producao", dados: dadosDoVisualPerformance });
 }
@@ -325,7 +325,7 @@ function htmlPerformanceVisuais(d, p) {
     if (d.indisponivel) {
         return `<section class="cartao secao setup-indisponivel" role="status">
             <h2>A performance não está disponível agora</h2>
-            <p>A leitura dos códigos de status do Produção falhou na última atualização; o resto do sistema continua normal. Para tentar de novo, clique em "Atualizar", no rodapé.</p>
+            <p>A leitura dos códigos de status do sistema de produção falhou na última atualização; o resto do sistema continua normal. Para tentar de novo, clique em "Atualizar", no rodapé.</p>
             <p class="texto-suave">Motivo: ${escapar(d.indisponivel)}</p>
         </section>`;
     }
@@ -392,7 +392,7 @@ function dadosDoVisualPerformance(id) {
 /* --------------------------------- Página "Como é feita a conta" --------------------------------- */
 /*
  * #/performance/conta?op=&maquina= : o raciocínio da Performance passo a passo, com uma OP de verdade (a escolhida em
- * "ver a conta" na lista, ou um exemplo). Pedido do usuário, 2026-10-19: "preciso saber como estão feitos os cálculos,
+ * "ver a conta" na lista, ou um exemplo). Requisito: "preciso saber como estão feitos os cálculos,
  * a linha de raciocínio... numa página separada, coerente e de fácil leitura". Resposta de /api/analise/performance/conta.
  */
 
@@ -448,7 +448,7 @@ function htmlPassosContaPerformance(c) {
     const horas = c.horas.itens.map((x) => `<tr><td>${escapar(dataBr(x.dia))}</td><td>${escapar(dataHoraCurta(x.inicio))}</td><td>${escapar(dataHoraCurta(x.fim))}</td>
         <td>${escapar(x.codigo || "-")}</td><td>${escapar(x.turno || "-")}</td><td>${escapar(x.operador || "-")}</td><td class="numero">${horasMinutos(x.horas)}</td></tr>`);
     const valores = v.valores.map((x) => `${velocidadePerformance(x.runspeed)} em ${contagem(x.codigos, "código", "códigos")}`).join("; ");
-    // Horas sempre em h e min (pedido do usuário, 2026-11-17), também aqui: a divisão continua visível ("7h30 ÷ 8h15").
+    // Horas sempre em h e min, também aqui: a divisão continua visível ("7h30 ÷ 8h15").
     const hp = r.horas_padrao === null ? "-" : horasMinutos(r.horas_padrao);
     const hr = horasMinutos(c.horas.total);
     const ganhou = r.saldo === null ? "" : r.saldo >= 0
@@ -459,18 +459,18 @@ function htmlPassosContaPerformance(c) {
             <p>As peças que a máquina fez nesta OP, no sistema de produção: as contadas (GoodPieces) menos o Scrap, a mesma regra de todas as telas.</p>
             ${htmlFormulaConta("Peças boas", `${formatarNumero(c.pecas.goodpieces)} − ${formatarNumero(c.pecas.scrap)}`, formatarNumero(c.pecas.boas))}
             <details><summary>Ver por dia e turno (${contagem(c.pecas.itens.length, "linha", "linhas")})</summary>${htmlTabelaConta(["Dia", "Turno", "GoodPieces", "Scrap", "Peças boas"], pecas, 3)}</details>
-            ${faqOrigem("producao", ["dbo.view_usr_consulta_eventos_PRODUCAO"], ["QtdeProduzida", "DescDet", "NumOrdem", "CodRecurso", "data"], "<code>DescDet</code> GoodPieces menos Scrap")}</li>
+            </li>
         <li class="conta-passo"><h3>Horas em produção</h3>
             <p>A soma dos códigos de status de produção que o operador lançou no sistema de produção para esta OP nesta máquina (fim − início de cada um).</p>
             ${htmlFormulaConta("Horas em produção", `soma de ${contagem(c.horas.codigos, "código", "códigos")}`, hr)}
             <details><summary>Ver os códigos${c.horas.codigos > c.horas.itens.length ? ` (os ${c.horas.itens.length} primeiros de ${c.horas.codigos})` : ""}</summary>${htmlTabelaConta(["Dia", "Início", "Fim", "Código", "Turno", "Operador", "Horas"], horas, 1)}</details>
-            ${faqOrigem("producao", ["dbo.view_usr_consulta_eventos_PRODUCAO"], ["DescStatus", "Classificacao", "dtinicio", "dtfim"], "<code>Classificacao</code> = Produção")}</li>
+            </li>
         <li class="conta-passo"><h3>Velocidade planejada</h3>
-            <p>Quantas peças por hora o sistema de produção planejou para esta OP nesta máquina: o <code>RunSpeed</code>, a velocidade cadastrada na ordem (<code>TBLWODet.StdSpeed</code>, guardada por segundo, × 3600).${v.fator === 1 ? " Usada como está, sem ajuste." : ` Multiplicada por ${numeroBr(v.fator, 2)}.`}</p>
+            <p>Quantas peças por hora o sistema de produção planejou para esta OP nesta máquina: o <code>RunSpeed</code>, a velocidade cadastrada na ordem.${v.fator === 1 ? " Usada como está, sem ajuste." : ` Multiplicada por ${numeroBr(v.fator, 2)}.`}</p>
             ${v.fator === 1 ? htmlFormulaConta("Velocidade planejada", "RunSpeed", velocidadePerformance(v.planejada))
                 : htmlFormulaConta("Velocidade planejada", `${velocidadePerformance(v.runspeed)} × ${numeroBr(v.fator, 2)}`, velocidadePerformance(v.planejada))}
             <p class="texto-suave">RunSpeed que vieram nos códigos desta OP nesta máquina: ${valores ? escapar(valores) : "nenhum"}. Quando vem mais de um, vale o maior (no banco, é um só em 99,8% dos casos).</p>
-            ${faqOrigem("producao", ["dbo.view_usr_consulta_eventos_PRODUCAO"], ["RunSpeed"], "o maior valor dos códigos da OP na máquina")}</li>
+            </li>
         <li class="conta-passo"><h3>Resultado</h3>
             <p>Quanto tempo a máquina levaria na velocidade planejada (as horas padrão), comparado com o tempo que ela levou.</p>
             ${htmlFormulaConta("Horas padrão", `${formatarNumero(c.pecas.boas)} peças ÷ ${velocidadePerformance(v.planejada)}`, hp)}
@@ -483,7 +483,7 @@ function htmlPassosContaPerformance(c) {
 function htmlContaPerformance(c) {
     if (c.indisponivel) {
         return `<section class="cartao conta-bloco" role="status"><h2>A performance não está disponível agora</h2>
-            <p>A leitura dos códigos de status do Produção falhou na última atualização.</p><p class="texto-suave">Motivo: ${escapar(c.indisponivel)}</p></section>`;
+            <p>A leitura dos códigos de status do sistema de produção falhou na última atualização.</p><p class="texto-suave">Motivo: ${escapar(c.indisponivel)}</p></section>`;
     }
     if (c.vazio) return '<section class="cartao conta-bloco"><p>Ainda não há nenhuma OP na conta para servir de exemplo.</p></section>';
     const r = c.resultado, v = c.velocidade, m = c.maquina_inteira, q = c.qualidade || {};
@@ -526,15 +526,7 @@ function htmlContaPerformance(c) {
             <p>Uma OP numa máquina sai <b>inteira</b> da conta quando o dado não é confiável. Isso é decidido com todos os dados lidos (um filtro não tira nem põe ninguém), e tudo o que fica fora aparece na tela, com o motivo.</p>
             <div class="conta-grade">${motivos}</div>
             <p class="texto-suave">Nos dados lidos agora: ${formatarNumero(q.pares_na_conta || 0)} de ${formatarNumero(q.pares || 0)} OPs × máquina na conta.${q.horas_sem_op ? ` ${horasPerformance(q.horas_sem_op)} de produção foram lançadas sem OP e não entram (sem OP não há velocidade planejada).` : ""}</p></section>
-        <section class="cartao conta-bloco"><h2>Diferenças para o BI Dash Operação</h2>
-            <p>A base é a mesma do BI. Numa OP numa máquina o número é o mesmo "Índice Perf. Pla. vs Prod." do BI (com o mesmo fator): conferido nos dados do próprio BI de agosto e setembro de 2026, <b>96,15% das OPs × máquina dão exatamente o mesmo índice</b>; as diferenças são todas das guilhotinas. O que muda, de propósito:</p>
-            <div class="tabela-rolagem"><table class="tabela-compacta"><thead><tr><th>Ponto</th><th>BI</th><th>OPTracker</th><th>Por quê</th></tr></thead><tbody>
-                <tr><td><b>Totais</b> (mês, turma, setor, fábrica)</td><td>A média do maior RunSpeed de cada OP dividindo as peças por hora de todas as máquinas juntas</td><td>Soma das horas padrão ÷ soma das horas em produção</td><td>O BI mistura folhas e cartuchos: em set/2026 mostrava a fábrica a 51,5%, quando a conta por horas dá 82,5% (com o fator do BI)</td></tr>
-                <tr><td><b>Velocidade planejada</b></td><td>RunSpeed × 1,1</td><td>RunSpeed${v.fator === 1 ? ", sem ajuste" : ` × ${numeroBr(v.fator, 2)}`}</td><td>${v.fator === 1.1 ? "Igual ao BI (decisão de 27/10/2026): o mesmo % nos dois. A origem do 1,1 não foi registrada" : `Com o fator ${numeroBr(v.fator, 2)}, o mesmo resultado aparece ${numeroBr(Math.abs(v.fator / 1.1 - 1) * 100, 1)}% ${v.fator < 1.1 ? "menor" : "maior"} no BI`}</td></tr>
-                <tr><td><b>Horas em produção</b></td><td>Só o código PRODUCAO, num campo de hora do dia</td><td>Todos os códigos de classificação Produção, fim − início</td><td>As guilhotinas lançam a produção com outros códigos (o BI chegava a mostrar 2.127 vezes o planejado), e o campo de hora do dia perde o que passa de 24 h</td></tr>
-                <tr><td><b>Peças boas</b></td><td>GoodPieces (o Scrap é apagado antes da conta)</td><td>GoodPieces − Scrap</td><td>A mesma regra do resto do sistema (diferença de ~0,6%)</td></tr>
-                <tr><td><b>Máquinas fora</b></td><td>15 máquinas tiradas pelo nome</td><td>As regras de "fora da conta", pelos dados</td><td>A lista do BI tirava também máquinas normais (Máquina 04, Máquina 37)</td></tr>
-            </tbody></table></div></section>
+        
         <section class="cartao conta-bloco"><h2>Quanto confiar, setor por setor</h2>
             <p>A performance é tão boa quanto a velocidade cadastrada no sistema de produção para cada máquina.</p>
             <div class="conta-grade">

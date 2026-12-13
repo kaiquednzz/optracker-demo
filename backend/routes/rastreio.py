@@ -107,7 +107,7 @@ def tintas():
 @bp.get("/rastreio/palete/<valor>")
 @respostas.guardada
 def palete(valor):
-    """O lote e a OP de um palete (EPA do palete), lidos na carga com o Tráfego: não vai ao banco. Planilha =
+    """O lote e a OP de um palete (EPA do palete), lidos na carga com o Tráfego: não vai ao banco. Base =
     indisponível."""
     # Só os algarismos 0-9 (isdigit também aceita "²³" e outros dígitos Unicode) e no máximo 15 deles (o palete é
     # comparado como float: acima disso, perderia os últimos algarismos).
@@ -116,7 +116,7 @@ def palete(valor):
     bruto = cpa_da_op.do_palete(dados.obter_indice(), valor)
     if bruto is None:
         return jsonify({"disponivel": False,
-                        "indisponivel": "A busca por palete precisa do banco (as planilhas não têm os paletes)."})
+                        "indisponivel": "A busca por palete precisa do banco (as bases não têm os paletes)."})
     lancamentos = []
     for r in bruto.itertuples():
         data = pd.to_datetime(r.data, errors="coerce")

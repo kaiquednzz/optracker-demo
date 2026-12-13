@@ -5,18 +5,18 @@ a mesma para todas as OPs).
     CPA acima do máximo = EXCEDIDA (a qualquer momento); abaixo do mínimo = QUEBRA, mas só com a OP
     ENCERRADA no ERP (aberta, o CPA ainda pode crescer); entre os dois = DENTRO DA MARGEM; o resto
     (sem CPA, aberta abaixo do mínimo, cancelada, sem solicitada) = PENDENTE.
-A comparação por máquina (peças boas do Produção × planejado) continua calculada, mas é só informação.
+A comparação por máquina (peças boas do sistema de produção × planejado) continua calculada, mas é só informação.
 
-Por que existe: antes, cada pesquisa ou abertura de OP varria as planilhas inteiras. Aqui
+Por que existe: antes, cada pesquisa ou abertura de OP varria as bases inteiras. Aqui
 fazemos todo o cruzamento de uma vez (vetorizado, sem laço por OP) e guardamos o resultado.
 Depois disso, pesquisar é só filtrar uma tabela pequena — por isso a busca é instantânea.
 
-As três planilhas NÃO são concatenadas. A chave é a OP:
+As três bases NÃO são concatenadas. A chave é a OP:
 
     Dados Tráfego --(OP)--> OP <--(OP)-- Base Produção --(OP + máquina)--> SQL Apontamentos
 
 Tabelas principais:
-    maq  -> uma linha por OP + máquina (planejado do Produção, apontado do Apontamentos, situação)
+    maq  -> uma linha por OP + máquina (planejado do sistema de produção, apontado do Apontamentos, situação)
     ops  -> uma linha por OP (resumo para busca, filtros e dashboard)
 """
 import html
@@ -59,7 +59,7 @@ def contar_status(status_op):
 
 _COLUNAS_TEXTO_PRODUCAO = ("maquina", "cliente", "produto", "operacao", "faca", "turno", "turma",
                       "operador", "status_detalhe")
-# Colunas do contrato do Produção que nenhuma conta usa (a perda é a soma dos motivos do DescDet; a consulta do banco nem as
+# Colunas do contrato do sistema de produção que nenhuma conta usa (a perda é a soma dos motivos do DescDet; a consulta do banco nem as
 # traz): continuam na descrição das colunas lidas (área técnica), mas não ficam no índice (8 bytes por linha cada).
 _COLUNAS_PRODUCAO_SEM_USO = ("qtd_refugo", "motivo_refugo")
 _COLUNAS_TEXTO_APONTAMENTOS = ("maquina", "operacao", "turno", "operador")
@@ -83,11 +83,11 @@ class Indice:
     maquinas: pd.DataFrame            # rótulo, nomes, n_ops, n_excedidas (para filtros e dashboard)
     valores: dict = field(default_factory=dict)  # "cliente"/"faca"/"produto" -> tabela p/ sugestões
     tem_datas: bool = False
-    setor_producao: dict = field(default_factory=dict)   # máquina -> CodSetor nas linhas do Produção (a janela inteira; setores.py)
+    setor_producao: dict = field(default_factory=dict)   # máquina -> CodSetor nas linhas do sistema de produção (a janela inteira; setores.py)
     derivados: dict = field(default_factory=dict)   # tabelas calculadas na 1ª consulta (ex.: perdas por motivo)
-    tempos: object = None             # trechos de setup e de parada do Produção (fonte opcional "tempos"); None = indisponível
+    tempos: object = None             # trechos de setup e de parada do sistema de produção (fonte opcional "tempos"); None = indisponível
     erro_tempos: object = None        # por que os tempos não vieram (as telas Setup, Paradas e Performance mostram)
-    trechos_producao: object = None   # trechos de produção do Produção (a mesma fonte "tempos", separada na carga)
+    trechos_producao: object = None   # trechos de produção do sistema de produção (a mesma fonte "tempos", separada na carga)
     perdas_etapa: object = None       # cada perda com o código em que foi lançada (fonte opcional; só o banco)
     erro_perdas_etapa: object = None  # por que não vieram (a aba "Etapas" da tela Perdas mostra)
     materiais: object = None          # arte, tintas e lotes de cada OP (fonte opcional; só o banco)
@@ -180,13 +180,13 @@ def _preparar(trafego, producao, apontamentos):
 
 
 def colunas_de_perda(producao):
-    """Põe no Produção (no lugar) "_scrap", "_perda" e "_producao". A perda é a do sistema de produção
-    (decisão do usuário, 2026-10-09; OP 314487). Cada linha tem um DescDet:
+    """Põe no sistema de produção (no lugar) "_scrap", "_perda" e "_producao". A perda é a do sistema de produção
+. Cada linha tem um DescDet:
 
     - "GoodPieces" -> peças contadas; "Scrap" -> lançamento de perda (vem NEGATIVO): peças boas são
       GoodPieces − Scrap, como no sistema de produção;
     - os motivos (VIRANDO, SETUP, REAPROV MALA DE ACERTO...) -> a PERDA é a soma deles, em módulo. Scrap sem
-      motivo não é perda (só desconta das boas) e motivo acima do Scrap é. Conferido no banco (jan–out/2026):
+      motivo não é perda (só desconta das boas) e motivo acima do Scrap é. Conferido:
       bate com o sistema de produção em 8.342 de 8.401 OPs; perda = Scrap batia em 8.332 (o resto é o resumo do
       sistema de produção zerado ou menor, ainda sem explicação);
     - "Rework" (retrabalho) não é motivo de perda.
@@ -243,9 +243,9 @@ def _tabela_maquinas(producao, apontamentos):
                 .reset_index().rename(columns={"maquina": "maquina_apontamentos"}))
 
     maq = maq_producao.merge(apontado, how="outer", on=["op", "maquina_apontamentos"], indicator=True)
-    maq["so_apontamentos"] = maq["_merge"] == "right_only"   # apontou no Apontamentos, mas não está no Produção
-    maq["so_producao"] = maq["_merge"] == "left_only"        # está no Produção, sem apontamento casado
-    # OP que só existe no Apontamentos: usa o nome do Produção equivalente (ex.: "IMP 03-A" -> "Impressora 03"), para a
+    maq["so_apontamentos"] = maq["_merge"] == "right_only"   # apontou no Apontamentos, mas não está no sistema de produção
+    maq["so_producao"] = maq["_merge"] == "left_only"        # está no sistema de produção, sem apontamento casado
+    # OP que só existe no Apontamentos: usa o nome do sistema de produção equivalente (ex.: "IMP 03-A" -> "Impressora 03"), para a
     # mesma máquina não aparecer duas vezes nos filtros e rankings. Sem equivalência, fica o próprio nome.
     maq["maquina"] = maq["maquina"].fillna(maq["maquina_apontamentos"].map(obter_nome_producao))
     maq["ordem"] = maq["ordem"].fillna(10**9)
@@ -253,7 +253,7 @@ def _tabela_maquinas(producao, apontamentos):
         maq[coluna] = maq[coluna].fillna(0.0)
     maq = maq.drop(columns="_merge").sort_values(["op", "so_apontamentos", "ordem"], kind="stable").reset_index(drop=True)
 
-    # Peças boas = produção do Produção (linhas que não são Scrap) menos a perda (linhas Scrap).
+    # Peças boas = produção do sistema de produção (linhas que não são Scrap) menos a perda (linhas Scrap).
     maq["pecas_boas"] = maq["producao_producao"] - maq["perda"]
 
     planejado = maq["qtd_planejada"]
@@ -272,7 +272,7 @@ def _tabela_maquinas(producao, apontamentos):
 def classificar(boas, planejado, margem_acima, margem_abaixo):
     """Situação de cada máquina. Devolve (situações, máscara "tem planejado").
 
-    Regra do projeto (tudo pelo Produção; o Apontamentos NÃO entra): peças boas × planejado, com a margem
+    Regra do projeto (tudo pelo sistema de produção; o Apontamentos NÃO entra): peças boas × planejado, com a margem
     (um número ou uma por linha). Acima da margem = EXCEDIDA; abaixo = QUEBRA; entre as duas
     = DENTRO DA MARGEM. Sem planejado (> 0) a regra não se aplica: SEM PLANEJAMENTO. Nada usa data.
     """
@@ -297,7 +297,7 @@ def classificar_cpa(cpa, solicitada, margem, status_op):
 
     mínimo/máximo = solicitada × (100 ∓ margem)%. Comparação ×100 para não errar na borda.
     O CPA já vem sem os paletes sem nota fiscal (consulta TRAFEGO): palete sem NF = não entregue, mesmo
-    com a OP encerrada (decisão do usuário, 2026-10-09; OP 311545 = Quebra com 13.860).
+    com a OP encerrada.
     """
     m = margem
     com_ref = solicitada.notna() & (solicitada > 0)
@@ -318,7 +318,7 @@ def construir_indice(trafego, producao, apontamentos) -> Indice:
     # O setor é da máquina: fica só o mapa (a coluna custaria 8 bytes por linha).
     setor_producao = setores.setor_no_producao(producao["maquina"], producao.pop("setor")) if "setor" in producao else {}
     # Cliente: o do Apontamentos (a unidade que recebe a OP) é o principal em tudo (telas, filtros, rankings);
-    # sem ele (planilhas), fica o do Produção (o grupo). O do Produção é guardado em "cliente_producao".
+    # sem ele (bases), fica o do sistema de produção (o grupo). O do sistema de produção é guardado em "cliente_producao".
     cliente_apontamentos = trafego.dropna(subset=["cliente_apontamentos"]).groupby("op")["cliente_apontamentos"].first()
     producao["cliente_producao"] = producao["cliente"]
     producao["cliente"] = producao["op"].map(cliente_apontamentos).fillna(producao["cliente_producao"])
@@ -351,7 +351,7 @@ def construir_indice(trafego, producao, apontamentos) -> Indice:
     # Produto e faca podem existir só no Tráfego (OP ainda sem Produção).
     ops["produto"] = ops["produto"].fillna(trafego.groupby("op")["produto"].first())
     ops["faca"] = ops["faca"].fillna(trafego.groupby("op")["faca"].first())
-    # Operação/turno/operador: o Produção é a fonte principal; Apontamentos só complementa.
+    # Operação/turno/operador: o sistema de produção é a fonte principal; Apontamentos só complementa.
     for coluna in ("operacao", "turno", "operador"):
         ops[coluna] = ops[coluna].fillna(apontamentos.groupby("op")[coluna].first())
 
@@ -361,7 +361,7 @@ def construir_indice(trafego, producao, apontamentos) -> Indice:
     ops["n_quebras"] = por_op["quebra"].sum()
     ops["n_dentro"] = por_op["dentro"].sum()
     ops["pior_percentual"] = por_op["percentual"].max()
-    # Divergência: sobrou máquina só no Produção E máquina só no Apontamentos na mesma OP. Pode ser o
+    # Divergência: sobrou máquina só no sistema de produção E máquina só no Apontamentos na mesma OP. Pode ser o
     # mesmo recurso com nomes diferentes (equivalência ainda não cadastrada) — o sistema só AVISA.
     tem_so_producao = por_op["so_producao"].any()
     tem_so_apontamentos = por_op["so_apontamentos"].any()
@@ -369,7 +369,7 @@ def construir_indice(trafego, producao, apontamentos) -> Indice:
     ops["maquinas"] = por_op["maquina"].agg(list)
     nomes_apontamentos = por_op["maquina_apontamentos"].agg(list)
     # Planta: a OP é de uma planta se passou (Produção ou apontamento) por alguma máquina dela. A OP conta INTEIRA
-    # em cada planta por onde passou (decisão do usuário); sem máquina com planta cadastrada, de nenhuma.
+    # em cada planta por onde passou; sem máquina com planta cadastrada, de nenhuma.
     maq["planta"] = maq["maquina"].map({m: planta_da_maquina(m) for m in maq["maquina"].dropna().unique()})
     com_planta = maq.dropna(subset=["planta"])
     ops_por_planta = {p: set(com_planta.loc[com_planta["planta"] == p, "op"]) for p in PLANTAS}
@@ -379,7 +379,7 @@ def construir_indice(trafego, producao, apontamentos) -> Indice:
     datas = pd.concat([apontamentos[["op", "data"]], producao[["op", "data"]]]).dropna()
     tem_datas = not datas.empty
     ops["ultima_data"] = datas.groupby("op")["data"].max() if tem_datas else pd.NaT
-    # Última produção = data da última linha de produção (GoodPieces) do Produção da OP.
+    # Última produção = data da última linha de produção (GoodPieces) do sistema de produção da OP.
     com_producao = producao.loc[producao["_producao"] > 0, ["op", "data"]].dropna()
     ops["ultima_producao"] = com_producao.groupby("op")["data"].max() if not com_producao.empty else pd.NaT
     ops["primeira_producao"] = com_producao.groupby("op")["data"].min() if not com_producao.empty else pd.NaT
@@ -410,7 +410,7 @@ def construir_indice(trafego, producao, apontamentos) -> Indice:
                        if datas_ops.notna().any() else 0)
 
     # ---- textos normalizados para busca (um por OP)
-    # Busca e filtro de cliente acham a OP pelos dois nomes (Apontamentos "Seara - Lages" e Produção "JBS").
+    # Busca e filtro de cliente acham a OP pelos dois nomes (Apontamentos "Cliente Alfa - Unidade 2" e Produção "Grupo Alfa").
     clientes = pd.concat([_juntar_unicos(producao, "cliente"), _juntar_unicos(producao, "cliente_producao"), cliente_apontamentos])
     clientes = clientes.groupby(level=0).agg(" | ".join) if not clientes.empty else clientes
     facas = pd.concat([_juntar_unicos(producao, "faca"), _juntar_unicos(trafego, "faca")])
@@ -449,8 +449,8 @@ def construir_indice(trafego, producao, apontamentos) -> Indice:
         n_ops=("op", "nunique"),
         producao=("producao_producao", "sum"),
         perda=("perda", "sum")).reset_index()
-    # OPs (únicas), como o n_ops: a mesma OP pode ter duas linhas na mesma máquina (uma só do Produção e outra
-    # só do apontamento, quando o nome do apontamento volta para o mesmo nome do Produção). Somar linhas contava
+    # OPs (únicas), como o n_ops: a mesma OP pode ter duas linhas na mesma máquina (uma só do sistema de produção e outra
+    # só do apontamento, quando o nome do apontamento volta para o mesmo nome do sistema de produção). Somar linhas contava
     # a OP duas vezes (ex.: mais encerradas que OPs).
     for coluna, marca in (("n_excedidas", "op_excedida"), ("n_quebras", "op_quebra"),
                           ("n_abertas", "op_aberta"), ("n_encerradas", "op_encerrada")):

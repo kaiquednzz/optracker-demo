@@ -1,5 +1,5 @@
 /*
- * painel.css - painel do Início (estilo Power BI), Comparar, Configurações e identificação.
+ * painel.css - painel do Início, Comparar, Configurações e identificação.
  * Usa as mesmas variáveis de cor de styles.css (tema claro/escuro).
  */
 
@@ -257,7 +257,7 @@
     margin-right: 6px
 }
 
-/* Seleção estilo BI (app.js marcarSelecaoDosVisuais): o visual com marca selecionada esmaece as outras; a
+/* Seleção (app.js marcarSelecaoDosVisuais): o visual com marca selecionada esmaece as outras; a
    selecionada fica inteira, com o realce .ativo de cada gráfico. A transição fica no movimento.css. */
 .com-selecao :is([data-painel-filtro], [data-painel-periodo], [data-painel-celula], [data-painel-par]):not(.ativo) {
     opacity: .4
@@ -1049,7 +1049,7 @@ tr.selecionada td {
 
 .faq-banco {
     font-weight: 600;
-    /* --marca é fundo com texto branco; para texto usa-se --marca-texto (no escuro, #1a6fc0
+    /* --marca é fundo com texto branco; para texto usa-se --marca-texto (no escuro, #5a5fd6
        sobre #0f1a2b daria 3,39:1; --marca-texto dá 6,17:1 ou mais). */
     color: var(--marca-texto)
 }
@@ -2735,7 +2735,7 @@ td.real-abaixo {
 .sucata-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--texto-suave) }
 .sucata-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px }
 
-/* Premissa da conta, visível embaixo dos indicadores (Performance: o fator da diretoria). */
+/* Premissa da conta, visível embaixo dos indicadores (Performance: o fator de ajuste). */
 .premissa-linha { grid-column: 1 / -1; margin: 10px 0 0; font-size: .86rem; color: var(--texto-suave) }
 .premissa-linha .natureza { margin: 0 6px 0 0 }
 

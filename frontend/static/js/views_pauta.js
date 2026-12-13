@@ -1,6 +1,5 @@
 /*
- * views_pauta.js - a pauta da reunião diária dentro do Resumo do dia (pedido do usuário, 2026-11-30, a partir da
- * sugestão do Anderson; design em docs/superpowers/specs/2026-11-30-resumo-do-dia-pauta-design.md).
+ * views_pauta.js - a pauta da reunião diária dentro do Resumo do dia.
  * Os blocos vêm de /api/resumo/pauta (backend/services/pauta.py: as análises das telas com o período = o dia):
  *   nível 1 · medidores do OEE Base Produção por setor, velocidade e setup médio × meta, horas improdutivas, problemas
  *             recorrentes no mês;
@@ -40,7 +39,7 @@ function comMetaPauta(real, meta, maiorMelhor) {
 }
 
 /**
- * Um mostrador (pedido do usuário, 2026-12-02: "mais visual"): arco de 270° até o valor, o tique da meta no arco e
+ * Um mostrador: arco de 270° até o valor, o tique da meta no arco e
  * o número no meio; embaixo só "▲/▼ meta X%". O farol por extenso fica no balão e no leitor de tela.
  */
 function htmlMedidorPauta(rotulo, valor, meta, farol) {
@@ -109,7 +108,7 @@ function htmlPautaGeral(p, links) {
     const corpo = m.indisponivel ? `<p class="indisponivel">Medidores do OEE: ${escapar(m.indisponivel)}</p>`
         : `<div class="pauta-setores">${m.setores.map((s) => htmlSetorDaPauta(s, links)).join("")}</div>`;
     const aviso = p.turno_ignorado ? '<p class="dia-nota">O OEE é do dia inteiro: a base dele é por turma, então o filtro de turno não entra nos medidores.</p>' : "";
-    return `<section class="cartao resumo-bloco pauta-geral"><header class="resumo-bloco-topo"><h2>Indicadores de referência (OEE Base Produção) ${htmlAjuda("Os totais de cada setor no OEE Base Produção do dia, os mesmos da tela OEE: o tique no mostrador é a meta da planilha (▲ atingiu, ▼ abaixo). Velocidade real = peças por hora produtiva; meta = a meta gerencial do setor.")}</h2></header>
+    return `<section class="cartao resumo-bloco pauta-geral"><header class="resumo-bloco-topo"><h2>Indicadores de referência (OEE Base Produção) ${htmlAjuda("Os totais de cada setor no OEE Base Produção do dia, os mesmos da tela OEE: o tique no mostrador é a meta da base (▲ atingiu, ▼ abaixo). Velocidade real = peças por hora produtiva; meta = a meta gerencial do setor.")}</h2></header>
         ${aviso}${corpo}${htmlRecorrentesPauta(p.recorrentes, p)}</section>`;
 }
 

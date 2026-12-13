@@ -1,14 +1,14 @@
 """Exportar para Excel (.xlsx): o que a tela de análise está mostrando, com os filtros aplicados, uma aba por visual.
 
 A tela já tem os números: cada visual sabe dar o cabeçalho e as linhas (os mesmos do "Ver como tabela" e do CSV).
-Ela manda tudo num POST e aqui só vira planilha — nada é recalculado nem lido do banco. A primeira aba diz de onde
+Ela manda tudo num POST e aqui só vira base — nada é recalculado nem lido do banco. A primeira aba diz de onde
 veio: a tela, os filtros, quando e por quem foi emitida.
 
 Os valores chegam como a tela os escreve (formato brasileiro). Para o Excel somar e ordenar:
 - "1.234" / "12,5" / "-3" viram número; "12,5%" vira 12,5 % (número com formato de porcentagem);
 - "30/09/2026" e "30/09/2026 14:05" viram data;
 - código com zero à esquerda ("00737813", um lote) continua texto, e texto nunca vira fórmula (um valor começando
-  com "=" fica texto: a planilha não executa nada vindo dos dados);
+  com "=" fica texto: a base não executa nada vindo dos dados);
 - caractere de controle que o Excel não aceita (vindo de algum texto do banco) sai do texto, em vez de derrubar o arquivo.
 
 Memória: o arquivo é escrito em fluxo (openpyxl `write_only`): as células vão direto para o .xlsx, sem um objeto por
@@ -32,8 +32,7 @@ _NUMERO = re.compile(r"^[-−]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$")
 _PORCENTO = re.compile(r"^[-−]?\d+(?:,\d+)?\s?%$")
 _DATA = re.compile(r"^(\d{2})/(\d{2})/(\d{4})(?:\s+(\d{2}):(\d{2}))?$")
 _PROIBIDOS_NO_NOME = re.compile(r"[\[\]:*?/\\]")
-# Horas SEMPRE em horas e minutos, nunca decimais (pedido do usuário, 2026-11-17: "sempre trate horário como normal,
-# sem ser decimal, em todo o projeto"). No Excel, a duração vira tempo de verdade: número em dias com o formato
+# Horas SEMPRE em horas e minutos, nunca decimais. No Excel, a duração vira tempo de verdade: número em dias com o formato
 # [h]:mm (mostra 10:30, passa de 24 h e o Excel soma). Duração negativa (saldo) vira texto "−2h15": o Excel não
 # mostra tempo negativo.
 FORMATO_HORAS = "[h]:mm"

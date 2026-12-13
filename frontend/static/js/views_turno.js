@@ -4,7 +4,7 @@
  * Cada máquina num cartão: o que ela está fazendo agora (produzindo, setup, parada e qual, há quanto tempo), a OP,
  * a produção e a perda do dia de produção (desde as 06:00) e o tempo do dia em produção/setup/parada.
  * A resposta vem de /api/turno: ao vivo com o banco (a leitura vale alguns minutos para todos; a tela pede de novo
- * sozinha), ou o último dia com dados quando o sistema lê as planilhas (demonstração). Regras em
+ * sozinha), ou o último dia com dados quando o sistema lê as bases (demonstração). Regras em
  * backend/services/turno.py. "Modo TV" esconde o menu e o cabeçalho e aumenta as letras.
  */
 
@@ -57,8 +57,8 @@ function htmlTurnoEsqueleto() {
 }
 
 /**
- * Linha de estado do Agora na fábrica: separa as três coisas que o "Ao vivo" misturava (decisão do usuário, 2026-11-20).
- * 1) a consulta ao Produção: quando foi feita (lido_em) e por quanto tempo ela vale para todos (cache_valido_min);
+ * Linha de estado do Agora na fábrica: separa as três coisas que o "Ao vivo" misturava.
+ * 1) a consulta ao sistema de produção: quando foi feita (lido_em) e por quanto tempo ela vale para todos (cache_valido_min);
  * 2) a tela: de quanto em quanto ela confere o servidor e quando conferiu pela última vez;
  * 3) sem consulta: o último dia com dados da carga, nunca chamado de "agora".
  * Nada de "próxima leitura às HH:MM": depois da validade, quem pedir primeiro dispara outra consulta, sem hora certa.
@@ -69,14 +69,14 @@ function htmlTurnoSub(d) {
     const tela = `esta tela confere o servidor a cada ${duracao(recarregarSegTurno() / 60)}`
         + (turnoConferidaEm ? ` (última vez às ${turnoConferidaEm})` : "");
     if (!d.ao_vivo) {
-        return `<span class="chip chip-pequeno chip-fonte chip-sem-consulta">Sem consulta ao Produção agora</span> `
+        return `<span class="chip chip-pequeno chip-fonte chip-sem-consulta">Sem consulta ao sistema de produção agora</span> `
             + `Mostrando o último dia com dados (${dataBr(d.dia)}), da última carga do sistema · ${tela}${ondePlanta}`;
     }
     const validade = d.cache_valido_min ?? d.proxima_leitura_min;
-    const ajuda = "A consulta ao Produção é feita uma vez e guardada no servidor para todas as telas (TVs e celulares não "
+    const ajuda = "A consulta ao sistema de produção é feita uma vez e guardada no servidor para todas as telas (TVs e celulares não "
         + "multiplicam o acesso ao banco). Recarregar a tela antes do prazo mostra a mesma consulta. Depois do prazo, a "
         + "próxima tela que pedir dispara uma consulta nova, que pode demorar se o banco estiver lento.";
-    return `<span class="chip chip-pequeno chip-fonte">Consulta ao Produção às ${escapar(d.lido_em.slice(11, 16))}</span> `
+    return `<span class="chip chip-pequeno chip-fonte">Consulta ao sistema de produção às ${escapar(d.lido_em.slice(11, 16))}</span> `
         + `Dia de produção desde as 06:00`
         + (validade ? ` · a consulta vale por até ${duracao(Number(validade))} para todas as telas` : "")
         + ` · ${tela} ${htmlAjuda(ajuda)}${ondePlanta}`;
@@ -148,8 +148,8 @@ function minutosNoDiaTurno(d, instante) {
 
 /**
  * A régua do dia de produção (temporalidade, linguagem de instrumento): 06:00 → 06:00 graduada por hora, as trocas de
- * turno tracejadas (só referência: o turno é o que o Produção grava), o trecho do dia já percorrido até o instante dos
- * dados (agora, ao vivo; o fim do último dia com dados, sem consulta) e, ao vivo, a consulta ao Produção com a faixa em
+ * turno tracejadas (só referência: o turno é o que o sistema de produção grava), o trecho do dia já percorrido até o instante dos
+ * dados (agora, ao vivo; o fim do último dia com dados, sem consulta) e, ao vivo, a consulta ao sistema de produção com a faixa em
  * que ela vale para todas as telas. Nenhum horário de "próxima leitura".
  */
 function htmlReguaTurno(d) {
@@ -158,7 +158,7 @@ function htmlReguaTurno(d) {
     const pos = (m) => `${(Math.max(0, Math.min(1440, m)) / 1440 * 100).toFixed(2)}%`;
     const horas = [];
     for (let h = 0; h <= 24; h += 2) horas.push(`<span class="regua-hora" style="--x:${pos(h * 60)}">${String((6 + h) % 24).padStart(2, "0")}h</span>`);
-    const turnos = TURNOS_DO_DIA.slice(1).map(([m, nome]) => `<span class="regua-turno" style="--x:${pos(m)}" title="Troca de turno ${nome} (referência; o turno é o do Produção)"></span>`).join("");
+    const turnos = TURNOS_DO_DIA.slice(1).map(([m, nome]) => `<span class="regua-turno" style="--x:${pos(m)}" title="Troca de turno ${nome} (referência; o turno é o do sistema de produção)"></span>`).join("");
     const consulta = d.ao_vivo && d.lido_em ? minutosNoDiaTurno(d, d.lido_em) : null;
     const validade = Number(d.cache_valido_min ?? d.proxima_leitura_min) || 0;
     const rotuloFim = d.ao_vivo ? `agora ${escapar((d.agora || "").slice(11, 16))}` : `dados até ${escapar((d.agora || "").slice(11, 16))}`;
@@ -169,7 +169,7 @@ function htmlReguaTurno(d) {
             <span class="regua-percorrido" style="--x:${pos(fim)}"></span>
             ${consulta !== null && validade ? `<span class="regua-validade" style="--de:${pos(consulta)}; --ate:${pos(consulta + validade)}" title="A consulta vale por até ${duracao(validade)} para todas as telas"></span>` : ""}
             ${turnos}
-            ${consulta !== null ? `<span class="regua-consulta" style="--x:${pos(consulta)}" title="Consulta ao Produção às ${escapar(d.lido_em.slice(11, 16))}"></span>` : ""}
+            ${consulta !== null ? `<span class="regua-consulta" style="--x:${pos(consulta)}" title="Consulta ao sistema de produção às ${escapar(d.lido_em.slice(11, 16))}"></span>` : ""}
             <span class="regua-agora" style="--x:${pos(fim)}"></span>
         </div>
         <div class="regua-horas" aria-hidden="true">${horas.join("")}</div>
@@ -205,7 +205,7 @@ function htmlStatusTurno(d) {
         <div class="turno-painel-baixo">
             <div class="turno-estado-maquinas">
                 <div class="turno-painel-titulo">Máquinas agora <b>${formatarNumero(noRecorte.length)}</b>
-                    ${htmlAjuda(`O status é o último código lançado no Produção para a máquina. ${formatarNumero(k.maquinas)} máquinas com registro no dia, ${formatarNumero(k.ops)} OPs. Clique num status para ver só essas máquinas; clique de novo para ver todas. A pesquisa e os setores também valem aqui.`)}</div>
+                    ${htmlAjuda(`O status é o último código lançado no sistema de produção para a máquina. ${formatarNumero(k.maquinas)} máquinas com registro no dia, ${formatarNumero(k.ops)} OPs. Clique num status para ver só essas máquinas; clique de novo para ver todas. A pesquisa e os setores também valem aqui.`)}</div>
                 <div class="turno-medidor" aria-hidden="true">${segmento("produzindo", contar("produzindo"), "Produzindo")}${segmento("setup", contar("setup"), "Setup")}${segmento("parada", contar("parada"), "Parada")}${segmento("sem_registro", outras, "Fora do turno ou sem registro")}</div>
                 <div class="turno-status" role="group" aria-label="Status das máquinas (clique para filtrar)">
                     ${linha("produzindo", "Produzindo", ICONES_FABRICA.producao)}${linha("setup", "Setup", ICONES_FABRICA.setup)}${linha("parada", "Parada", ICONES_FABRICA.parada)}
@@ -213,7 +213,7 @@ function htmlStatusTurno(d) {
             </div>
             <div class="turno-producao-etapas">
                 <div class="turno-painel-titulo">Produção do dia por etapa ${logoMini("producao")}
-                    ${htmlAjuda("Desde as 06:00 do dia de produção, somando as máquinas de cada setor do Produção. Cada etapa na sua unidade: a mesma folha passa por várias etapas, então não existe um total da fábrica.")}</div>
+                    ${htmlAjuda("Desde as 06:00 do dia de produção, somando as máquinas de cada setor do sistema de produção. Cada etapa na sua unidade: a mesma folha passa por várias etapas, então não existe um total da fábrica.")}</div>
                 ${htmlEtapas}
             </div>
         </div>
@@ -243,7 +243,7 @@ function htmlAtencaoTurno(d, noRecorte) {
         <span class="turno-barra-nome">${escapar(p.tipo)}</span><span class="turno-barra-valor">${duracao(p.minutos)}</span>
         <i style="--parte:${Math.round(100 * p.minutos / maior)}%" aria-hidden="true"></i></a>`).join("");
     return `<aside class="cartao turno-atencao" aria-label="Precisa de atenção">
-        <h2>Precisa de atenção ${htmlAjuda(`As paradas, da mais longa à mais curta. A barra é o tempo da parada; o traço marca ${duracao(limite)} (parada longa, regra das Configurações). Sem consulta ao Produção agora, mostra o último registro de cada máquina e até que horas foi.`)}</h2>
+        <h2>Precisa de atenção ${htmlAjuda(`As paradas, da mais longa à mais curta. A barra é o tempo da parada; o traço marca ${duracao(limite)} (parada longa, regra das Configurações). Sem consulta ao sistema de produção agora, mostra o último registro de cada máquina e até que horas foi.`)}</h2>
         ${lista ? `<ul>${lista}</ul>` : '<p class="texto-suave">Nenhuma máquina parada.</p>'}
         ${paradas.length > MAX ? `<p class="texto-suave turno-atencao-mais">+${paradas.length - MAX} paradas</p>` : ""}
         ${barras ? `<h2>O que mais parou hoje</h2><div class="turno-barras">${barras}</div>` : ""}
@@ -302,7 +302,7 @@ async function carregarTurno() {
         if (!document.getElementById("turno-conteudo")) return;
         zerarTentativasCarregando("turno");
         turnoAtual = d;
-        turnoConferidaEm = new Date().toTimeString().slice(0, 5);   // a tela conferiu o servidor (não é a consulta ao Produção)
+        turnoConferidaEm = new Date().toTimeString().slice(0, 5);   // a tela conferiu o servidor (não é a consulta ao sistema de produção)
         if (d.setores) {   // a lista de setores vem junto (a tela abre sem login; o /api/facetas exige)
             turnoListaSetores = d.setores;
             const nomes = new Set(turnoListaSetores.map((s) => s.nome));
@@ -423,7 +423,7 @@ document.addEventListener("fullscreenchange", () => {
     if (!document.fullscreenElement) { document.body.classList.remove("modo-tv"); pararPasseioTv(); }
 });
 
-/* Passeio do Modo TV (pedido do usuário, 2026-11-24): na TV, a planta passeia sozinha de setor em setor, para na máquina
+/* Passeio do Modo TV: na TV, a planta passeia sozinha de setor em setor, para na máquina
  * parada há mais tempo e volta à planta inteira. Mexer (mouse, toque, teclado) pausa por 1 min. Só aproxima e afasta a
  * vista que já existe (focarVistaTurno / encaixarVistaTurno): nenhum pedido a mais ao servidor. */
 const PASSEIO_TV_SEG = 9;
@@ -478,12 +478,12 @@ function pararPasseioTv() {
 // Cada máquina na posição do layout do galpão (planta_matriz.js). O desenho é montado uma vez; a cada resposta só
 // mudam as classes, as cores e os balões. Três modos: Agora (status do /api/turno), Perda % e Horas paradas do período
 // (os rankings por máquina que as telas Início e Paradas já calculam). Com ?op=N, o caminho da OP por cima (registros
-// da OP). Planta Filial (2026-11-24): as posições do PDF, sem os nomes das máquinas (planta_filial.js): blocos neutros com o
-// setor da fileira e, no chão de cada fileira, quantas máquinas do setor estão em cada estado (dado do Produção, sem dizer qual é qual).
+// da OP). Planta Filial: as posições do PDF, sem os nomes das máquinas (planta_filial.js): blocos neutros com o
+// setor da fileira e, no chão de cada fileira, quantas máquinas do setor estão em cada estado (dado do sistema de produção, sem dizer qual é qual).
 
 const PLANTA_COS = Math.cos(Math.PI / 6);   // projeção isométrica: 30°
 const PLANTA_ALTURA_IMPRESSORA = 260;       // a peça mais alta + o rótulo (folga do alto do desenho)
-// Alturas reais (≈ 70 unidades do desenho = 1 m; catálogos dos fabricantes), pelo SETOR do Produção (nunca pelo nome da
+// Alturas reais (≈ 70 unidades do desenho = 1 m; catálogos dos fabricantes), pelo SETOR do sistema de produção (nunca pelo nome da
 // máquina) e pelo papel da peça no desenho: [nas pontas (alimentador/saída), no meio (torres/corpo)].
 const PLANTA_ALTURAS = { Impressoras: [126, 154], "Corte e vinco": [112, 189], Colagem: [133, 77], Guilhotina: [70, 119],
     Cortadeira: [140, 84], Laminadora: [140, 84] };
@@ -492,7 +492,7 @@ const PLANTA_ALTURA_OUTRAS = 84;            // demais máquinas e sem setor: ~1,
 /** Peças 3D da máquina: as do desenho do layout (plantaDoDesenho().modelos), cada uma com a altura do papel dela; sem
  * peças no desenho, bancada com caixa. Peça = {x, y, w, h, z0, z1, tom}; tom c = corpo (cor do status), e = detalhe
  * (o mesmo tom mais escuro). */
-/* Laboratório de tintas (Prep. Tintas 01; pedido do usuário, 2026-11-12: "um laboratório de tintas mesmo, fofinho"): uma salinha
+/* Laboratório de tintas (Prep. Tintas 01; requisito, 2026-11-12: "um laboratório de tintas mesmo, fofinho"): uma salinha
  * aberta como maquete (piso claro, duas paredes baixas na cor do status), bancada, estante, mesa e misturador; as latas e
  * baldes coloridos ficam no detalhesPlanta (por cima de tudo, em ordem de profundidade). Unidades relativas à sala. */
 const PLANTA_LAB_TINTAS = "Prep. Tintas 01";
@@ -532,7 +532,7 @@ function pecasDoModeloPlanta(setor, m) {
     if (m.producao === PLANTA_LAB_TINTAS) return pecasLabTintasPlanta(m);
     const desenho = plantaDoDesenho().modelos[m.modelo];
     const cobre = desenho ? desenho.reduce((s, q) => s + (q[4] === "r" ? q[2] * q[3] : 0), 0) / (m.w * m.h) : 0;
-    if (setor === "Guilhotina" && cobre < .25) {   // o desenho da Polar só tem miudezas: mesa + pórtico
+    if (setor === "Guilhotina" && cobre < .25) {   // o desenho da guilhotina só tem miudezas: mesa + pórtico
         const comprida = m.w >= m.h, L = Math.max(m.w, m.h);
         const portico = comprida ? { x: m.x + L * .35, y: m.y, w: L * .14, h: m.h } : { x: m.x, y: m.y + L * .35, w: m.w, h: L * .14 };
         return [{ x: m.x, y: m.y, w: m.w, h: m.h, z0: 0, z1: 70, tom: "c" }, { ...portico, z0: 0, z1: 119, tom: "c" }];
@@ -662,7 +662,7 @@ function carregarCaminhoPlanta(op, daPesquisa) {
     plantaCaminho = { op, carregando: true, daPesquisa };
     Api.op(op).then((d) => {
         if (plantaCaminho?.op !== op) return;   // a pesquisa já mudou
-        // 1ª produção do Produção em cada máquina, na ordem; a data de cada parada é o dia dessa 1ª produção.
+        // 1ª produção do sistema de produção em cada máquina, na ordem; a data de cada parada é o dia dessa 1ª produção.
         const primeira = new Map();
         (d.registros || []).filter((r) => r.tipo === "producao" && r.maquina && r.quando).forEach((r) => {
             if (!primeira.has(r.maquina) || r.quando < primeira.get(r.maquina)) primeira.set(r.maquina, r.quando);
@@ -818,7 +818,7 @@ function juntarFacesPlanta(faces) {
     return grupos.map((g) => `<path class="${g.classe}" d="${g.d}"/>`).join("");
 }
 
-/** Detalhes que dão a cara de cada tipo de máquina, pelo SETOR do Produção (nunca pelo nome): rolos, pilhas de folhas,
+/** Detalhes que dão a cara de cada tipo de máquina, pelo SETOR do sistema de produção (nunca pelo nome): rolos, pilhas de folhas,
  * passarela, tampa da platina, painel, correias, bobina, lâmina. Coordenadas locais: u ao longo do lado maior, v na largura.
  * F = coletaPlanta da vista. */
 function detalhesPlanta(setor, m, pecas, F) {
@@ -891,8 +891,8 @@ function detalhesPlanta(setor, m, pecas, F) {
     }
 }
 
-/** As outras máquinas em 3D (pedido do usuário, 2026-11-25: "bem fiel... para impressionar"): só no 3D (F.detalhado),
- * pelo SETOR do Produção (nunca pelo nome da máquina). Corte e vinco: alimentador e saída com pilha e cabeçote, volante de
+/** As outras máquinas em 3D: só no 3D (F.detalhado),
+ * pelo SETOR do sistema de produção (nunca pelo nome da máquina). Corte e vinco: alimentador e saída com pilha e cabeçote, volante de
  * acionamento, janelas de proteção e o painel com a tela. Colagem: blanks escalonados no alimentador, trilhos laterais,
  * coleiro, proteções da dobra, painel e os cartuchos saindo na prensa. Laminadora/Cortadeira: a bobina no desbobinador
  * (a ponta livre do desenho), rolos ao longo da máquina, a faca rotativa e a pilha de folhas cortadas (a laminadora
@@ -977,7 +977,7 @@ function detalhesMaquina3d(setor, local, maior, L, S, caixa, P, F) {
     [.3, .7].forEach((f) => caixa(maior.u0 + du * f - du * .12, maior.u0 + du * f + du * .12, maior.v1 - 1, maior.v1 + 4, maior.z1 * .35, maior.z1 * .7, "p"));
 }
 
-/** Impressora offset em 3D (pedido do usuário, 2026-11-24: "mais detalhes nas máquinas... partir pras impressoras"): só
+/** Impressora offset em 3D: só
  * no 3D (F.detalhado), a planta em SVG continua leve. Alimentador com o cabeçote de sucção sobre a pilha (u baixo, onde
  * fica o boneco "produzindo"), torres com o topo arredondado, a proteção dos rolos de tinta e o vão escuro entre elas,
  * passarela com pés e escada, saída com a pilha alta e a mesa de comando ao lado. Peças nos mesmos tons da máquina. */
@@ -1014,55 +1014,38 @@ function detalhesImpressora3d(local, pontas, meio, u0, u1, vaos, L, S, caixa, P,
     }
 }
 
-/* Bonecos: ilustração. Um por máquina com código ABERTO no Produção (produzindo = no alimentador, balançando; setup = anda
+/* Bonecos: ilustração. Um por máquina com código ABERTO no sistema de produção (produzindo = no alimentador, balançando; setup = anda
  * em volta; parada = parado ao lado) e alguns andando nos corredores. Não contam pessoas. */
 const PLANTA_BONECOS_MAX = 40;
 const PLANTA_BONECOS_CORREDOR = 6;
 /* Unidades do desenho por segundo: um passo (perna ±18°, ~50 unidades) a cada 0,7 s, igual ao ciclo do CSS (1,4 s = 2 passos). */
 const PLANTA_BONECO_VELOCIDADE = 70;
 
-/* O boneco (todos os <use> reaproveitam um símbolo): de 3/4, olhando para a direita; uniforme azul com a GOLA na cor do
- * setor (pedido do usuário, 2026-11-24: colagem laranja, corte e vinco vermelha, impressoras verde; ilustração, exceção da
- * convenção de cores como a pele), calça azul, botina e a touca branca (sem capacete nem boné: pedido do usuário, 2026-11-24). Pernas e braços são grupos que o CSS gira pela variável
- * que o <use> herda (--perna, --braco, --gesto): o passo custa zero elementos a mais. Variantes: `careca` (o rapaz do
- * laboratório de tintas: moreno, de óculos, cavanhaque e jaleco azul claro) e `manco` (a canela de trás torta e o corpo que afunda num
- * passo, --manca). */
-function svgBonecoPlanta(id, { careca = false, manco = false, jaleco = careca, gordinho = false, papel = false, barba = false } = {}) {
+/* O boneco (todos os <use> reaproveitam um símbolo): de 3/4, olhando para a direita; uniforme azul com a gola na cor do
+ * setor, calça, botina e touca branca. Pernas e braços são grupos que o CSS gira pela variável que o <use> herda
+ * (--perna, --braco, --gesto): o passo custa zero elementos a mais. */
+function svgBonecoPlanta(id) {
     const botina = `<path class="planta-boneco-botina" d="M-8 -9h13a6 6 0 0 1 6 6v3h-19z"/>`;
-    const pernaB = manco
-        ? `<rect class="planta-boneco-calca-tras" x="-7" y="-64" width="11" height="34" rx="4"/><g transform="rotate(28 -1.5 -33)"><rect class="planta-boneco-calca-tras" x="-7" y="-37" width="11" height="31" rx="4"/>${botina}</g>`
-        : `<rect class="planta-boneco-calca-tras" x="-7" y="-64" width="11" height="58" rx="4"/>${botina}`;
-    // Touca branca em todos (pedido do usuário, 2026-11-24: "andamos com aquelas touquinhas brancas... para não cair pelo")
-    // e a barbeira, que só aparece em quem tem a classe planta-com-barbeira (--barbeira: 1).
-    const cabeca = `<ellipse class="planta-boneco-pele" cx="4" cy="-135" rx="9" ry="10"/>
-        ${gordinho ? `<g class="planta-boneco-oculos-claro"><rect x="-4" y="-139" width="8" height="6" rx="2"/><rect x="5" y="-139" width="8" height="6" rx="2"/><path d="M4 -137h1M-4 -137l-3 -1M13 -137l3 -1"/></g>` : careca ? `<rect class="planta-boneco-oculos" x="5" y="-137" width="10" height="3.5" rx="1.5"/><path class="planta-boneco-oculos" d="M4 -130q5 5 10 -1v4q-5 5 -10 0z"/>` : ""}
-        <path class="planta-boneco-barbeira" d="M1 -133q7 2 14 -1q0 9 -7 10q-6 0 -7 -9z"/>
-        ${barba ? `<path class="planta-boneco-barba" d="M-4 -132q8 3 17 0q2 6 -1 11l-6 6q-2 2-5 0l-5-6q-3-5 0-11z"/>` : ""}
-        <path class="planta-boneco-touca" d="M-7 -137q-1 -12 11 -13q13 1 12 13q-11 3 -23 0z"/>`;
-    const corpo = `<path class="planta-boneco-camisa" d="${gordinho ? "M-13 -112q0-8 8-8h12q8 0 8 8v8q18 6 18 20q0 20-26 20h-20z" : `M-13 -112q0-8 8-8h12q8 0 8 8v${jaleco ? "78h-30l2-2" : "50h-28"}z`}"/>
-        ${jaleco ? `<path class="planta-boneco-abertura" d="M1 -112v76"/>` : `<rect class="planta-boneco-botina" x="-13" y="-66" width="28" height="4"/>`}<rect class="planta-boneco-pele" x="-1" y="-127" width="8" height="9" rx="2"/>
-        <path class="planta-boneco-gola" d="M-10 -122h24l-5 9-7-5-7 5z"/>${cabeca}
-        <g class="planta-boneco-parte planta-boneco-braco planta-boneco-braco-a"><rect class="planta-boneco-pele" x="0" y="-100" width="7" height="28" rx="3.5"/><rect class="planta-boneco-manga" x="-1" y="-114" width="9" height="18" rx="4.5"/><circle class="planta-boneco-pele" cx="3.5" cy="-70" r="4.5"/>${papel ? `<g class="planta-boneco-papel"><path d="M4 -86h12v15H4zM12 -86v4h4"/><path d="M6 -80h7M6 -77h7"/></g>` : ""}</g>`;
     return `<g id="${id}" transform="scale(1.4)"><ellipse class="planta-boneco-sombra" cx="2" rx="22" ry="7"/>
-    <g class="planta-boneco-parte planta-boneco-perna planta-boneco-perna-b">${pernaB}</g>
+    <g class="planta-boneco-parte planta-boneco-perna planta-boneco-perna-b"><rect class="planta-boneco-calca-tras" x="-7" y="-64" width="11" height="58" rx="4"/>${botina}</g>
     <g class="planta-boneco-parte planta-boneco-braco planta-boneco-braco-b"><rect class="planta-boneco-pele-tras" x="-8" y="-98" width="7" height="26" rx="3.5"/><rect class="planta-boneco-manga-tras" x="-9" y="-112" width="9" height="17" rx="4.5"/><circle class="planta-boneco-pele" cx="-4.5" cy="-70" r="4.5"/></g>
     <g class="planta-boneco-parte planta-boneco-perna planta-boneco-perna-a"><rect class="planta-boneco-calca" x="-3" y="-64" width="11" height="58" rx="4"/>${botina.replace("M-8", "M-4")}</g>
-    ${manco ? `<g class="planta-boneco-parte planta-boneco-corpo">${corpo}</g>` : corpo}</g>`;
+    <path class="planta-boneco-camisa" d="M-13 -112q0-8 8-8h12q8 0 8 8v50h-28z"/>
+    <rect class="planta-boneco-botina" x="-13" y="-66" width="28" height="4"/><rect class="planta-boneco-pele" x="-1" y="-127" width="8" height="9" rx="2"/>
+    <path class="planta-boneco-gola" d="M-10 -122h24l-5 9-7-5-7 5z"/>
+    <ellipse class="planta-boneco-pele" cx="4" cy="-135" rx="9" ry="10"/>
+    <path class="planta-boneco-touca" d="M-7 -137q-1 -12 11 -13q13 1 12 13q-11 3 -23 0z"/>
+    <g class="planta-boneco-parte planta-boneco-braco planta-boneco-braco-a"><rect class="planta-boneco-pele" x="0" y="-100" width="7" height="28" rx="3.5"/><rect class="planta-boneco-manga" x="-1" y="-114" width="9" height="18" rx="4.5"/><circle class="planta-boneco-pele" cx="3.5" cy="-70" r="4.5"/></g></g>`;
 }
-const SVG_BONECO_PLANTA = svgBonecoPlanta("planta-boneco") + svgBonecoPlanta("planta-boneco-careca", { careca: true })
-    + svgBonecoPlanta("planta-boneco-manco", { manco: true }) + svgBonecoPlanta("planta-boneco-jaleco", { jaleco: true })
-    + svgBonecoPlanta("planta-boneco-lider-corte", { gordinho: true })
-    + svgBonecoPlanta("planta-boneco-lider-colagem", { barba: true })
-    + svgBonecoPlanta("planta-boneco-jaleco-pcp", { jaleco: true, papel: true });
+const SVG_BONECO_PLANTA = svgBonecoPlanta("planta-boneco");
 
-/** Classe da gola pelo nome do setor do Produção (as palavras do nome, nunca o nome da máquina); outro setor = gola azul. */
+/** Classe da gola pelo nome do setor do sistema de produção (as palavras do nome, nunca o nome da máquina); outro setor = gola azul. */
 function golaPlanta(setor) {
     const t = textoTurno(setor);
     return /colag/.test(t) ? " planta-gola-colagem" : /corte/.test(t) ? " planta-gola-corte" : /impress|offset/.test(t) ? " planta-gola-impressora" : "";
 }
 
-/* Empilhadeiras e paletes (pedido do usuário, 2026-11-24: "empilhadeiras andando na área de trás das impressoras... paletes
- * nos bolsões"). Ilustração, como os bonecos: não vêm do Produção. Empilhadeira = um símbolo só (amarela a pedido do usuário,
+/* Empilhadeiras e paletes. Ilustração, como os bonecos: não vêm do sistema de produção. Empilhadeira = um símbolo só (amarela a requisito,
  * 2026-11-24: exceção da convenção de cores, como a pele dos bonecos), em isometria com os garfos para +x; anda ida e volta nos trechos de `empilhadeiras` do
  * layout, leva a carga num sentido e volta vazia. Paletes = pilhas fixas (base cinza, carga em filme) nos bolsões. */
 const PLANTA_EMPILHADEIRA_VELOCIDADE = 110;   // unidades do desenho por segundo (~1,6 m/s)
@@ -1126,14 +1109,12 @@ function paletesDoBolsaoPlanta(area, F) {
     }
 }
 
-/* Cenário (pedido do usuário, 2026-11-24, com a planta marcada): o estoque de paletes empilhados bem alto, a sala em cima
- * do descarte (o andar de cima meio transparente, para não tapar as NovaCut) e as bobinas grandes empilhadas. Ilustração,
+/* Cenário: o estoque de paletes empilhados bem alto e as bobinas grandes empilhadas. Ilustração,
  * como os paletes dos bolsões; posições em `cenario` do layout. Cada peça é desenhada de trás para a frente nesta vista. */
 function cenarioPlanta(p) {
     const c = p.cenario || {};
     return [
         ...(c.paletes || []).map((r) => ({ ...r, alto: 9 * 52, titulo: "Estoque de paletes", desenhar: (F) => pilhasDePaletesPlanta(r, F) })),
-        ...(c.sala ? [{ ...c.sala, alto: 420, titulo: "Sala (em cima) e descarte (embaixo)", desenhar: (F, giro) => salaPlanta(c.sala, F, giro) }] : []),
         ...(c.bobinas || []).map((r) => ({ ...r, alto: 4 * r.raio, titulo: "Bobinas", desenhar: (F) => bobinasPlanta(r, F) })),
     ];
 }
@@ -1157,28 +1138,6 @@ function pilhasDePaletesPlanta(r, F) {
     return juntarFacesPlanta(F.faces);
 }
 
-function salaPlanta(r, F, giro) {
-    const k = (x, y, w, h, z0, z1, tom) => ({ x: r.x + x, y: r.y + y, w, h, z0, z1, tom });
-    const T = 230, P = 248, teto = 400;   // laje, piso da sala e teto
-    // Embaixo: o descarte (caçambas com o refugo por cima) e os pilares.
-    caixasEmOrdemPlanta([
-        ...[40, 250, 460].flatMap((x) => [k(x, 60, 170, 120, 0, 70, "e"), k(x + 8, 68, 154, 104, 70, 82, "p")]),
-        ...[[0, 0], [r.w - 16, 0], [0, r.h - 16], [r.w - 16, r.h - 16]].map(([x, y]) => k(x, y, 16, 16, 0, T, "g")),
-    ], F);
-    const embaixo = juntarFacesPlanta(F.faces);
-    // Em cima: laje, duas mesas com monitor, paredes com a faixa das janelas (vidro escuro) e o teto.
-    const G = F.nova ? F.nova() : coletaPlanta(giro), e = 10;
-    caixasEmOrdemPlanta([
-        k(0, 0, r.w, r.h, T, P, "c"),
-        k(80, 60, 160, 70, P, P + 40, "c"), k(140, 70, 40, 8, P + 40, P + 72, "g"),
-        k(380, 60, 160, 70, P, P + 40, "c"), k(440, 70, 40, 8, P + 40, P + 72, "g"),
-        ...[[0, 0, r.w, e], [0, 0, e, r.h], [0, r.h - e, r.w, e], [r.w - e, 0, e, r.h]].flatMap(([x, y, w, h]) => [
-            k(x, y, w, h, P, P + 50, "p"), k(x, y, w, h, P + 50, P + 120, "g"), k(x, y, w, h, P + 120, teto, "p")]),
-        k(-10, -10, r.w + 20, r.h + 20, teto, teto + 10, "e"),
-    ], G);
-    return `${embaixo}<g class="planta-sala-alto">${juntarFacesPlanta(G.faces)}</g>`;
-}
-
 function bobinasPlanta(r, F) {
     const cx = r.x + r.w / 2, a = r.y + 10, b = r.y + r.h - 10, R = r.raio;
     const soma = (y) => { const [x, yy] = F.gira([cx, y, 0]); return x + yy; };
@@ -1188,36 +1147,6 @@ function bobinasPlanta(r, F) {
         F.cilindro([cx, ponta, z], [cx, ponta + fora, z], R * .22, "e");   // a ponta do tubete
     });
     return juntarFacesPlanta(F.faces);
-}
-
-/** O rapaz do laboratório de tintas (careca, moreno, de óculos, mexendo na bancada) e o operador que anda mancando pelas
- * impressoras (pedido do usuário, 2026-11-24). Ilustração: aparecem com os bonecos, como os do corredor. */
-function personagensPlanta(F) {
-    const p = plantaDoDesenho(), lab = p.maquinas.find((m) => m.producao === PLANTA_LAB_TINTAS), saida = [];
-    if (lab) {
-        const [x, y] = pontoIso(...F.gira([lab.x + 240, lab.y + 125, 6])), [bx] = pontoIso(...F.gira([lab.x + 240, lab.y + 57, 0]));
-        saida.push(htmlBonecoPlanta(x, y, "produzindo planta-boneco-moreno planta-com-barbeira", null, 1.3, bx < x ? -1 : 1, "planta-boneco-careca"));
-    }
-    if (p.manco) {
-        const [a, b] = p.manco, [x, y] = pontoIso(...F.gira([...a, 0])), [x2, y2] = pontoIso(...F.gira([...b, 0]));
-        saida.push(htmlBonecoPlanta(x, y, "corredor planta-boneco-manco planta-gola-impressora planta-com-barbeira", [[x2 - x, y2 - y]], 2.2, 1, "planta-boneco-manco"));
-    }
-    if (p.liderCorte) {
-        const [x, y] = pontoIso(...F.gira([...p.liderCorte.de, 0])), [x2, y2] = pontoIso(...F.gira([...p.liderCorte.ate, 0]));
-        saida.push(htmlBonecoPlanta(x, y, "corredor planta-boneco-lider-corte planta-gola-corte", [[x2 - x, y2 - y]], 2.5, 1, "planta-boneco-lider-corte", { devagar: true }));
-    }
-    if (p.liderColagem) {
-        const [x, y] = pontoIso(...F.gira([...p.liderColagem.de, 0])), [x2, y2] = pontoIso(...F.gira([...p.liderColagem.ate, 0]));
-        saida.push(htmlBonecoPlanta(x, y, "corredor planta-boneco-lider-colagem planta-gola-colagem", [[x2 - x, y2 - y]], 3.7, 1, "planta-boneco-lider-colagem"));
-    }
-    // Os rapazes de jaleco azul e barbeira (pedido do usuário, 2026-11-24): dois juntos no corredor entre a Colagem e o
-    // Corte e vinco (um maior, outro menor e moreno; o mesmo atraso = andam no mesmo passo) e um apressado atrás da Impressora 01.
-    (p.jalecos || []).forEach((j) => {
-        const [x, y] = pontoIso(...F.gira([...j.de, 0])), [x2, y2] = pontoIso(...F.gira([...j.ate, 0]));
-        saida.push(htmlBonecoPlanta(x, y, `corredor planta-boneco-de-jaleco planta-com-barbeira${j.moreno ? " planta-boneco-moreno" : ""}${j.rapido ? " planta-boneco-pcp" : ""}`,
-            [[x2 - x, y2 - y]], j.rapido ? 1.7 : 3.1, 1, j.rapido ? "planta-boneco-jaleco-pcp" : "planta-boneco-jaleco", { tam: j.tam || 1, rapido: !!j.rapido }));
-    });
-    return saida.join("");
 }
 
 /** Trechos livres de corredor (longe das máquinas), no desenho sem giro: [[início], [fim]]. Sempre os mesmos. */
@@ -1326,7 +1255,7 @@ function montarPlantaSvg(giro) {
         const [x, y] = pontoIso(...F0.gira([f.x + f.w / 2, f.y + f.h + 200, 0]));
         return `<text class="planta-fileira" data-setor="${escapar(f.setor)}" x="${x}" y="${y}">${escapar(f.setor)}<tspan class="planta-fileira-estado" x="${x}" dy="110"></tspan></text>`;
     }).join("");
-    // Acabamento (pedido do usuário, 2026-11-24, "luz e sombra mais caprichadas"): sombra de contato em duas camadas
+    // Acabamento: sombra de contato em duas camadas
     // (sem filtro: dois contornos maiores e transparentes) e a faixa demarcada no piso em volta de cada máquina.
     const contorno = (m, folga) => `M${cantosPlanta(F0.ret({ x: m.x - folga, y: m.y - folga, w: m.w + 2 * folga, h: m.h + 2 * folga }))
         .map(([a, b]) => pontoIso(a, b, 0).join(",")).join("L")}Z`;
@@ -1347,7 +1276,7 @@ function montarPlantaSvg(giro) {
 </defs>
         <polygon class="planta-chao" points="${piso(p.galpao)}"/>${areas}${pisoMaquinas}${blocos}${fileiras}<g class="planta-camada"></g></svg>
         <svg class="planta-svg-bonecos" viewBox="${x0} ${y0} ${largura} ${altura}" aria-hidden="true"><defs>${SVG_BONECO_PLANTA}${SVG_EMPILHADEIRA_PLANTA}</defs>
-        <g class="planta-bonecos"><g class="planta-bonecos-maquinas"></g>${corredor}${personagensPlanta(F0)}${empilhadeiras}</g></svg>`;
+        <g class="planta-bonecos"><g class="planta-bonecos-maquinas"></g>${corredor}${empilhadeiras}</g></svg>`;
     // Desempenho (2026-11-24, "cuidado com queda de frame"): bonecos e empilhadeiras ficam num SVG à parte, por cima e
     // numa camada própria do navegador. Animar qualquer coisa DENTRO do SVG da planta repintava os milhares de faces a
     // cada quadro; assim só a camada leve é repintada. Mesma viewBox (planta_navegacao.js copia o zoom para ela).
@@ -1414,7 +1343,7 @@ function htmlLegendaPlanta(calor, d) {
             return semMotivoTurno(m.status) ? "sem-motivo" : m.status.manutencao ? "manutencao" : m.status.classe === "fora_turno" ? "sem_registro" : m.status.classe;
         }));
         const semNome = plantaDoDesenho().maquinas.some((m) => m.sem_nome)
-            ? `<span class="planta-legenda-item"><i class="planta-amostra planta-sem-nome" aria-hidden="true"></i>Máquina sem nome no layout${htmlAjuda("O layout de Planta Filial não diz qual máquina está em cada lugar. Os blocos são as máquinas do desenho, com o setor da fileira; no chão de cada fileira, quantas máquinas do setor estão em cada estado agora (do Produção).")}</span>` : "";
+            ? `<span class="planta-legenda-item"><i class="planta-amostra planta-sem-nome" aria-hidden="true"></i>Máquina sem nome no layout${htmlAjuda("O layout de Planta Filial não diz qual máquina está em cada lugar. Os blocos são as máquinas do desenho, com o setor da fileira; no chão de cada fileira, quantas máquinas do setor estão em cada estado agora (do sistema de produção).")}</span>` : "";
         return PLANTA_LEGENDA.filter(([c]) => presentes.has(c)).map(([c, r]) => `<span class="planta-legenda-item"><i class="planta-amostra planta-${c}" aria-hidden="true"></i>${r}</span>`).join("") + semNome;
     }
     if (!calor || calor.carregando) return '<span class="planta-legenda-item">Carregando o período...</span>';
@@ -1455,7 +1384,7 @@ function htmlPlantaTurno(d) {
             ${plantaModo === "agora" ? "" : seg(PLANTA_PERIODOS, plantaPeriodo, "planta-periodo", "Período")}</div>
             <div class="planta-opcoes">
             <button type="button" class="botao botao-contorno botao-pequeno" data-acao="planta-bonecos" aria-pressed="${plantaBonecos}">Bonecos</button>
-            ${htmlAjuda("Bonecos e empilhadeiras são ilustração: os bonecos mostram onde há código aberto no Produção, não quantas pessoas existem (produzindo: no alimentador; setup: andando em volta; parada: parado ao lado). As empilhadeiras e os paletes dos bolsões são só cenário.")}</div></div>
+            ${htmlAjuda("Bonecos e empilhadeiras são ilustração: os bonecos mostram onde há código aberto no sistema de produção, não quantas pessoas existem (produzindo: no alimentador; setup: andando em volta; parada: parado ao lado). As empilhadeiras e os paletes dos bolsões são só cenário.")}</div></div>
         ${plantaModo === "agora" && !plantaCaminho?.paradas ? htmlReverDiaPlanta(d) : ""}
         <div class="planta-palco">
             ${palco}
@@ -1541,7 +1470,7 @@ function pintarBlocosPlanta(d, estados, calor, doCaminho) {
         g.dataset.op = e.op;
     });
     plantaSvg.__bonecos.querySelector(".planta-bonecos-maquinas").innerHTML = bonecos.join("");
-    // Planta Filial: na frente de cada fileira, quantas máquinas do setor estão em cada estado (do Produção; sem dizer qual é qual).
+    // Planta Filial: na frente de cada fileira, quantas máquinas do setor estão em cada estado (do sistema de produção; sem dizer qual é qual).
     plantaSvg.querySelectorAll(".planta-fileira").forEach((t) => {
         const doSetor = d.maquinas.filter((m) => m.planta === "filial" && m.setor === t.dataset.setor);
         const conta = (c) => doSetor.filter((m) => (revendo ? estadoNoInstantePlanta(m, plantaInstante).classe : m.status.classe) === c).length;
@@ -1611,7 +1540,7 @@ function estadosPlantaTurno(d, calor, doCaminho) {
     return estados;
 }
 
-/* Rever o dia (pedido do usuário, 2026-11-24): arrastar na régua e ver a planta naquele instante. Só os trechos da fita
+/* Rever o dia: arrastar na régua e ver a planta naquele instante. Só os trechos da fita
  * que a resposta já traz ([de, até, classe, tipo, op, turno] em minutos desde as 06:00); nada de banco. null = agora. */
 let plantaInstante = null;
 let plantaTocando = null;   // temporizador do ▶
@@ -1647,7 +1576,7 @@ function htmlReverDiaPlanta(d) {
             style="--x:${(t / Math.max(1, fim) * 100).toFixed(2)}%">
         <span class="planta-instante-hora">${plantaInstante === null ? "agora" : `às ${horaDoInstantePlanta(t)}`}</span>
         <button type="button" class="botao botao-texto botao-pequeno" data-acao="planta-agora" ${plantaInstante === null ? "hidden" : ""}>Voltar para agora</button>
-        ${htmlAjuda("Arraste para ver a planta em qualquer momento do dia de produção (desde as 06:00): a cor é o código que estava aberto no Produção naquele instante. ▶ passa o dia sozinho.")}
+        ${htmlAjuda("Arraste para ver a planta em qualquer momento do dia de produção (desde as 06:00): a cor é o código que estava aberto no sistema de produção naquele instante. ▶ passa o dia sozinho.")}
     </div>`;
 }
 
@@ -1824,7 +1753,7 @@ const PLANTA_FAIXA_LARGURA = 40;   // fixa: ~1/3 da faixa antiga, ainda visível
 
 /** Texto "entrou → boas unidade" de uma parada do caminho (números da OP inteira na máquina). */
 function textoVolumeCaminho(p) {
-    if (p.entrou == null) return "sem produção no Produção";
+    if (p.entrou == null) return "sem produção no sistema de produção";
     return `${formatarNumero(p.entrou)} → ${formatarNumero(p.boas)}${p.unidade ? ` ${p.unidade}` : ""}`;
 }
 
@@ -1835,8 +1764,7 @@ function textoTrocaDeUnidade(antes, depois, fator) {
     return `${antes.unidade || "sem unidade"} → ${depois.unidade || "sem unidade"}`;
 }
 
-/** SVG do caminho (na vista girada): uma faixa fina de largura FIXA de máquina em máquina (pedido do usuário, 2026-11-12:
- * a largura não muda com a perda) e o número de cada parada; os números ficam na lista ao lado e no title. */
+/** SVG do caminho (na vista girada): uma faixa fina de largura FIXA de máquina em máquina e o número de cada parada; os números ficam na lista ao lado e no title. */
 function svgCaminhoPlanta(c, giro) {
     const geo = new Map(plantaDoDesenho().maquinas.map((m) => [m.producao, m]));
     const F = coletaPlanta(giro), Z = PLANTA_FAIXA_Z;
@@ -1871,7 +1799,7 @@ function htmlCaminhoListaTurno() {
         : `${c.paradas.length ? `<ul>${c.paradas.map((p, i) => item(p, `${i + 1} · `, true)).join("")}</ul>` : '<p class="texto-suave">Nenhuma máquina da OP está no desenho.</p>'}
            ${c.fora.length ? `<h2>Fora do desenho</h2><ul>${c.fora.map((p) => item(p, "", false)).join("")}</ul>` : ""}`;
     return `<aside class="cartao turno-atencao" aria-label="Caminho da OP">
-        <h2>Caminho da OP ${linkOp(c.op)}${htmlAjuda("Na ordem da 1ª produção no Produção em cada máquina. Em cada uma: o que entrou (produzida) → as peças boas, na unidade da máquina, e a perda %, da OP inteira na máquina (os números da página da OP). Na planta, a faixa liga as máquinas na ordem; quando a unidade muda, a lista diz.")}</h2>
+        <h2>Caminho da OP ${linkOp(c.op)}${htmlAjuda("Na ordem da 1ª produção no sistema de produção em cada máquina. Em cada uma: o que entrou (produzida) → as peças boas, na unidade da máquina, e a perda %, da OP inteira na máquina (os números da página da OP). Na planta, a faixa liga as máquinas na ordem; quando a unidade muda, a lista diz.")}</h2>
         ${corpo}
         <a href="#/turno?planta=1${c.daPesquisa ? "&limpar=1" : ""}" class="botao botao-texto botao-pequeno">Tirar o caminho</a></aside>`;
 }

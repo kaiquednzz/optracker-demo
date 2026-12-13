@@ -15,7 +15,7 @@ def _regras_da_tela():
 
 @bp.get("/status")
 def status():
-    """Nunca bloqueia: serve para a tela acompanhar o carregamento e avisar de planilhas novas."""
+    """Nunca bloqueia: serve para a tela acompanhar o carregamento e avisar de bases novas."""
     situacao = dados.status()
     if config.EXIGIR_LOGIN and not _com_sessao():
         # Sem sessão (telas de entrada e Agora na fábrica): só o necessário para acompanhar a carga. Nada de texto de
@@ -38,7 +38,7 @@ def _com_sessao():
 
 @bp.post("/recarregar")
 def recarregar():
-    """Relê as planilhas em segundo plano (os dados antigos continuam valendo até terminar).
+    """Relê as bases em segundo plano (os dados antigos continuam valendo até terminar).
 
     Se já houver uma leitura em andamento, não começa outra. Logo depois de uma leitura que deu certo, o botão fica
     `sistema.atualizacao_manual_min` minutos sem efeito (429 com o horário em que libera; a máquina do servidor não tem limite).
@@ -75,7 +75,7 @@ def saude():
 @bp.get("/ajuda/bancos")
 def bancos_da_ajuda():
     """Para as Perguntas frequentes dizerem de qual banco vem cada dado: SÓ o nome de cada banco (o DATABASE= da
-    conexão), nunca o servidor, o usuário ou o resto da conexão. Fora do modo banco (planilhas, demo) = sem nomes."""
+    conexão), nunca o servidor, o usuário ou o resto da conexão. Fora do modo banco (bases, demo) = sem nomes."""
     from backend import config
     conexao = None  # sem banco na demonstração
     no_banco = config.FONTE_DADOS == "sql"

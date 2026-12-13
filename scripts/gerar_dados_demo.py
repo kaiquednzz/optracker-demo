@@ -1,5 +1,5 @@
 """
-Gera planilhas SINTÉTICAS de demonstração em data/demo/, com a MESMA estrutura das reais:
+Gera bases SINTÉTICAS de demonstração em data/demo/, com a MESMA estrutura das reais:
 
     Dados Trafego.xlsx      aba Plan1        cabeçalho na linha 1  (numordem, qtdtotal, nomecliente, situacao, cancelado, cpa,
                                              e, só no demo, as colunas que só o banco tem: datas de emissão e encerramento
@@ -18,12 +18,13 @@ Gera planilhas SINTÉTICAS de demonstração em data/demo/, com a MESMA estrutur
 
 Serve para testar a interface e rodar os testes sem acesso às unidades S:, Q: e P:.
 Nenhum dado real é usado (clientes, produtos, operadores, fornecedores, NFs e OCs são inventados), exceto os casos
-já validados no projeto (OP 900001 e OP 900002), reproduzidos com os mesmos números.
+fixos de referência (OP 900001 e 900002), também inventados.
 
-    python scripts/gerar_planilhas_demo.py            # ~2.500 OPs
-    python scripts/gerar_planilhas_demo.py 8000       # quantidade de OPs à escolha
+    python scripts/gerar_dados_demo.py            # ~2.500 OPs
+    python scripts/gerar_dados_demo.py 8000       # quantidade de OPs à escolha
 """
 import random
+import re
 import sys
 import zlib
 from datetime import datetime, timedelta
@@ -34,7 +35,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA = RAIZ / "data" / "demo"
 
-# (nome no Produção, nome no Apontamentos) — só equivalências confirmadas do projeto + nomes iguais nas duas fontes.
+# (nome no sistema de produção, nome no Apontamentos) — só equivalências confirmadas do projeto + nomes iguais nas duas fontes.
 MAQUINAS = [
     ("Impressora 01", "IMP 01-A"), ("Impressora 02", "IMP 02-A"), ("Impressora 03", "IMP 03-A"),
     ("Colagem 02", "COL 02-A"), ("Colagem 03", "COL 03-A"),
@@ -67,23 +68,23 @@ OPERADORES = ["M. Souza", "R. Lima", "T. Alves", "J. Prado", "C. Nunes", "A. Rib
 MOTIVOS = ["Setup de máquina", "Refile", "Defeito de impressão", "Quebra de vinco"]
 MOTIVOS_PRODUCAO = ["VIRANDO", "SETUP", "VINCO ESTOURADO", "PROBLEMA NO CARTAO"]   # DescDet das linhas de detalhe da perda
 AGORA = datetime(2026, 9, 30, 11, 0)
-UNIDADES = ["Hortolândia", None, "Curitiba", None, "Manaus", "Recife"]   # None = mesmo nome do Produção
+UNIDADES = ["Hortolândia", None, "Curitiba", None, "Manaus", "Recife"]   # None = mesmo nome do sistema de produção
 
 PRODUCAO_COLUNAS = ["NumOrdem", "CodRecurso", "QtdeProduzida", "QtdPlanejada", "Cliente", "Descricao3", "NomeOperacao",
                "Faca", "Turno", "Turma", "NomeOperador", "Qtd do refugo", "DescDet", "Data",
                "DescStatus", "GrupoStatus", "Classificacao", "dtinicio", "dtfim", "RunSpeed", "CodSetor"]
 
-# Trechos de status do Produção (tela Setup), com os nomes reais. (tipo, minutos mín., máx.) por família de máquina.
+# Trechos de status do sistema de produção (tela Setup), com os nomes reais. (tipo, minutos mín., máx.) por família de máquina.
 SETUP_IMPRESSAO = [("ORGANIZACAO TROCA DE SERVICO", 2, 15), ("TROCA DE CHAPAS", 8, 30), ("LAVAGEM DE BORRACHA", 8, 25),
                    ("ACERTO DE COR E REGISTRO", 10, 45), ("CONTINUACAO SETUP", 5, 40)]
 SETUP_CORTE = [("ORGANIZACAO TROCA DE SERVICO", 2, 15), ("ACERTO REPETICAO", 10, 40), ("ACERTO NOVO (FACA NOVA)", 30, 120),
-               ("TROCA DE RELImpressora 24", 5, 25)]
+               ("TROCA DE RELEVO", 5, 25)]
 SETUP_ACABAMENTO = [("ORGANIZACAO TROCA DE SERVICO", 2, 12), ("ACERTO EM MAQUINA", 8, 35), ("LAVAGEM DO COLEIRO", 5, 20)]
 OUTROS_STATUS = [("LIMPEZA DA MAQUINA", "OPERACIONAL", "Parada não Planejada"),
                  ("MANUTENCAO MECANICA", "MANUTENCAO", "Parada não Planejada"),
                  ("PRODUCAO", "Grupo de Status de Recurso", "Produção")]
 OPERADOR_GENERICO = "Usuário padrão do DCM"
-# Paradas (tela "Paradas"), com nomes reais do Produção: (tipo, grupo, classificação, minutos mín., máx., peso).
+# Paradas (tela "Paradas"), com nomes reais do sistema de produção: (tipo, grupo, classificação, minutos mín., máx., peso).
 PARADAS = [("LIMPEZA", "OPERACIONAL", "Parada não Planejada", 10, 60, 8),
            ("REFEICAO", "OPERACIONAL", "Parada Planejada II", 30, 75, 6),
            ("PARADA NAO IDENTIFICADA", "Grupo de Status de Recurso", "Parada não Planejada", 3, 25, 9),
@@ -109,10 +110,10 @@ def _setups_da_maquina(maquina):
 
 
 def add_tempos(producao, corridas, rnd):
-    """Trechos de status antes de cada corrida (como no Produção real: um trecho por linha, em sequência).
+    """Trechos de status antes de cada corrida (como no sistema de produção real: um trecho por linha, em sequência).
 
     Quantidade 0 e DescDet vazio: não entram em produção nem perda. Casos de propósito: trecho fora do
-    turno, operador genérico, máquina sem OP, um trecho suspeito (mais de 8 h) e o código SETUP (no Produção,
+    turno, operador genérico, máquina sem OP, um trecho suspeito (mais de 8 h) e o código SETUP (no sistema de produção,
     do "Grupo de Status de Recurso"; é setup) no começo de 1 em cada 3 corridas.
     Devolve os trechos de cada corrida (tipo, grupo, classificação, início, fim), para as perdas por etapa.
     """
@@ -157,7 +158,7 @@ def add_tempos(producao, corridas, rnd):
 
 
 def add_paradas(producao, corridas, rnd):
-    """Paradas depois de cada corrida (no Produção real, um trecho de status por linha, quantidade 0): 0 a 3 por
+    """Paradas depois de cada corrida (no sistema de produção real, um trecho de status por linha, quantidade 0): 0 a 3 por
     corrida, com os tipos e pesos de PARADAS. Casos de propósito: parada sem OP, uma parada longa demais
     (mais de 12 h) e o "FORA DE TURNO" (máquina sem turno programado), que a tela só mostra quando pedido.
     Sorteio próprio, depois de tudo: o resto do demo (e os números que os testes travam) não muda."""
@@ -186,7 +187,7 @@ def add_paradas(producao, corridas, rnd):
 
 
 def _setor_producao(maquina):
-    """CodSetor da view (o "2" = a outra planta, como no Produção real)."""
+    """CodSetor da view (o "2" = a outra planta, como no sistema de produção real)."""
     filial = maquina in IMPRESSAO_FILIAL or maquina in CORTE_FILIAL or maquina in ACABAMENTO_FILIAL
     if maquina.startswith("Laminadora"):
         return "Laminadora 02"
@@ -206,7 +207,7 @@ def _setor_producao(maquina):
 def velocidades_da_demo(producao):
     """RunSpeed (velocidade planejada, peças/hora) e CodSetor, como na view real: o RunSpeed vem em todos os trechos
     de status do par OP x máquina e é 0 nas linhas de peças e perdas. Sem sorteio (o resto do demo não muda): a
-    performance de cada par sai do crc32 do par, entre 70% e 125%. Casos de propósito, como no banco real: a Impressora 06 com
+    performance de cada par sai do crc32 do par, entre 70% e 125%. Casos de propósito, como na base: a Impressora 06 com
     o cadastro em outra unidade (~500%), pares sem velocidade, um par acima de 300% e um trecho de produção absurdo
     (30 h), para a tela Performance mostrar o que fica fora da conta."""
     boas, horas = {}, {}
@@ -222,7 +223,7 @@ def velocidades_da_demo(producao):
     for par, h in horas.items():
         codigo = zlib.crc32(f"{par[0]}|{par[1]}".encode())
         if not par[0] or h <= 0 or boas.get(par, 0) <= 0 or codigo % 61 == 0:
-            velocidade[par] = 0                                                  # sem velocidade no Produção
+            velocidade[par] = 0                                                  # sem velocidade no sistema de produção
             continue
         desempenho = 0.70 + (codigo % 1000) / 1000 * 0.55
         if par[1] == "Impressora 06":
@@ -270,7 +271,7 @@ def datas_e_paletes(trafego, corridas, rnd):
 
 
 def perdas_por_etapa(corridas, trechos, rnd):
-    """Cada Scrap do demo lançado dentro de um trecho da sua corrida (no Produção real, o operador lança a perda
+    """Cada Scrap do demo lançado dentro de um trecho da sua corrida (no sistema de produção real, o operador lança a perda
     em cima do código que está rodando). ~45% no setup, o resto na produção ou numa parada; 1% fora de
     qualquer trecho (etapa não identificada). Sorteio próprio: o resto do demo não muda."""
     linhas = []
@@ -302,30 +303,30 @@ def perdas_por_etapa(corridas, trechos, rnd):
 # Tintas: TIN = comprada, TIN_INT = formulada na casa; VERN = verniz. (código, descrição, grupo, cor da arte de exemplo)
 TINTAS = [("TIC0001", "TINTA CROMIA CIANO", "TIN", (0, 160, 220)), ("TIC0002", "TINTA CROMIA MAGENTA", "TIN", (200, 0, 120)),
           ("TIC0003", "TINTA CROMIA AMARELO", "TIN", (245, 205, 30)), ("TIC0004", "TINTA CROMIA PRETO", "TIN", (35, 35, 35)),
-          ("AZUL044", "Form Azul IBR PMS 280 Resis. Alcalis", "TIN_INT", (30, 50, 130)),
-          ("LARANJA014", "Form Laranja IBR PMS 151", "TIN_INT", (240, 130, 30)),
-          ("CINZA011", "Form Cinza IBR PMS COOLGRAY 7", "TIN_INT", (150, 150, 150)),
-          ("VERDE032", "Form Verde IBR PMS 355", "TIN_INT", (30, 150, 70)),
-          ("VIOLETA052", "Form Violeta IBR PMS 2685", "TIN_INT", (100, 50, 160)),
-          ("TIE0208", "TINTA VERMELHO P485 IBTC", "TIN", (215, 40, 40)),
+          ("AZUL044", "Form Azul PMS 280 Resis. Alcalis", "TIN_INT", (30, 50, 130)),
+          ("LARANJA014", "Form Laranja PMS 151", "TIN_INT", (240, 130, 30)),
+          ("CINZA011", "Form Cinza PMS COOLGRAY 7", "TIN_INT", (150, 150, 150)),
+          ("VERDE032", "Form Verde PMS 355", "TIN_INT", (30, 150, 70)),
+          ("VIOLETA052", "Form Violeta PMS 2685", "TIN_INT", (100, 50, 160)),
+          ("TIE0208", "TINTA VERMELHO P485", "TIN", (215, 40, 40)),
           ("TIE0324", "TINTA REATIVA A METAL-AMARELO", "TIN", (230, 190, 60))]
-VERNIZES = [("VBA0021", "VERNIZ BASE AGUA RESISTENCIA AO ATRITO P/KBA", "VERN"), ("VUV0010", "VERNIZ UV BRILHO TOTAL", "VERN")]
-CARTOES = [("SZ275TPWP880F595", "Cartão Suzano 275g Triplex White Plus 59,5x88,0", "TRIPLEX"),
-           ("KL285DPKF947F1357", "Cartão Klabin 285g Duplex 94,7x135,7", "DUPLEX"),
+VERNIZES = [("VBA0021", "VERNIZ BASE AGUA RESISTENCIA AO ATRITO", "VERN"), ("VUV0010", "VERNIZ UV BRILHO TOTAL", "VERN")]
+CARTOES = [("CT275TPW880F595", "Cartão Alfa 275g Triplex White Plus 59,5x88,0", "TRIPLEX"),
+           ("CT285DPK947F1357", "Cartão Beta 285g Duplex 94,7x135,7", "DUPLEX"),
            ("CM295DPSP880F610", "Cartão Modelo 295g Duplex 88,0x61,0", "DUPLEX")]
 CAIXA = ("CXP0092", "CAIXA PAPELAO TRIPLEX (550  X 325 X 210 MM) CXP0092", "CXPAPELAO")
 PALETE = ("PAL0006", "PALLET MADEIRA PBR USADO 1000x1200x140mm", "PALLET")
 COR_DA_TINTA = {c: cor for c, _, _, cor in TINTAS}
 # A OP 900001, caso sintético de referência: as 6 tintas nas torres, o verniz, o cartão com os 3 lotes e os 3
-# lotes de produto acabado (somam o CPA, 1.953.000). Datas trazidas para antes do "agora" do demo.
+# lotes de produto acabado (somam o CPA, 1.806.000). Datas trazidas para antes do "agora" do demo.
 CASO_900001 = {
-    "estrutura": "90000021540", "status": "ARTE REPETIÇÃO",
+    "estrutura": "70000021540", "status": "ARTE REPETIÇÃO",
     "tintas": [("AZUL044", "1"), ("LARANJA014", "2"), ("TIC0003", "3"), ("CINZA011", "4"), ("TIE0208", "5"),
                ("TIE0324", "6"), ("VBA0021", None)],
-    "consumidos": [(CARTOES[0], "00946249", 35000, "FL", 5), (CARTOES[0], "00946250", 46750, "FL", 5),
-                   (CARTOES[0], "00940852", 2750, "FL", 4), (CAIXA, "00944684", 294, "UN", 2),
-                   (CAIXA, "00950725", 280, "UN", 2), (CAIXA, "00952451", 360, "UN", 1), (PALETE, "UNICO", 39, "UN", 1)],
-    "produzidos": [("00954629", 441000, 3), ("00954738", 1008000, 2), ("00955095", 504000, 1)],
+    "consumidos": [(CARTOES[0], "00120001", 32000, "FL", 5), (CARTOES[0], "00120002", 44000, "FL", 5),
+                   (CARTOES[0], "00120003", 2400, "FL", 4), (CAIXA, "00120004", 294, "UN", 2),
+                   (CAIXA, "00120005", 280, "UN", 2), (CAIXA, "00120006", 360, "UN", 1), (PALETE, "UNICO", 39, "UN", 1)],
+    "produzidos": [("00130001", 420000, 3), ("00130002", 882000, 2), ("00130003", 504000, 1)],
 }
 
 
@@ -420,7 +421,7 @@ def materiais_e_artes(trafego, corridas, rnd):
         n = rnd.randint(2, 6)
         escolhidas = rnd.sample(TINTAS, n)
         verniz = rnd.choice(VERNIZES) if rnd.random() < 0.6 else None
-        artes.append({"estrutura": str(44900030000 + k * 37), "status": "ARTE NOVA" if rnd.random() < 0.05 else "ARTE REPETIÇÃO",
+        artes.append({"estrutura": str(70000030000 + k * 37), "status": "ARTE NOVA" if rnd.random() < 0.05 else "ARTE REPETIÇÃO",
                       "tintas": [(c, str(i + 1)) for i, (c, _, _, _) in enumerate(escolhidas)] + ([(verniz[0], None)] if verniz else []),
                       "imagem": k % 7 != 3})
     lote = iter(range(800000, 10**8))
@@ -527,7 +528,7 @@ def atendimento_da_demo(materiais, rnd):
     lançamentos de requisição (RMP; às vezes uma devolução DMP/DPCI e o complemento RME, sem mudar o líquido) e cada
     OP ganhou os processos da estrutura com o fator de embalagens por folha. Os casos da regra do fator (o cartão
     cadastrado no processo, o mesmo formato de folha em outro processo, dois processos sem como escolher = sem
-    conversão, processo sem saída) saem do sorteio. A 900001 tem os números reais do banco (84.500 folhas, um
+    conversão, processo sem saída) saem do sorteio. A 900001 tem os números reais do banco (80.000 folhas, um
     processo, 24 por folha). Sorteio próprio (o resto do demo não muda)."""
     linhas = []
 
@@ -544,7 +545,7 @@ def atendimento_da_demo(materiais, rnd):
             cartao_por_op.setdefault(r["NumOrdem"], []).append(r)
     requisicao = iter(range(690000, 10**7))
     for op in sorted(cartao_por_op):
-        numero = "698526" if op == 900001 else str(next(requisicao))
+        numero = "100001" if op == 900001 else str(next(requisicao))
         for r in cartao_por_op[op]:
             qtd, dia = r["quantidade"], r["data"]
             sorteio = rnd.random()
@@ -778,7 +779,7 @@ OEE_APONTAMENTOS_DEMO = [("IMP 15-A", 7000), ("IMP 06-A", 9000), ("Acopladora 01
                     ("Codificadora 01", 30000), ("COL 06-A", 450)]
 COLAGEM_MAQUINAS_APONTAMENTOS = ("COL ",)
 MEDIDA_DEMO = 0.25        # gabarito + comprimento da embalagem (m), para os metros das máquinas de colagem
-# Códigos de status do Produção: (DescStatus, GrupoStatus, Classificacao, horas mín., máx.)
+# Códigos de status do sistema de produção: (DescStatus, GrupoStatus, Classificacao, horas mín., máx.)
 STATUS_OEE_PRODUCAO = [("SETUP", "Grupo de Status de Recurso", "Parada Planejada II", 0.2, 0.8),
                   ("TROCA DE CHAPAS", "SETUP", "Parada Planejada II", 0.1, 0.6),
                   ("ACERTO DE COR E REGISTRO", "SETUP", "Parada Planejada II", 0.1, 0.9),
@@ -863,6 +864,47 @@ def oee_da_demo(rnd, dias=60):
     return pd.DataFrame(producao), pd.DataFrame(apontamentos)
 
 
+def dia_vivo(producao, ops, rnd):
+    """O último dia da demonstração com a fábrica rodando, para a tela "Agora na fábrica": cada máquina com uma
+    sequência setup -> produção e, ao fim, produzindo (a maioria), em setup ou parada."""
+    # As máquinas do layout da Planta Matriz (o desenho e os dados falam das mesmas).
+    layout = (PASTA.parent.parent / "frontend" / "static" / "js" / "planta_matriz.js").read_text(encoding="utf-8")
+    maquinas = [m for m in re.findall(r'"producao": "([^"]+)"', layout) if not m.startswith("Prep.")]
+    # O que os sorteios gerais puseram depois das 06:00 sai: o dia é o desta função.
+    producao[:] = [l for l in producao if not l.get("dtinicio") or l["dtinicio"] < AGORA.replace(hour=6, minute=0)]
+    for maquina in maquinas:
+        op, faca = rnd.choice(ops[3:]), f"F{rnd.randint(5000, 6500)}"
+        quantidade = rnd.randrange(8000, 60000, 500)
+        linha = dict(NumOrdem=op, CodRecurso=maquina, QtdPlanejada=quantidade * 2, Cliente=rnd.choice(CLIENTES),
+                     Descricao3=rnd.choice(PRODUTOS), NomeOperacao=f"OPERACAO {faca}", Faca=faca, Turno="1",
+                     Turma=rnd.choice(TURMAS), NomeOperador=rnd.choice(OPERADORES), Data=AGORA.strftime("%d/%m/%Y"))
+        perda = round(quantidade * rnd.uniform(0.004, 0.025))
+        for valor, detalhe in ((quantidade, "GoodPieces"), (-perda, "Scrap"), (-perda, rnd.choice(MOTIVOS_PRODUCAO))):
+            producao.append({**linha, "QtdeProduzida": valor, "Qtd do refugo": abs(min(valor, 0)), "DescDet": detalhe})
+        passos = [("TROCA DE CHAPAS" if maquina.startswith("Impressora") else "ACERTO EM MAQUINA", "SETUP",
+                   "Parada Planejada II", rnd.randint(25, 70)),
+                  ("PRODUCAO", "Grupo de Status de Recurso", "Produção", rnd.randint(90, 180)),
+                  rnd.choice([("REFEICAO", "OPERACIONAL", "Parada Planejada II", 40),
+                              ("LIMPEZA", "OPERACIONAL", "Parada não Planejada", 20),
+                              ("ENROSCO", "OPERACIONAL", "Parada não Planejada", 9)]),
+                  ("PRODUCAO", "Grupo de Status de Recurso", "Produção", rnd.randint(60, 150))]
+        sorte = rnd.random()
+        final = (("MANUTENCAO MECANICA", "MANUTENCAO", "Parada não Planejada") if sorte > 0.93 else
+                 ("ENROSCO", "OPERACIONAL", "Parada não Planejada") if sorte > 0.86 else
+                 ("ACERTO EM MAQUINA", "SETUP", "Parada Planejada II") if sorte > 0.74 else
+                 ("PRODUCAO", "Grupo de Status de Recurso", "Produção"))
+        inicio = AGORA.replace(hour=6, minute=0) + timedelta(minutes=rnd.randint(0, 20))
+        ultimo = AGORA.replace(hour=15, minute=30) - timedelta(minutes=rnd.randint(8, 55))
+        passos.append((*final, None))
+        for tipo, grupo, classificacao, minutos in passos:
+            termino = AGORA.replace(hour=15, minute=30) if minutos is None else min(inicio + timedelta(minutes=minutos), ultimo)
+            if minutos == passos[-2][3] and tipo == "PRODUCAO":
+                termino = ultimo      # a última corrida vai até o estado de agora
+            producao.append({**linha, "QtdeProduzida": 0, "Qtd do refugo": 0, "DescDet": None, "DescStatus": tipo,
+                             "GrupoStatus": grupo, "Classificacao": classificacao, "dtinicio": inicio, "dtfim": termino})
+            inicio = termino
+
+
 def gerar(qtd_ops=2500, seed=11):
     rnd = random.Random(seed)
     trafego, producao, apontamentos = [], [], []
@@ -882,25 +924,25 @@ def gerar(qtd_ops=2500, seed=11):
                      Data=(quando - timedelta(hours=6)).strftime("%d/%m/%Y"))
         producao.append({**linha, "QtdeProduzida": produzida, "Qtd do refugo": 0, "DescDet": "GoodPieces"})
         corridas.append((linha, quando, list(scraps)))
-        for valor in scraps:  # perdas vêm NEGATIVAS no Produção; a interface mostra positivo
+        for valor in scraps:  # perdas vêm NEGATIVAS no sistema de produção; a interface mostra positivo
             producao.append({**linha, "QtdeProduzida": -abs(valor), "Qtd do refugo": abs(valor), "DescDet": "Scrap"})
-            # Como no Produção real: a mesma perda aparece de novo numa linha com o MOTIVO (detalhe do Scrap).
+            # Como no sistema de produção real: a mesma perda aparece de novo numa linha com o MOTIVO (detalhe do Scrap).
             producao.append({**linha, "QtdeProduzida": -abs(valor), "Qtd do refugo": abs(valor), "DescDet": rnd.choice(MOTIVOS_PRODUCAO)})
 
     # ---- Casos reais já validados (viram teste de integração) ----
-    trafego.append({"numordem": 900001, "qtdtotal": 1950200, "nomecliente": "Farma Ômega"})
-    add_producao(900001, "Impressora 03", 81793, 14500, "Farma Ômega", "Cartucho Modelo 12 comp. C.F-000",
-            "IMPRESSAO F5197- 44900021540", "F5197", scraps=[1135])
+    trafego.append({"numordem": 900001, "qtdtotal": 1800000, "nomecliente": "Farma Ômega"})
+    add_producao(900001, "Impressora 03", 78400, 14500, "Farma Ômega", "Cartucho Modelo 12 comp. C.F-000",
+            "IMPRESSAO F5197- 70000021540", "F5197", scraps=[1135])
     # As linhas com quantidade 0 imitam o Apontamentos real (muitas linhas zeradas): não devem aparecer em Apontamentos.
     add_apontamentos(900001, "IMP 03-A", [9000, 6000, 0, 0], AGORA - timedelta(hours=5))
 
-    trafego.append({"numordem": 900002, "qtdtotal": 252000, "nomecliente": "Farma Alfa"})
-    add_producao(900002, "Corte e Vinco 12", 12662, 12600, "Farma Alfa", "Cartucho 12 comp.", "CORTE E VINCO F5120", "F5120", scraps=[300])
-    add_producao(900002, "Colagem 04", 252000, 249000, "Farma Alfa", "Cartucho 12 comp.", "ACABAMENTO F5120", "F5120")
+    trafego.append({"numordem": 900002, "qtdtotal": 240000, "nomecliente": "Farma Alfa"})
+    add_producao(900002, "Corte e Vinco 12", 12100, 12000, "Farma Alfa", "Cartucho 12 comp.", "CORTE E VINCO F5120", "F5120", scraps=[300])
+    add_producao(900002, "Colagem 04", 240000, 237000, "Farma Alfa", "Cartucho 12 comp.", "ACABAMENTO F5120", "F5120")
     add_apontamentos(900002, "Corte e Vinco 12", [7000, 5670], AGORA - timedelta(hours=30))
-    add_apontamentos(900002, "COL 04-A", [100000, 99703, 50000], AGORA - timedelta(hours=28))
+    add_apontamentos(900002, "COL 04-A", [95000, 90000, 52000], AGORA - timedelta(hours=28))
 
-    # ---- Caso de divergência de nomes: IMP-99 no Produção e IMP 99-A no Apontamentos (fictícios, NÃO estão mapeados) ----
+    # ---- Caso de divergência de nomes: IMP-99 no sistema de produção e IMP 99-A no Apontamentos (fictícios, NÃO estão mapeados) ----
     trafego.append({"numordem": 900003, "qtdtotal": 120000, "nomecliente": "Cosméticos Beta"})
     add_producao(900003, "IMP-99", 50000, 19000, "Cosméticos Beta", "Rótulo adesivo", "IMPRESSAO F5300", "F5300")
     add_apontamentos(900003, "IMP 99-A", [12000, 8000], AGORA - timedelta(hours=12))
@@ -929,7 +971,7 @@ def gerar(qtd_ops=2500, seed=11):
             perda = round(apontada * rnd.uniform(0.004, 0.03))
             partes = rnd.randint(1, 4)
             fatias = [apontada / partes] * partes
-            # QtdeProduzida do Produção é o total produzido (bruto); as linhas Scrap (negativas) descontam a perda.
+            # QtdeProduzida do sistema de produção é o total produzido (bruto); as linhas Scrap (negativas) descontam a perda.
             add_producao(op, maquina, planejada, apontada, cliente, produto, f"{nome_operacao} {faca}", faca,
                     scraps=[perda * f for f in (0.4, 0.35, 0.25)] if perda else [], quando=quando)
             add_apontamentos(op, NOME_APONTAMENTOS[maquina], [round(f) for f in fatias], quando)
@@ -955,11 +997,12 @@ def gerar(qtd_ops=2500, seed=11):
     trechos = add_tempos(producao, corridas, random.Random(seed + 7))
     etapas = perdas_por_etapa(corridas, trechos, random.Random(seed + 13))
     add_paradas(producao, corridas, random.Random(seed + 17))
+    dia_vivo(producao, [t["numordem"] for t in trafego], random.Random(seed + 41))
     velocidades_da_demo(producao)
 
     # Status da OP no ERP (situacao A/E, cancelado) e CPA (só o banco real tem; aqui vai para a demo
     # poder mostrar Excedida/Quebra/Dentro pelo CPA). Casos travados: CPA e status reais do banco.
-    reais = {900001: ("E", 0, 1953000), 900002: ("E", 0, 247680), 900003: ("A", 0, None)}
+    reais = {900001: ("E", 0, 1806000), 900002: ("E", 0, 236400), 900003: ("A", 0, None)}
     rnd_cpa = random.Random(seed + 2)
     for linha in trafego:
         op, solicitada, m = linha["numordem"], linha["qtdtotal"], 3            # margem de referência
@@ -1014,5 +1057,5 @@ def gerar(qtd_ops=2500, seed=11):
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 2500
     t, p, m = gerar(n)
-    print(f"Planilhas de demonstração criadas em {PASTA}")
+    print(f"Bases de demonstração criadas em {PASTA}")
     print(f"  Dados Trafego: {t:,} linhas | Base Produção: {p:,} linhas | SQL Apontamentos: {m:,} linhas")

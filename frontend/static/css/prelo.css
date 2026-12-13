@@ -1,4 +1,4 @@
-/* ===== PRELO: o Design System do OPTracker (2026-11-21) =====
+/* ===== PRELO: o Design System do OPTracker =====
  * A identidade da prova de prelo (precisão gráfica) + a sala de controle nas telas operacionais. Carregado depois das
  * folhas de cada tela e antes do vidro e do movimento: quem flutua continua de vidro (css/vidro.css) e o movimento
  * continua em css/movimento.css. Documentação: docs/design/design-system-prelo.md. Tirar este arquivo volta ao visual
@@ -532,7 +532,7 @@ tbody tr:hover {
 
 /* ---------- 8b. A leitura (Início e Resumo do dia): o recorte numa frase e onde investigar ----------
  * A frase em toda a largura (limitada para ler bem) e as pistas lado a lado embaixo: em duas colunas, a das pistas
- * era mais alta que a frase e deixava um vão embaixo dela (pedido do usuário, 2026-11-21). */
+ * era mais alta que a frase e deixava um vão embaixo dela. */
 .leitura {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

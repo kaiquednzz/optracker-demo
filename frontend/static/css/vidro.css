@@ -1,8 +1,7 @@
 /* ===== VIDRO: peças que flutuam, como o vidro fosco do iOS =====
  * Só no que fica POR CIMA do conteúdo: menus, balões "?", folhas do celular, avisos, diálogos, sugestões da
  * pesquisa, a cápsula de filtros fixos e os controles que flutuam na planta. A ESTRUTURA (cabeçalho e menu lateral)
- * é sólida e presa às bordas (pedido do usuário, 2026-11-21: "não quero mais a impressão de duas cápsulas
- * flutuando sobre o conteúdo"). Cartões, tabelas e gráficos continuam sólidos:
+ * é sólida e presa às bordas. Cartões, tabelas e gráficos continuam sólidos:
  * número pequeno atrás de vidro cansa a vista. Tokens no começo do styles.css (--vidro-*).
  * A borda de cima tem uma linha de luz (--vidro-brilho) e a de baixo uma sombra por dentro: é o que dá a sensação
  * de espessura. A lente (distorção nas bordas) fica em .com-lente, mais abaixo, e só no Edge/Chrome.

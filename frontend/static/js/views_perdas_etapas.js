@@ -7,7 +7,7 @@
  *
  * Regra dos números (backend/services/perdas_etapa.py): cada perda lançada ganha o código de status que a
  * máquina estava rodando naquele instante (só o banco tem esse horário). Setup = grupo SETUP ou o código
- * SETUP; Produção = classificação "Produção" do Produção; Paradas = o resto. O total é a mesma perda da aba Motivos.
+ * SETUP; Produção = classificação "Produção" do sistema de produção; Paradas = o resto. O total é a mesma perda da aba Motivos.
  */
 
 const PERDAS_ETAPAS_PADRAO = {
@@ -157,7 +157,7 @@ function htmlParetoEtapas(d, p) {
         `<span class="legenda-item"><span class="legenda-cor ${corDaEtapa(e)}" aria-hidden="true"></span>${escapar(e)}</span>`).join("")}</div>`;
     const notas = [];
     if (d.pareto.itens.length > 15) notas.push(`O gráfico mostra os 15 maiores de ${d.pareto.itens.length} códigos; "Ver como tabela" traz todos.`);
-    if (d.qualidade.sem_codigo > 0) notas.push(`${formatarNumero(d.qualidade.sem_codigo)} peças foram lançadas num horário sem código no Produção (etapa não identificada).`);
+    if (d.qualidade.sem_codigo > 0) notas.push(`${formatarNumero(d.qualidade.sem_codigo)} peças foram lançadas num horário sem código no sistema de produção (etapa não identificada).`);
     return htmlVisual("pareto", "Perda por código lançado (Pareto)",
         "Cada código de status em que houve perda lançada, do maior para o menor; a cor é a etapa. A linha é o acumulado. Clique numa coluna para filtrar.",
         `${grafPareto(itens)}${legenda}${notas.length ? `<p class="grafico-dica texto-suave">${notas.map(escapar).join(" ")}</p>` : ""}`,
@@ -253,7 +253,7 @@ function htmlLancamentosEtapas(d) {
     const aviso = l.total > l.itens.length
         ? `<p class="grafico-dica texto-suave">Mostrando os ${formatarNumero(l.itens.length)} lançamentos mais recentes de ${formatarNumero(l.total)}. Use os filtros para afunilar.</p>` : "";
     return htmlVisual("lancamentos", `Lançamentos de perda <span class="contagem-titulo">${formatarNumero(l.total)}</span>`,
-        "Cada perda lançada no Produção, com a hora do lançamento e o código que a máquina estava rodando, da mais recente para a mais antiga. Clique no título de uma coluna para ordenar; o funil filtra, como no Excel.",
+        "Cada perda lançada no sistema de produção, com a hora do lançamento e o código que a máquina estava rodando, da mais recente para a mais antiga. Clique no título de uma coluna para ordenar; o funil filtra, como no Excel.",
         `${htmlTabelaExpansivel(colunas, linhas, "Nenhuma perda com estes filtros.", LANCAMENTOS_VISIVEIS, "perdas-etapas-lancamentos")}${aviso}`,
         { classe: "visual-largo visual-lista-ops", origem: "producao", dados: dadosDoVisualPerdasEtapas });
 }
@@ -265,7 +265,7 @@ function htmlPerdasEtapasVisuais(d, p) {
     if (d.indisponivel) {
         return `<section class="cartao secao setup-indisponivel" role="status">
             <h2>A etapa de cada perda não está disponível agora</h2>
-            <p>Ela vem do horário de cada lançamento no Produção, que só o banco tem. O resto do sistema (inclusive a aba Motivos) continua normal.</p>
+            <p>Ela vem do horário de cada lançamento no sistema de produção, que só o banco tem. O resto do sistema (inclusive a aba Motivos) continua normal.</p>
             <p class="texto-suave">Motivo: ${escapar(d.indisponivel)}</p>
         </section>`;
     }
@@ -296,7 +296,7 @@ function dadosDoVisualPerdasEtapas(id) {
         return { arquivo: "perdas-etapas-indicadores", cabecalho: ["Indicador", "Período", "Período anterior"], linhas };
     }
     if (id === "pareto") {
-        return { arquivo: "perdas-por-codigo", cabecalho: ["Código", "Etapa", "Grupo no Produção", "Peças", "% da perda", "% acumulado", "Lançamentos", "OPs", "Máquinas"],
+        return { arquivo: "perdas-por-codigo", cabecalho: ["Código", "Etapa", "Grupo no sistema de produção", "Peças", "% da perda", "% acumulado", "Lançamentos", "OPs", "Máquinas"],
             linhas: d.pareto.itens.map((c) => [c.nome, c.etapa, c.grupo || "", c.perda, pct(c.pct), pct(c.acumulado), c.lancamentos, c.ops, c.maquinas]) };
     }
     if (id === "tendencia") {
@@ -315,7 +315,7 @@ function dadosDoVisualPerdasEtapas(id) {
             linhas: d.ranking.itens.map((i) => [i.nome, i.perda, i.setup, pct(i.pct_setup), i.lancamentos, i.codigo_principal.nome, pct(i.codigo_principal.pct)]) };
     }
     if (id === "lancamentos") {
-        return { arquivo: "perdas-etapas-lancamentos", cabecalho: ["Lançada em", "OP", "Peças", "Etapa", "Código", "Grupo no Produção", "Máquina", "Turno", "Operador", "Faca", "Cliente", "Produto"],
+        return { arquivo: "perdas-etapas-lancamentos", cabecalho: ["Lançada em", "OP", "Peças", "Etapa", "Código", "Grupo no sistema de produção", "Máquina", "Turno", "Operador", "Faca", "Cliente", "Produto"],
             linhas: d.lancamentos.itens.map((i) => [quandoLancou(i.lancado_em), i.op || "", i.perda, i.etapa, i.codigo || "", i.grupo || "", i.maquina || "",
                 i.turno || "", i.operador || "", i.faca || "", i.cliente || "", i.produto || ""]) };
     }

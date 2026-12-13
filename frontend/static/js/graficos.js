@@ -1,5 +1,5 @@
 /*
- * graficos.js - peças de gráfico reutilizáveis (estilo Power BI), sem biblioteca externa.
+ * graficos.js - peças de gráfico reutilizáveis, sem biblioteca externa.
  *
  * Cada função devolve HTML (texto). Elementos clicáveis levam atributos data-* que o app.js
  * entende (ex.: data-painel-filtro="maquina" data-valor="Impressora 03" liga/desliga um filtro).
@@ -263,7 +263,7 @@ function grafTendencia(t, { cor = () => "", atributosPonto = () => "", ativo = (
 
 /**
  * Duas colunas por item, lado a lado e na MESMA escala, com o valor em cima de cada uma (como o gráfico "planejado ×
- * real" do BI). itens: [{nome, a, b, classeB ("acima"/"abaixo": cor da coluna b), linha2, classeLinha2, titulo, atributos, ativo, vazio}]; "vazio" = texto no
+ * real"). itens: [{nome, a, b, classeB ("acima"/"abaixo": cor da coluna b), linha2, classeLinha2, titulo, atributos, ativo, vazio}]; "vazio" = texto no
  * lugar das colunas (ex.: por que o item ficou fora da conta). Muitos itens: o gráfico rola na horizontal.
  */
 function grafColunasPareadas(itens, { texto = formatarNumero, rotulo = "Comparação", vazio = "Nada para mostrar com estes filtros." } = {}) {

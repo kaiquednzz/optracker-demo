@@ -31,10 +31,9 @@ function legendaDia(itens) {
 const GRUPOS_APONTAMENTO = { producao: "Produção", setup: "Setup", parada: "Paradas", manutencao: "Manutenção", fora_turno: "Fora do turno" };
 
 /**
- * Lista de apontamentos de status no jeito do sistema de produção (pedido do usuário, 2026-11-12: "mais fiel ao sistema de produção, estamos
- * familiarizados", com a cara do OPTracker): uma faixa colorida por código, inteira na cor do tipo, nome como no Produção
+ * Lista de apontamentos de status no jeito do sistema de produção: uma faixa colorida por código, inteira na cor do tipo, nome como no sistema de produção
  * (maiúsculas), início, fim, duração e a observação à direita. Sem horas decimais e sem o número do código.
- * Separador por turno (o do Produção). `trechos` = [{de, ate ("HH:MM"), minutos, classe, tipo, turno, nota, perda,
+ * Separador por turno (o do sistema de produção). `trechos` = [{de, ate ("HH:MM"), minutos, classe, tipo, turno, nota, perda,
  * quantidade}]; perda/quantidade só aparecem se vierem.
  */
 function htmlApontamentos(trechos, { titulo = "" } = {}) {
@@ -231,7 +230,7 @@ function textoCoberturaDia(p) {
     if (c.indefinida) partes.push(`${formatarNumero(c.indefinida)} peças de setor sem unidade definida`);
     ["parada", "setup"].forEach((k) => {
         const t = p[k];
-        if (t.cartuchos === null) partes.push(`${k === "parada" ? "Paradas" : "Setup"}: sem velocidade do Produção, a barra não aparece`);
+        if (t.cartuchos === null) partes.push(`${k === "parada" ? "Paradas" : "Setup"}: sem velocidade do sistema de produção, a barra não aparece`);
         else if (t.sem_velocidade_min) partes.push(`${duracao(t.sem_velocidade_min)} de ${k === "parada" ? "parada" : "setup"} sem OP ou sem velocidade`);
     });
     const pct = c.pct_folhas !== undefined && c.pct_folhas !== null ? `${numeroBr(c.pct_folhas, 1)}% das folhas` : "";
@@ -256,7 +255,7 @@ function htmlGanhoDia(grupos, links) {
     return grupos.map((g) => {
         const unidade = nomeDaUnidade(g.unidade);
         const maior = Math.max(1, ...g.itens.map((i) => i.ganho));
-        // A conta de cada máquina vai no balão (pedido do usuário, 2026-12-02: menos texto); a barra se divide em
+        // A conta de cada máquina vai no balão; a barra se divide em
         // "pela perda" e "pela parada", e só as 5 maiores ficam à vista.
         const linha = (i) => {
             const partes = [];
@@ -308,7 +307,7 @@ function htmlTempoVisualDia(v) {
     const htmlResto = resto.length ? `<details class="pauta-mais dia-fita-resto"><summary>Ver as outras ${resto.length} máquinas</summary>${svgFitaDia(resto, { dia: v.dia })}</details>` : "";
     const htmlFita = svgFitaDia(v.fita.filter((m) => destaque.has(m.maquina)), { dia: v.dia, agregado: v.relogio });
     fitaDosApontamentos = { dia: v.dia, maquinas: new Map(v.fita.map((m) => [m.maquina, m])) };
-    const ajudaFita = `${resto.length ? `Aqui ficam as ${VISIVEIS} máquinas que mais tempo ficaram em parada ou setup; as outras abrem embaixo. ` : ""}A primeira linha soma todas as máquinas em cada hora (a altura é o tempo lançado naquela hora). Depois, uma linha por máquina, das 6h às 6h: verde = produção, azul = setup, vermelho = parada, verde-escuro = manutenção (parada do grupo Manutenção do Produção). Vazio = fora do turno ou sem código lançado. As linhas tracejadas são as trocas de turno (14h20 e 22h35), só como referência: o turno é o que o Produção grava. Clique no nome da máquina para ver os apontamentos dela no dia.${v.perdas_lancadas ? " Triângulo = perda lançada naquele instante (aba Etapas)." : ""}`;
+    const ajudaFita = `${resto.length ? `Aqui ficam as ${VISIVEIS} máquinas que mais tempo ficaram em parada ou setup; as outras abrem embaixo. ` : ""}A primeira linha soma todas as máquinas em cada hora (a altura é o tempo lançado naquela hora). Depois, uma linha por máquina, das 6h às 6h: verde = produção, azul = setup, vermelho = parada, verde-escuro = manutenção (parada do grupo Manutenção do sistema de produção). Vazio = fora do turno ou sem código lançado. As linhas tracejadas são as trocas de turno (14h20 e 22h35), só como referência: o turno é o que o sistema de produção grava. Clique no nome da máquina para ver os apontamentos dela no dia.${v.perdas_lancadas ? " Triângulo = perda lançada naquele instante (aba Etapas)." : ""}`;
     return `${faltam}${htmlTempoLancadoDia(v.relogio)}
         <div class="dia-fita-topo"><h3>O que cada máquina fez, hora a hora ${htmlAjuda(ajudaFita)}</h3>
             ${legendaDia([["producao", "Produção"], ["setup", "Setup"], ["parada", "Parada"], ["manutencao", "Manutenção"], ...(v.perdas_lancadas ? [["marca-perda", "Perda lançada"]] : [])])}</div>
@@ -321,7 +320,7 @@ function htmlPotencialDia(v, links) {
     const ajudaGanho = `Se cada máquina tivesse a perda % e as horas paradas da média do setor no dia, quanto faria a mais. Perda: produzida × (perda % da máquina − a do setor), só com pelo menos ${formatarNumero(v.producao_minima)} peças. Parada: minutos acima da média do setor × o ritmo da máquina no dia. Cada unidade separada. Estimativa, não produção recuperável: a média do setor junta OPs e facas diferentes, então mostra onde olhar, não quanto se ganharia. Passe o mouse numa máquina para ver a conta dela.`;
     return `<section class="dia-visuais resumo-potencial" aria-labelledby="dia-titulo">
         <h2 id="dia-titulo" class="dia-titulo">O que o dia deixou de fazer</h2>
-        <section class="cartao resumo-bloco dia-cartao"><h3>Da capacidade às peças boas ${htmlAjuda(ajudaPonte)} ${htmlNatureza("premissa", "Folhas viram cartuchos pelo fator do Cartão atendido; o tempo vira peças pela velocidade planejada (com o fator da diretoria). O potencial é estimativa.")}</h3>${htmlPontesDia(v)}
+        <section class="cartao resumo-bloco dia-cartao"><h3>Da capacidade às peças boas ${htmlAjuda(ajudaPonte)} ${htmlNatureza("premissa", "Folhas viram cartuchos pelo fator do Cartão atendido; o tempo vira peças pela velocidade planejada (com o fator de ajuste). O potencial é estimativa.")}</h3>${htmlPontesDia(v)}
             ${legendaDia([["estimativa", "Potencial (estimativa)"], ["total", "Produzido e boas"], ["parada", "Parada"], ["setup", "Setup"], ["perda", "Perda"]])}</section>
         <section class="cartao resumo-bloco dia-cartao"><h3>Se cada máquina estivesse na média do setor ${htmlAjuda(ajudaGanho)} ${htmlNatureza("estimativa", "Quanto sairia a mais se a perda % e o tempo parado de cada máquina fossem os da média do setor no dia.")}</h3>
             ${legendaDia([["ganho-perda", "Pela perda"], ["ganho-parada", "Pela parada"]])}

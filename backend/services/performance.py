@@ -1,21 +1,9 @@
-"""Performance (tela "Performance"): as máquinas produziram na velocidade que o Produção planejou?
+"""Performance: velocidade planejada × real, por máquina.
 
-Regras (design em docs/superpowers/specs/2026-10-16-performance-design.md; o BI que ela substitui, em
-docs/ideias/performance-analise-do-bi.md):
-- Base = a mesma do BI "Dash Operação" (a view do Produção): as peças boas da consulta Produção (GoodPieces − Scrap, a regra do
-  sistema) e os trechos de produção (Classificacao "Produção") da fonte "tempos" (indice.trechos_producao), que trazem a
-  velocidade planejada da OP na máquina (RunSpeed, peças/hora = TBLWODet.StdSpeed × 3600).
-- Par = OP × máquina (o RunSpeed é dele). Horas padrão = peças boas ÷ (RunSpeed × fator, a regra
-  performance.fator_planejado, padrão config.PERFORMANCE_FATOR_PLANEJADO): quanto tempo a máquina levaria na velocidade
-  planejada. O fator e os limites de "fora da conta" são regras editáveis (efeito "recompute": reaplicar_regras).
-- Performance = Σ horas padrão ÷ Σ horas em produção (a definição do OEE). Num par, é o índice do BI; nos totais não
-  mistura unidades (o BI dividia a média dos RunSpeeds pela produção por hora de todas as máquinas juntas: folhas da
-  impressora com cartuchos da máquina de colagem). Saldo = Σ horas padrão − Σ horas em produção (+ ganhou, − perdeu).
-- Fora da conta (o par INTEIRO, decidido sobre todos os dados lidos, igual em qualquer filtro), com o motivo na tela:
-  peças sem horas em produção, sem velocidade, trecho de produção absurdo, máquina com a velocidade do cadastro em
-  outra unidade e acima do máximo. Par com horas e sem peças boas fica na conta (performance 0).
-- Dia = a coluna data da view, nos trechos e nas peças (como o BI). Só os dias com trechos lidos, a partir do 2º (o
-  1º dia da janela é parcial: a leitura começa às 06:00).
+- Base: peças boas (GoodPieces − Scrap) e os trechos de status classificados como Produção.
+- Velocidade planejada = RunSpeed × fator de ajuste (editável nas regras).
+- Performance = Σ horas padrão ÷ Σ horas em produção. Somam-se horas, nunca velocidades, para não misturar unidades.
+- O que não tem dado confiável (sem velocidade, sem horas, trecho longo demais) fica fora, sempre com o motivo na tela.
 """
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
@@ -36,8 +24,8 @@ LIMITE_LISTA = 2000
 PAR = ["op", "maquina"]
 # Grão da tabela base: o que os filtros e os rankings usam (as peças e as horas somadas nele).
 GRAO = ["op", "maquina", "_dia", "_turno", "_operador", "turma"]
-# Sem "operador": as peças vêm com o operador da linha do Produção (no banco, "Usuário padrão dos Monitors") e as horas com o do
-# código de status; juntos, um ficava com as horas e outro com as peças (auditoria de 2026-11-10). Volta quando as peças
+# Sem "operador": as peças vêm com o operador da linha do sistema de produção (no banco, "Usuário padrão dos Monitors") e as horas com o do
+# código de status; juntos, um ficava com as horas e outro com as peças. Volta quando as peças
 # forem dadas ao operador do código de produção.
 DIMENSOES = {"maquina": "maquina", "setor": "setor", "turma": "turma", "turno": "_turno",
              "faca": "faca", "cliente": "cliente", "produto": "produto", "op": "op"}
@@ -69,7 +57,7 @@ def _motivos(params=None):
     return {
         "sem_horas": ("Peças sem horas",
                       "A OP produziu na máquina, mas nenhum trecho de status de produção foi lançado para ela."),
-        "sem_velocidade": ("Sem velocidade no Produção", "O Produção não tem RunSpeed para a OP nesta máquina."),
+        "sem_velocidade": ("Sem velocidade no sistema de produção", "O Produção não tem RunSpeed para a OP nesta máquina."),
         "trecho_absurdo": (f"Código de mais de {lim['trecho_max_h']} h",
                            "Erro de apontamento: os trechos de status são cortados na troca de turno."),
         "maquina_incompativel": ("Cadastro em outra unidade",
@@ -103,9 +91,9 @@ def _texto_vazio(serie):
 
 
 def preparar_base(fonte, producao, outros_trechos=None, ops=None, params=None):
-    """(peças do Produção, trechos de produção, demais trechos de status) -> Preparado. Função pura.
+    """(peças do sistema de produção, trechos de produção, demais trechos de status) -> Preparado. Função pura.
 
-    `producao` = a tabela do Produção com _dia/_turno/_operador/_producao/_perda (analises.preparar_producao); `producao` = os
+    `producao` = a tabela do sistema de produção com _dia/_turno/_operador/_producao/_perda (analises.preparar_producao); `producao` = os
     trechos de produção da fonte "tempos"; `outros_trechos` = os de setup e parada (só para a velocidade do par,
     que vem em todo trecho de status da OP na máquina). `params` = as regras (padrão: as que valem agora).
     """
@@ -223,7 +211,7 @@ def reaplicar_regras(preparado, params):
 
 def _preparado(indice):
     if indice.trechos_producao is None:
-        raise PerformanceIndisponivel(indice.erro_tempos or "Os trechos de produção do Produção não foram lidos.")
+        raise PerformanceIndisponivel(indice.erro_tempos or "Os trechos de produção do sistema de produção não foram lidos.")
     if "performance" not in indice.derivados:
         # O índice é trocado inteiro a cada recarga: o que é guardado nele nunca fica velho.
         indice.derivados["performance"] = preparar_base(preparar_producao(indice), indice.trechos_producao, indice.tempos,
@@ -260,7 +248,7 @@ def _recorte(indice, f, periodo, turmas, sem_maquinas=()):
     linhas = aplicar_filtros(indice, f, periodo, linhas=p.base)     # o setor vai junto (as máquinas dele)
     if turmas:
         linhas = linhas[linhas["turma"].isin(turmas)]
-    if sem_maquinas:                    # "Máquinas na análise": tiradas da conta inteira (pedido do usuário, 2026-11-13)
+    if sem_maquinas:                    # "Máquinas na análise": tiradas da conta inteira
         linhas = linhas[~linhas["maquina"].isin(sem_maquinas)]
     return linhas
 
@@ -487,7 +475,7 @@ def analise(indice, f, turma="", tendencia_agrupar="auto", ranking_dimensao="maq
     _validar(ranking_medida, MEDIDAS_RANKING, "Medida do ranking")
     _validar(ranking_ordem, ("pior", "melhor"), "Ordem do ranking")
     if f.operador:
-        raise ErroAnalise("A Performance não filtra por operador: as peças e as horas do Produção vêm com operadores "
+        raise ErroAnalise("A Performance não filtra por operador: as peças e as horas do sistema de produção vêm com operadores "
                           "diferentes. Use máquina, turno ou turma.")
     try:
         p = _preparado(indice)
@@ -591,7 +579,7 @@ def conta_do_par(indice, op="", maquina=""):
     par = achado.iloc[0]
     desde = pd.Timestamp(p.desde)
 
-    # Peças: as linhas do Produção do par (as mesmas do resto do sistema), por dia e turno.
+    # Peças: as linhas do sistema de produção do par (as mesmas do resto do sistema), por dia e turno.
     producao = preparar_producao(indice)
     linhas = producao[(producao["op"] == op) & (producao["maquina"] == maquina) & (producao["_dia"] >= desde)]
     detalhe = linhas["status_detalhe"].fillna("")

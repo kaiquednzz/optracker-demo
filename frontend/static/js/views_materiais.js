@@ -143,7 +143,7 @@ function htmlUsoDoFiltro(uso) {
 /**
  * Entregas em paletes (página da OP): uma cena pequena (um palete com a arte da OP no tampo, no piso da expedição,
  * com a faixa de segurança e uma máquina de colagem atrás) e, ao lado, os números dos paletes reais das entregas (CPA, da
- * carga). Antes eram até 40 paletes desenhados: poluía e não mostrava todos (pedido do usuário, 2026-11-11).
+ * carga). Antes eram até 40 paletes desenhados: poluía e não mostrava todos.
  */
 function htmlPaletesOP(op, entregas) {
     if (!entregas || !entregas.disponivel || entregas.erro) return "";

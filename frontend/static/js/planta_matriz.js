@@ -76,7 +76,7 @@ const PLANTA_MATRIZ = {
         },
         {
             "producao": "Impressora 07",
-            "rotulo": "BE",
+            "rotulo": "Impressora 07",
             "x": 200,
             "y": 1040,
             "w": 700,
@@ -108,7 +108,7 @@ const PLANTA_MATRIZ = {
         },
         {
             "producao": "Corte e Vinco 21",
-            "rotulo": "VC",
+            "rotulo": "Corte e Vinco 21",
             "x": 200,
             "y": 1460,
             "w": 700,
@@ -116,7 +116,7 @@ const PLANTA_MATRIZ = {
         },
         {
             "producao": "Impressora 10",
-            "rotulo": "E2",
+            "rotulo": "Impressora 10",
             "x": 1100,
             "y": 1460,
             "w": 700,
@@ -331,72 +331,6 @@ const PLANTA_MATRIZ = {
             ]
         ]
     ],
-    "manco": [
-        [
-            4800,
-            1500
-        ],
-        [
-            4800,
-            3050
-        ]
-    ],
-    "liderCorte": {
-        "de": [
-            2820,
-            2440
-        ],
-        "ate": [
-            2820,
-            3070
-        ]
-    },
-    "liderColagem": {
-        "de": [
-            420,
-            1380
-        ],
-        "ate": [
-            420,
-            2910
-        ]
-    },
-    "jalecos": [
-        {
-            "de": [
-                1622,
-                1350
-            ],
-            "ate": [
-                1622,
-                2910
-            ],
-            "tam": 1.06
-        },
-        {
-            "de": [
-                1622,
-                1440
-            ],
-            "ate": [
-                1622,
-                3000
-            ],
-            "tam": 0.94,
-            "moreno": true
-        },
-        {
-            "de": [
-                3450,
-                1384
-            ],
-            "ate": [
-                4650,
-                1384
-            ],
-            "rapido": true
-        }
-    ],
     "cenario": {
         "paletes": [
             {
@@ -412,12 +346,6 @@ const PLANTA_MATRIZ = {
                 "h": 90
             }
         ],
-        "sala": {
-            "x": 2120,
-            "y": 3360,
-            "w": 740,
-            "h": 290
-        },
         "bobinas": [
             {
                 "x": 5460,

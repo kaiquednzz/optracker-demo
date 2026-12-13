@@ -21,7 +21,7 @@ from backend.utils.texto import normalizar_cabecalho
 
 
 class ErroFonte(Exception):
-    """Problema ao ler uma fonte de dados (planilha ou banco). A mensagem pode ir para a tela."""
+    """Problema ao ler uma fonte de dados (base ou banco). A mensagem pode ir para a tela."""
 
 
 # Descrição de cada coluna interna, por fonte. (*) = obrigatória.
@@ -48,7 +48,7 @@ CONTRATO = {
     },
     "producao": {
         "op": "(*) número da OP",
-        "maquina": "(*) código do recurso/máquina, com o nome do Produção (ex.: Impressora 03)",
+        "maquina": "(*) código do recurso/máquina, com o nome do sistema de produção (ex.: Impressora 03)",
         "qtd_produzida": "(*) quantidade da linha (o significado depende de status_detalhe)",
         "qtd_planejada": "quantidade planejada da OP naquela máquina",
         "cliente": "(*) nome do cliente",
@@ -62,7 +62,7 @@ CONTRATO = {
         "status_detalhe": "DescDet: 'GoodPieces' = produção, 'Scrap' = TOTAL da perda, demais = motivo da perda",
         "motivo_refugo": "motivo da perda",
         "data": "data da produção (usada pelo período do painel)",
-        "setor": "CodSetor: setor da máquina no Produção (vira o mapa indice.setor_producao; não fica na tabela)",
+        "setor": "CodSetor: setor da máquina no sistema de produção (vira o mapa indice.setor_producao; não fica na tabela)",
     },
     "apontamentos": {
         "op": "(*) número da OP",
@@ -73,11 +73,11 @@ CONTRATO = {
         "turno": "turno",
         "operador": "operador",
     },
-    # Trechos de status do Produção (mesma view/planilha do Produção), um por linha: base das telas "Setup", "Paradas" e
+    # Trechos de status do sistema de produção (mesma view do sistema de produção), um por linha: base das telas "Setup", "Paradas" e
     # "Performance" (separados em dados.py por separar_producao).
     "tempos": {
         "op": "(*) número da OP (vazio = máquina parada sem OP; a linha é mantida)",
-        "maquina": "(*) código do recurso/máquina, com o nome do Produção",
+        "maquina": "(*) código do recurso/máquina, com o nome do sistema de produção",
         "inicio": "(*) início do trecho (dtinicio)",
         "fim": "fim do trecho (dtfim); vazio = trecho ainda em andamento",
         "tipo": "(*) DescStatus: o que a máquina estava fazendo (TROCA DE CHAPAS, ACERTO DE COR E REGISTRO...)",
@@ -88,31 +88,31 @@ CONTRATO = {
         "turma": "turma",
         "operador": "nome do operador",
         "faca": "código da faca",
-        "cliente": "nome do cliente no Produção (o grupo)",
+        "cliente": "nome do cliente no sistema de produção (o grupo)",
         "produto": "descrição do produto",
-        "velocidade": "RunSpeed: velocidade planejada da OP na máquina, em peças/hora (TBLWODet.StdSpeed x 3600)",
-        "data": "data do trecho na view (a mesma coluna data das peças boas do Produção)",
-        "setor": "CodSetor: setor da máquina no Produção (OFFSET, CORTE E VINCO, COLAGEM...)",
+        "velocidade": "RunSpeed: velocidade planejada da OP na máquina, em peças/hora",
+        "data": "data do trecho na view (a mesma coluna data das peças boas do sistema de produção)",
+        "setor": "CodSetor: setor da máquina no sistema de produção (OFFSET, CORTE E VINCO, COLAGEM...)",
     },
     # Lançamentos de perda com a etapa em que foram lançados (aba "Etapas" da tela Perdas). Só o banco tem
-    # (tabelas do sistema de produção); nas planilhas, só a de demonstração.
+    # (tabelas do sistema de produção); nas bases, só a de demonstração.
     "perdas_etapa": {
         "op": "(*) número da OP",
-        "maquina": "(*) código do recurso/máquina, com o nome do Produção",
+        "maquina": "(*) código do recurso/máquina, com o nome do sistema de produção",
         "data": "dia de produção da corrida (o mesmo da Base Produção)",
         "lancado_em": "(*) instante do lançamento da perda (DtProduction)",
         "perda": "(*) peças perdidas no lançamento (positivas)",
         "codigo": "código de status que a máquina estava rodando (vazio = nenhum)",
-        "grupo": "grupo do código no Produção (SETUP, OPERACIONAL, MANUTENCAO...)",
-        "classificacao": "classificação do trecho no Produção (Produção, Parada Planejada II...)",
+        "grupo": "grupo do código no sistema de produção (SETUP, OPERACIONAL, MANUTENCAO...)",
+        "classificacao": "classificação do trecho no sistema de produção (Produção, Parada Planejada II...)",
         "turno": "turno",
         "turma": "turma",
         "operador": "nome do operador",
         "faca": "código da faca",
-        "cliente": "nome do cliente no Produção (o grupo)",
+        "cliente": "nome do cliente no sistema de produção (o grupo)",
         "produto": "descrição do produto",
     },
-    # Arte, tintas e lotes da OP (estoque do ERP). Só o banco tem; nas planilhas, só a de demonstração.
+    # Arte, tintas e lotes da OP (estoque do ERP). Só o banco tem; nas bases, só a de demonstração.
     "materiais": {
         "op": "(*) número da OP",
         "origem": "(*) arte (a arte da OP), planejado (tinta/verniz da arte), consumido (requisição − devolução, com "
@@ -130,7 +130,7 @@ CONTRATO = {
         "data": "data da primeira requisição / entrada do lote",
         "tipo_material": "tipo do item no estoque (ItensEstoque.TipoDeMaterial; PF = cartão/papel)",
     },
-    # Lotes: de onde veio e para onde foi (razão do estoque do ERP). Só o banco tem; nas planilhas, só a de
+    # Lotes: de onde veio e para onde foi (razão do estoque do ERP). Só o banco tem; nas bases, só a de
     # demonstração. Uma linha por: entrada (NF de compra), maquina/devolvido_maquina (requisição/devolução do centro
     # de custo), faturado (NF de venda), outro (transação de significado não confirmado) e centro_custo (cadastro).
     "lotes": {
@@ -160,7 +160,7 @@ CONTRATO = {
         "ativo": "1 = ativo, 0 = inativo",
     },
     # Cartão atendido (tela "Atendimento"): o "Qtde Atendida" em folhas (FL) do relatório 05 do Apontamentos. Só o banco
-    # tem; nas planilhas, só a de demonstração. Uma linha por: lancamento (cartão em folha lançado para a OP, por
+    # tem; nas bases, só a de demonstração. Uma linha por: lancamento (cartão em folha lançado para a OP, por
     # item × transação × requisição × lote × dia) e fator (embalagens por folha de cada processo programado na OP).
     "atendimento": {
         "op": "(*) número da OP",
@@ -176,10 +176,10 @@ CONTRATO = {
         "processo": "processo programado na OP (só no fator)",
         "fator": "embalagens por folha no processo (só no fator; 0 = processo sem saída cadastrada)",
     },
-    # OEE, base Produção (tela "OEE"): a view do Produção agregada por máquina × turma × dia de produção × código. Só o banco
-    # tem; nas planilhas, só a de demonstração. Sem OP (o OEE é da máquina).
+    # OEE, base Produção (tela "OEE"): a view do sistema de produção agregada por máquina × turma × dia de produção × código. Só o banco
+    # tem; nas bases, só a de demonstração. Sem OP (o OEE é da máquina).
     "oee_producao": {
-        "maquina": "(*) código do recurso/máquina, com o nome do Produção",
+        "maquina": "(*) código do recurso/máquina, com o nome do sistema de produção",
         "turma": "turma (A, B, C, D)",
         "data": "(*) dia de produção (colunas dia/mes/ano da view: a turma C da noite fica no dia em que começou)",
         "tipo": "DescStatus (vazio nas linhas de peças)",
@@ -193,7 +193,7 @@ CONTRATO = {
         "scrap": "soma das peças das linhas Scrap (negativa na view)",
     },
     # OEE, base Apontamentos (tela "OEE"): os apontamentos agregados por máquina × dia × turno × código. Só o banco tem;
-    # nas planilhas, só a de demonstração. Sem OP.
+    # nas bases, só a de demonstração. Sem OP.
     "oee_apontamentos": {
         "maquina": "(*) código do recurso/máquina, com o nome do apontamento (ex.: IMP 03-A)",
         "data": "(*) dia do apontamento (DtProducao)",
@@ -297,14 +297,14 @@ def _chave_texto(serie):
 
 def mascara_setup(tempos):
     """Trechos de setup: grupo de config.GRUPOS_DE_TEMPO ou código de config.CODIGOS_DE_SETUP (o código SETUP,
-    de outro grupo no Produção). O resto da fonte "tempos" são as paradas."""
+    de outro grupo no sistema de produção). O resto da fonte "tempos" são as paradas."""
     grupos = {normalizar_cabecalho(g) for g in config.GRUPOS_DE_TEMPO}
     codigos = {normalizar_cabecalho(c) for c in config.CODIGOS_DE_SETUP}
     return _chave_texto(tempos["grupo"]).isin(grupos) | _chave_texto(tempos["tipo"]).isin(codigos)
 
 
 def mascara_manutencao(tempos):
-    """Trechos do grupo de manutenção do Produção (config.GRUPOS_DE_MANUTENCAO): parada mostrada como Manutenção."""
+    """Trechos do grupo de manutenção do sistema de produção (config.GRUPOS_DE_MANUTENCAO): parada mostrada como Manutenção."""
     if "grupo" not in tempos:
         return pd.Series(False, index=tempos.index)
     grupos = {normalizar_cabecalho(g) for g in config.GRUPOS_DE_MANUTENCAO}
@@ -321,7 +321,7 @@ def _mascara_producao(tempos):
 def so_trechos_de_status(tempos):
     """Só as linhas que são trechos de status (tipo preenchido): setup, paradas e produção.
 
-    Na planilha, a aba do Produção traz tudo (peças boas, perdas, todos os status); no banco a consulta já filtra.
+    Na base, a aba do sistema de produção traz tudo (peças boas, perdas, todos os status); no banco a consulta já filtra.
     """
     return tempos[_chave_texto(tempos["tipo"]) != ""].reset_index(drop=True)
 
@@ -336,7 +336,7 @@ def separar_producao(tempos):
 def compartilhar_textos(df):
     """Cada texto repetido passa a ser UM objeto só na memória (muda o tamanho, não os valores).
 
-    A planilha e o banco entregam um texto novo por célula: "Impressora 03" em 40 mil linhas = 40 mil cópias.
+    A base e o banco entregam um texto novo por célula: "Impressora 03" em 40 mil linhas = 40 mil cópias.
     Com uma só cópia por valor, os dados lidos ocupam ~70% menos memória (medido no demo: 101 -> 28 MB)
     e o cache em disco também diminui. Vazios ficam como vieram (None continua None, NaN continua NaN).
     """
@@ -355,7 +355,7 @@ def compartilhar_textos(df):
 
 
 def padronizar(df, fonte):
-    """Bruto (planilha ou resultado do SQL) -> DataFrame só com as colunas internas, já tipadas."""
+    """Bruto (base ou resultado do SQL) -> DataFrame só com as colunas internas, já tipadas."""
     cfg = config.COLUNAS[fonte]
     obrigatorias = OBRIGATORIAS_DA_FONTE.get(fonte, OBRIGATORIAS)
     saida = pd.DataFrame(index=df.index)
